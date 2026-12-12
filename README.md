@@ -1,0 +1,34 @@
+# Injustice Access
+
+A screen-reader mod for **Injustice: Gods Among Us Ultimate Edition** on Steam.
+
+This is mostly a personal project. I mainly wanted the menus to read. Everything else is a bonus I decided
+to add, in case somebody comes across it.
+
+Audio cues for fights are included. I'm not a fan of them in fighting games, but I tested them to make sure
+they work, and they're there if you want them. You can turn each one off.
+
+If you're hesitant about the game, don't buy it. Buy it at your own risk.
+
+## What it does
+
+- Reads menus, settings, message boxes and fighter select through your screen reader.
+- In a fight, the Select button reads health, super meter and time. Clashes and combos are spoken.
+- Optional sounds for distance, changing sides, attack height and the edge of the arena.
+- Its own settings menu: hold Select and press Start, or press F2, in any menu or on the pause menu.
+
+Some screens haven't been tested in the game yet, and I've only run it on Linux, through Proton with Orca.
+
+## Getting it
+
+There is no release yet. The code is here, but a few ready-built speech files it needs are not, so for now you
+can't install it from this page alone. Details: [injustice1/README.md](injustice1/README.md).
+
+No game files are included. This project isn't connected to the makers of the game. Injustice 2 may come later;
+nothing is started there.
+
+## Licence
+
+[GNU General Public License, version 3](LICENSE), with a [permission to load the mod into the game](LICENSE-EXCEPTION.md).
+Use the code if you like; if you share something built on it, share its source under the same licence.
+Third-party parts keep their own licences: [injustice1/third_party/PROVENANCE.md](injustice1/third_party/PROVENANCE.md).

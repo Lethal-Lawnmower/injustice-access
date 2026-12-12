@@ -1,0 +1,19 @@
+private/
+build/
+dist/
+*.log
+__pycache__/
+# Local working instructions with machine paths
+CLAUDE.md
+.claude/
+# Ready-built Prism files: left out until rebuilt from a clean revision, see third_party/PROVENANCE.md
+injustice1/third_party/prism/bin/
+injustice1/third_party/prism/wine/
+# Never game material
+*.xxx
+*.mko
+*.swf
+*.gfx
+*.exe
+*.dll
+*.so

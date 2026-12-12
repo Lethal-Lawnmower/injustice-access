@@ -1,0 +1,258 @@
+# Current state
+
+Updated 2026-12-12.
+
+## Summary
+
+The third build ran in the game on 2026-12-12 from 13:26 (log `private/run4.log`): all 11
+hooks set, no errors. Settings, hero card, archives, S.T.A.R. Labs mission grid, costumes,
+difficulty and arenas all spoke. A fourth build fixes what that log showed and is
+installed; it **loads at the next start of the game**. It was checked by replaying that log.
+
+Fixed in the fourth build:
+
+- Table rows dropped numbers that looked like copies (6 losses beside 68 %); rows now
+  name their columns: "RANK 2, BATMAN, WINS 13, LOSSES 6, WIN % 68%".
+- Story difficulty read all five choices; now only the chosen one, and each change.
+- S.T.A.R. Labs and archive descriptions are read complete, not only the changed parts.
+- Archives: category name, position, costs, key and card counts; no button help in between.
+- Hero card statistics are spoken; scrolling adds only new rows.
+- Clashes (requested by the user on 2026-12-12): "Clash available", "Opponent can clash", the
+  bets that can be paid with their buttons, role, opponent's bars, "Bet placed", result.
+  Built from one logged clash; not yet heard in the game. `Player=2` in the settings file reads
+  the right side instead of the left.
+- Button help is spoken once per screen, without plain accept and back ("X ALTERNATE SKINS,
+  Y OPTIONS, Start HELP").
+- Super meter: "Meter 1" to "Meter 3" for the own side, "Super ready" for either. Off with
+  `Meter=0`.
+- Costume and difficulty lists: title on entry and "2 of 7".
+
+## Verified
+
+| Check | Level |
+|---|---|
+| Main menu, settings, message boxes, fighter select, arena cursor, pause menu | real game, first build, from the log |
+| Third build: settings, hero card, archives (Extras), S.T.A.R. Labs grid, costumes, difficulty, arenas | real game, from the log |
+| Fourth build: the same screens | `private/run3.log` and `run4.log` replayed |
+| Third build: the same screens, fight messages, combos and results | real log of that session replayed through the new logic (`tests/replay_log.cpp`) |
+| Every other screen in the table below | paths from scripts and movies; a few with synthetic tests |
+| 11 hook sites match the executable; model tests; silent load test | static and synthetic |
+
+Speech heard: confirmed by the user on 2026-12-12 for the first build.
+
+## Approvals
+
+- 2026-12-12, user: build a full screen-reader mod; Injustice 1 first, Injustice 2 later.
+- 2026-12-12, user ("Go ahead and deploy"): install into the Injustice 1 folder, one Steam
+  restart to set this game's launch option, start the game. Boundary stated to the user:
+  no button presses are sent. Done; Steam's old settings are in
+  `private/localconfig-before-20261212.vdf` (private; do not restore it over newer ones).
+- 2026-12-12, user: check the logs, then one extensive reverse engineering session to
+  cover as much as possible in one go. Done; the result is the third build.
+- 2026-12-12, user ("go ahead and deploy the new build"): third build deployed; the user closed
+  the game and the agent started it through Steam. No button presses sent.
+- Not yet given: sending input, licence, GitHub, publishing.
+
+## Defaults chosen by the agent, open for the user to change
+
+- Fight: messages such as First Hit and Wakeup Attack, and finished combos, are spoken
+  with the player in front. Both can be turned off in `InjusticeAccess/injustice-access.ini`.
+  Timer, health and super meter are not spoken.
+- Subtitles are not spoken, because the same lines have voice acting.
+
+## Next steps
+
+1. User restarts the game (fourth build) and reports what is silent, wrong or too much.
+2. Read the new log, replay it, and correct paths that differ from the scripts. Most
+   likely to need it: ladders, archives, S.T.A.R. Labs, story button prompts, online. Still unseen: S.T.A.R. Labs missions
+   themselves, full move list, other archive categories.
+3. Repeat key, health/meter readout key and button-help key: needs the user's choice of keys.
+4. Per-frame hook for `GetVariable`, so texts fixed inside movies are readable.
+
+The Ghidra import ran out of memory twice (2 GB, then 9 GB) and is not needed for this; see
+`private/ghidra/import.log`.
+
+## Audit before the fifth deployment (2026-12-12)
+
+Method: both session logs replayed; every focus label without speech and every text never
+spoken was listed.
+
+- No cursor movement was silent. Never opened in the game, so unchecked: controller setup,
+  audio settings, and gameplay rows 3 to 7 (same rule as rows 1 and 2).
+- Still silent on purpose: timer, interactive object prompt (about 45 times in one fight),
+  quick move reference on the pause menu, WB ID pages loaded in the background.
+- The game's "ACCESSIBILTY MODE" (Gameplay settings, row 6, off in this profile) is its own
+  sound cue for interactive objects; see "Interaction sound cues" in the engine findings. The
+  user asked for such a cue on 2026-12-12 and switched the mode on that day. Decision: use the game's, add no second sound unless
+  the user finds it missing or unsuitable. Whether it was heard is not yet reported.
+- Health on demand: see the speech button below.
+
+## Coverage
+
+"Log" = checked against a real session. "Built" = implemented from scripts and movies,
+not seen in the game.
+
+| Area | Spoken | State |
+|---|---|---|
+| Main menu, pause menu, menu after a fight | item, "new", position, questions | Log |
+| Settings | name, value or slider percentage | Log |
+| Message boxes | message, answers and their buttons | Log |
+| Fighter select; costume and difficulty lists | fighter, "selected", player 2; list title, item, position | Log |
+| Arena select | arena, area; interactive objects and transitions on/off | Log; options Built |
+| Fight display, results | messages, combos; winner, XP lines | Log |
+| Clashes | availability, bets, result | Built from one logged clash |
+| Move list | name, notation, starred; details when their box is open | Built |
+| Practice and AI options, controller setup | name, value | Built |
+| Unlocks, level up, content pop-ups | title and visible lines | Built |
+| Ladders | ladder, description; opponent and stage texts; stats | Built |
+| S.T.A.R. Labs | mission text, objectives, total stars | Log |
+| S.T.A.R. Labs during a mission | hints, objectives, results | Built |
+| Story | pause menu and fights | Log |
+| Story | chapter select, titles, button prompts, card game | Built; button meters missing |
+| Hero card | menu, pictures, history table, statistics | Log |
+| Archives | category, item, cost, position | Log for Extras, else Built |
+| Store | item, description, price | Built |
+| Online lists, rooms, pop-ups, WB ID | row, columns, labels | Built |
+| Practice damage numbers, mission counters, subtitles, credits | - | not spoken |
+
+## User decision, 2026-12-12: speech button
+
+The controller's Select (Back) button is for repeat, health and similar readouts, "kind of like
+Street Fighter 6". This replaces the F1/F2 proposal. Confirmed working in the
+game by the log of 2026-12-12 (`private/run5.log`): a press in a fight reads both sides' health and meter and the time; in menus,
+on pause and after the fight it repeats the last speech; holding it for half a second always
+repeats. The short press / hold split is the agent's proposal, open to the user's correction.
+The game still receives the button. What it does with Select in practice mode is unchecked.
+
+## Session of 2026-12-12, 14:01 (`private/run5.log`)
+
+Fifth build, one fight (Scorpion against Batman, won), settings, move list, level-up.
+
+- Worked: 12 hooks, Select in the fight (4 presses, raw frames and speech agree), meter,
+  audio/video/gameplay settings, save question, level-up and unlocks. No clash took place.
+- Fixed in the sixth build, checked by replaying the log, not yet run in the game:
+  move list repeated its button help on every move, read empty labels, skipped the first move,
+  never named the sections, and was silent about data equal to the move before; unlocks now
+  name the item before the condition.
+- The game uses Select in the move list itself ("Show/Hide In-Game"). A press there does that
+  and repeats the last speech. User to decide if that is a problem.
+
+## Second fight of that session (`private/run6.log`)
+
+- Bug found: Select read health and time of the previous fight, because the game never closes
+  the old fight display and the mod took whichever had the highest address. The meter was right.
+  Fixed in the sixth build (the newest display counts), with a test; not yet run in the game.
+- First clash with speech: "Clash! No meter. Attacking. Opponent has 4", 80 ms after it opened,
+  then "Player 2, CLASH SUCCESS, 15% Health Regen". Betting with own meter is still unseen live.
+- Slider percentages in all settings were reversed (reported by the user). Fixed in the seventh
+  build from the game's saved values; not yet run in the game.
+
+Research on fight audio (2026-12-12): `docs/research-fight-audio.md`. Approved and built later the same day, see below.
+
+## Approval, 2026-12-12: fight audio and settings menu
+
+The user approved extensive reverse engineering and building as much of the fight-audio
+recommendation (`docs/research-fight-audio.md`) as is best for the game, and two subagents to
+research a native, visible accessibility settings menu inside the game. Boundaries: original game
+files stay unchanged, no gameplay input is sent, nothing is published.
+
+## Session of 2026-12-12, 14:05 (`private/run9.log`)
+
+- Confirmed live: setting percentages, S.T.A.R. Labs missions, a clash with bets, Select in the
+  current fight (frames and speech agree).
+- Fixed in the eighth build, checked by replaying this log: "MISSION UNSUCCESSFUL" was spoken when
+  a mission started; "Challenge Complete" was not spoken; a tied clash was given to player 2;
+  the demo fight after the title screen talked.
+- Select also opens the game's own mission details in a mission; they are read after the status.
+
+## Eighth build, 2026-12-12: fight sounds and settings menu
+
+Run once, see the ninth build below. Checked before: model tests, sound rules, menu tests, 14 hook sites
+against the exe, load test, sound output under Proton with silent samples.
+
+- `fight_reader`: both fighters, arena limits, match mode and round state from game memory.
+- `fight_cues`, `tones`, `audio`: side switch, hit height, arena edge, distance (off at first).
+  Cues only while the round state is 8. Positions, modes and contacts are logged.
+- Select in a fight now starts with the opponent's side and distance.
+- Settings menu drawn by the mod (`settings_menu`, `overlay`): hold Select and press Start, or F2;
+  in menus and on the pause menu, refused in a running fight. Changes apply at once and are saved on
+  closing. While it is open the game sees a pad at rest and no key presses.
+- Agent's choices, open for the user: the opening buttons, default volumes, hit height only for
+  attacks on you, distance sound off.
+
+To check with the next log: the distance words and the edge limits in `fight_cues.cpp` are
+estimates; that low positions are on the left of the screen (proven from the input code only);
+`contact` lines against what happened; that the menu shows, opens and closes, and that no button sticks.
+
+## Settings menu inside the game's own screens: next stage
+
+`docs/menu-native-findings.md`: feasible by patching the loaded MainMenu script, so that Settings gets
+a sixth entry. Static evidence only; a mistake crashes the main menu, so it needs staged tests in
+the game, each with an ini switch. The drawn menu (`docs/menu-overlay-findings.md`) stays either way: the
+native page could not be opened from pause.
+
+A load test failure (exit 53) on this date came from a full `/tmp` quota, not from the mod; set `TMPDIR`
+to a folder on another drive.
+
+## Ninth build, 2026-12-12: silence on pause, ideas from buu420's mods
+
+User request: fight sounds must stop in the pause menu; look at how buu420 builds fighting-game mods
+(`docs/research-buu420-fighting-mods.md`).
+
+Seen in `private/run10.log` (eighth build): the settings menu opened, spoke and saved twice; all sound
+outputs opened; contacts were logged. The cause of the pause bug: the round state stays 8 and the
+positions stay readable while the game is paused.
+
+- Fight sounds stop, including one already playing, when `ui_s_MainMenu` opens over a fight or a menu item is
+  spoken. They return when the fighters move or a hit lands after standing still. If the fight never
+  stops behind the menu they return after 3 seconds. Combo, message and health speech still waiting is dropped.
+- Also silent while another program is in front (`WM_ACTIVATEAPP`).
+- Distance beep changed to 800 Hz, 80 ms, 150 to 1500 ms. It no longer rises in pitch.
+- New settings, off at first: "Say the new side" (`SideSpoken`), "Health in words" (`HealthSteps`).
+- Distance words, beep scale and edge limits recalibrated from run 10: rounds open 250 apart, attacks
+  touched at 54 to 195.
+- No sounds while a fighter is not in the arena yet (height -40000 during entrances).
+
+Installed while the game was running, so it takes effect at the next start. **Not yet run in the game.**
+Checked: model, sound-rule and menu tests, replay of run 10 (the combo spoken over the pause menu is gone),
+14 hook sites, load test. Next log: look for "fight sounds paused" / "fight sounds on" around each pause,
+and "window in the background".
+
+## Tenth build, 2026-12-12: silence in super moves and the win pose
+
+User: the sounds must also stop during supers and the final scene; "overall, looks good".
+The user switched on both new settings (side and health in words).
+
+- `private/run11.log` (ninth build): the pause worked live, five pauses each with "paused" and "on".
+- The round state stays 8 in these scenes too. The display shows them: the super meter movies play `showAnim`
+  BuildOff / BuildOn around a super move; a clash starts with `clash` BuildOn and ends with the fight display's BuildOn;
+  the win pose starts with `ui_i_Stats` WinAnim BuildOn and has no end.
+- `UiModel::in_scene()` follows that, plus the entrance before the display appears and a knockout (both bars empty).
+  A clock step 1.5 s after a scene began ends it, in case the display never returns.
+- In a scene: no fight sounds, no side in words, no position on Select; health in words waits until it is over.
+  If the fighters changed sides in the scene, the side sound is heard after it.
+
+Checked: tests, replay of runs 4, 8, 9, 10 and 11 (scenes match the logged supers, clashes and wins), 14 sites, load test.
+**Not yet run in the game.** Next log: "fight scene starts" / "fight scene ends".
+
+## GitHub and the project note, 2026-12-12
+
+- User: note that this is a personal project for their own use, that people buy the game at their own discretion,
+  and that they do not normally want audio cues. Added to the README.
+- User asked whether to upload to GitHub. Recommended: yes, as a private repository. **Not yet approved; nothing
+  created or uploaded.**
+- Looked at the file list and searched for personal data: no game files outside the ignored `private/`; the only
+  machine path is the game folder in `CLAUDE.md`. Before any upload: move that path out, check where
+  `third_party/prism/wine` came from, read the docs once for game text. Before going public: choose a licence.
+
+## Publication and licence, 2026-12-12
+
+- User: the repository can be public. Others may use the code as long as their derived project is open source.
+- Recommended: GPL-3.0-or-later, which matches that wish for anything distributed. Superseded by the decision below.
+- Bundled parts are compatible: MinHook BSD 2-clause; Prism MPL-2.0, whose files do not carry the
+  "Incompatible With Secondary Licenses" notice in the copies here. Its notices must stay.
+- Suggested addition: an explicit permission (GPL section 7) to load the mod into the game, which is not open source.
+- **Decision, user, 2026-12-12: GPL version 3, public repository, no game assets.** Recorded as GPL-3.0-only, because "or later" was
+  not put to the user. First commit made locally. The ready-built Prism files are left out until rebuilt.
+- 2026-12-12, user: approved the README change, the first commit and the GitHub command-line tool, then the public repository.
+  A release follows after that. The landing page uses the user's own words, lightly edited.
