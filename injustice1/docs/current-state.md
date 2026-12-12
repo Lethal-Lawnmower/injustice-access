@@ -266,3 +266,14 @@ Next, also requested by the user: a release. Needed first:
 1. Rebuild `prism.dll` and the Orca bridge from one clean Prism revision, and publish the bridge's source with it.
 2. Try the tenth build in the game: pause, a super, a clash, the end of a match.
 3. A package with install steps that do not need the source tree.
+
+## Clean Prism for the release, 2026-12-12
+
+- Prism 0.18.4 has the Orca1 support that used to be a local change. `prism.dll` and the bridge are now built from that tag,
+  Orca only: no speech on Windows with these files.
+- The first bridge crashed inside libdbus: 32-bit Windows code aligns the stack to 4 bytes. Fixed with
+  `-mincoming-stack-boundary=2`. Link-time optimization crashed the compiler, so it is off.
+- `tests/run_speech_test.sh`: the mod's greeting reached a stand-in for Orca on a private D-Bus under Proton Experimental.
+  **Not yet heard through the real Orca in the game.** The old files are in `private/prism-0.18.3-before`.
+- Installed in the game folder together with the tenth build. Package: `tools/make_release.py`, steps in `docs/start-here.txt`.
+- Not published. Waiting for the user's test of this build: speech at all, pause, a super, the end of a match.

@@ -1,14 +1,13 @@
-# Third-party provenance (copied 2026-12-12, unmodified)
+# Third-party provenance
 
-| Part | Version | Licence | Copied from |
+| Part | Version | Licence | Source |
 |---|---|---|---|
-| MinHook, linked into `dinput8.dll` | 1.3.4, c3fcafdc | BSD 2-clause | 100% Orange Juice Access |
-| Prism `prism.dll`, 32-bit | 0.18.3, b68e9c94 | MPL-2.0 | FFX screen reader 0.5.8 payload; SHA-256 1aa76c88... |
-| Prism headers, NOTICE, LICENSES | 0.18.3 | MPL-2.0 and bundled | 100% Orange Juice Access |
-| `prism_orca_bridge.dll` and `.dll.so`, 32-bit | Prism source 9911156 with local working-tree code | MPL-2.0 | built locally for the FFX setup |
+| MinHook, linked into `dinput8.dll` | 1.3.4, c3fcafdc | BSD 2-clause | unmodified |
+| Prism `prism.dll`, 32-bit, Orca only | v0.18.4, 2819206318c3 | MPL-2.0 | https://github.com/ethindp/prism with `prism/patches/mingw-without-sapi.patch` |
+| `prism_orca_bridge.dll` and `.dll.so`, 32-bit | the same | MPL-2.0 | the same, unmodified |
+| Prism headers, NOTICE, LICENSES | the same | MPL-2.0 and bundled | the same |
 
-Before any release: rebuild the bridge and the DLL from one clean Prism revision, and
-confirm the notices.
+Built on 2026-12-12 with `tools/build_prism_linux.sh` (GCC 16.2, Wine 10 build tools). The ready-built files are in
+releases, not in the repository. The bridge contains GCC's C++ runtime (GPL with the runtime library exception).
 
-Not in the repository for now: the three ready-built Prism files (`prism/bin`, `prism/wine`). The bridge contains local
-changes, and the MPL requires their source to be offered with it.
+Builds up to the tenth used Prism 0.18.3 from another project and a bridge with local changes. Not used any more.

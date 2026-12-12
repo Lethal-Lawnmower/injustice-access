@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
-# Silent start-up test under Wine in a throwaway prefix. Speaks nothing.
+# Start-up test under Wine in a throwaway prefix. Speaks nothing unless IJA_SPEAK is set.
 # Usage: tests/run_load_test.sh BUILD_DIR PROTON_DIR
 # Needs a Proton with 32-bit Unix libraries: the speech bridge is a 32-bit module.
 set -eu
@@ -13,7 +13,8 @@ mkdir "$run/InjusticeAccess"
 cp "$build/dinput8.dll" "$build/load_test.exe" "$run/"
 cp "$here"/third_party/prism/bin/*.dll "$run/InjusticeAccess/"
 unset DISPLAY WAYLAND_DISPLAY
-export WINEDLLOVERRIDES="mscoree,mshtml=;dinput8=n,b" WINEPREFIX="$prefix" WINEDEBUG=-all IJA_SILENT=1
+export WINEDLLOVERRIDES="mscoree,mshtml=;dinput8=n,b" WINEPREFIX="$prefix" WINEDEBUG=-all
+[ -n "${IJA_SPEAK:-}" ] || export IJA_SILENT=1
 export WINEDLLPATH="$here/third_party/prism/wine"
 wine wineboot -i >/dev/null 2>&1
 (cd "$run" && wine ./load_test.exe)

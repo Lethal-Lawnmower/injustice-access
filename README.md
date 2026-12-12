@@ -21,8 +21,7 @@ Some screens haven't been tested in the game yet, and I've only run it on Linux,
 
 ## Getting it
 
-There is no release yet. The code is here, but a few ready-built speech files it needs are not, so for now you
-can't install it from this page alone. Details: [injustice1/README.md](injustice1/README.md).
+There is no release yet; one is being prepared. Details and build steps: [injustice1/README.md](injustice1/README.md).
 
 No game files are included. This project isn't connected to the makers of the game. Injustice 2 may come later;
 nothing is started there.

@@ -6,7 +6,7 @@ __pycache__/
 # Local working instructions with machine paths
 CLAUDE.md
 .claude/
-# Ready-built Prism files: left out until rebuilt from a clean revision, see third_party/PROVENANCE.md
+# Ready-built Prism files: in releases, not here; built by tools/build_prism_linux.sh
 injustice1/third_party/prism/bin/
 injustice1/third_party/prism/wine/
 # Never game material

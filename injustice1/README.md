@@ -10,9 +10,8 @@ and [docs/engine-findings.md](docs/engine-findings.md).
 
 ## Build and test (Linux)
 
-**The ready-built Prism files are not in this repository yet**, so the mod compiles but cannot be installed or
-speak from a fresh copy. It needs 32-bit `prism.dll` and `prism_orca_bridge.dll` in `third_party/prism/bin/` and
-`prism_orca_bridge.dll.so` in `third_party/prism/wine/`.
+The Prism files are not in the repository. `tools/build_prism_linux.sh WORK_DIR` builds them from Prism's official
+source; copy `WORK_DIR/out/` into `third_party/prism/`. `tools/make_release.py VERSION` packs a release.
 
 Needs CMake, MinGW-w64 i686, Python 3 and a Proton with 32-bit Unix libraries.
 
@@ -21,6 +20,7 @@ cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-i686.cmake" -DCMAKE
 cmake --build build
 g++ -std=c++20 -o /tmp/ui_model_test tests/ui_model_test.cpp src/ui_model.cpp src/screens.cpp && /tmp/ui_model_test
 tests/run_load_test.sh build PROTON_DIR     # silent
+tests/run_speech_test.sh build PROTON_DIR   # speech up to a stand-in for Orca; needs python-dbus and python-gobject
 python3 tests/check_sites.py Injustice.exe  # needs pefile
 ```
 

@@ -1,0 +1,32 @@
+Injustice Access: a screen-reader mod for Injustice: Gods Among Us Ultimate Edition
+
+This is mostly a personal project. Linux only for now: tested on one PC, with the Steam version of the game,
+Proton Experimental and Orca.
+
+INSTALL
+1. Start the game once through Steam, then close it.
+2. Extract this folder somewhere it can stay.
+3. Open a terminal in this folder and run the next line, with your own game folder. It is the folder that
+   holds Injustice.exe and usually ends in InjusticeGodsAmongUs_UltimateEdition/DiscContentPCG.
+     python3 tools/install_linux.py "GAME FOLDER"
+4. In Steam, open the game's Properties. Under Compatibility choose Proton Experimental.
+5. Under General, put this line in Launch Options, with the full path of this folder:
+     sh "THIS FOLDER/tools/injustice-access-proton.sh" %command%
+6. Start Orca, then the game. You should hear "Injustice Access loaded".
+
+KEYS
+Select in a fight: health, super meter and time. In menus: repeats the last speech.
+Hold Select and press Start, or press F2: accessibility settings, in any menu or on the pause menu.
+There you can change or turn off each fight sound.
+
+REMOVE
+     python3 tools/install_linux.py "GAME FOLDER" --uninstall
+Then clear the launch option.
+
+PROBLEMS
+The log is InjusticeAccess/injustice-access.log in the game folder. It can contain your gamertag; read it
+before you share it. https://github.com/Lethal-Lawnmower/injustice-access/issues
+
+LICENCE
+GPL version 3, see LICENSE. The source is at https://github.com/Lethal-Lawnmower/injustice-access
+Prism (MPL 2.0) source: https://github.com/ethindp/prism, tag v0.18.4, with the small patch in third_party/prism/patches.
