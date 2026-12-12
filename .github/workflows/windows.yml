@@ -57,11 +57,26 @@ jobs:
         with: { name: mod, path: game }
       - uses: actions/download-artifact@v4
         with: { name: prism-windows-x86, path: game/InjusticeAccess }
-      - name: Load the mod without the game
+      - name: Start NVDA
         shell: pwsh
-        working-directory: game
         run: |
-          $env:IJA_SILENT = '1'
+          $version = '2026.3.2'
+          Invoke-WebRequest "https://github.com/nvaccess/nvda/releases/download/release-$version/nvda_$version.exe" -OutFile nvda-setup.exe
+          if ((Get-FileHash nvda-setup.exe).Hash -ne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e') { throw 'unexpected NVDA file' }
+          $setup = Start-Process .\nvda-setup.exe -ArgumentList '--create-portable-silent', "--portable-path=$PWD\nvda", '--minimal' -PassThru
+          if (-not $setup.WaitForExit(180000)) { Write-Host 'NVDA setup is still running' }
+          Get-ChildItem nvda | Select-Object -First 5
+          Start-Process .\nvda\nvda.exe -ArgumentList '--minimal', '--disable-addons', '--log-level=12', "--log-file=$PWD\nvda.log"
+          Start-Sleep 25
+      # The game is not here, so only the greeting and the warning about an unknown game are spoken.
+      - name: Load the mod and compare with what NVDA says
+        shell: pwsh
+        run: |
+          Push-Location game
           .\load_test.exe; $code = $LASTEXITCODE
           $log = Get-Content InjusticeAccess\injustice-access.log; $log
-          if ($code -ne 0 -or -not ($log -match 'using backend')) { exit 1 }
+          Pop-Location
+          Start-Sleep 5
+          $heard = Select-String -Path nvda.log -Pattern 'Injustice Access'; $heard
+          if (-not $heard) { Get-Content nvda.log -Tail 60 }
+          if ($code -ne 0 -or -not ($log -match 'using backend NVDA') -or -not $heard) { exit 1 }
