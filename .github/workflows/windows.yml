@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Builds 32-bit Prism with Microsoft's tools, with every screen reader it supports,
+# and checks on real Windows that the mod loads and finds a voice.
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/windows.yml', 'injustice1/src/**', 'injustice1/CMakeLists.txt']
+permissions:
+  contents: read
+env:
+  PRISM_REVISION: 2819206318c3e9040f5f5bae840ddff9a40294fb  # v0.18.4
+jobs:
+  prism:
+    runs-on: windows-latest
+    steps:
+      - name: Get the Prism source
+        shell: bash
+        run: |
+          git clone --depth 1 -b v0.18.4 https://github.com/ethindp/prism prism
+          test "$(git -C prism rev-parse HEAD)" = "$PRISM_REVISION"
+      - name: Build
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VS=%%i
+          call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" amd64_x86 || exit /b 1
+          cmake -G Ninja -S prism -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON "-DPRISM_MIDL_COMPILER=%WindowsSdkVerBinPath%x64\midl.exe" || exit /b 1
+          cmake --build build || exit /b 1
+          mkdir out
+          copy build\prism.dll out\ || exit /b 1
+          dumpbin /headers /dependents out\prism.dll | findstr /i "machine .dll"
+      - uses: actions/upload-artifact@v4
+        with: { name: prism-windows-x86, path: out/prism.dll, if-no-files-found: error }
+  mod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Build
+        working-directory: injustice1
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy g++-mingw-w64-i686-posix
+          sudo update-alternatives --set i686-w64-mingw32-g++ /usr/bin/i686-w64-mingw32-g++-posix
+          sudo update-alternatives --set i686-w64-mingw32-gcc /usr/bin/i686-w64-mingw32-gcc-posix
+          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-i686.cmake" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          g++ -std=c++20 -o ui tests/ui_model_test.cpp src/ui_model.cpp src/screens.cpp && ./ui | tail -1
+          g++ -std=c++20 -o cues tests/fight_cues_test.cpp src/fight_cues.cpp src/tones.cpp src/settings.cpp && ./cues | tail -1
+          g++ -std=c++20 -o menu tests/settings_menu_test.cpp src/settings_menu.cpp && ./menu | tail -1
+      - uses: actions/upload-artifact@v4
+        with: { name: mod, path: "injustice1/build/dinput8.dll\ninjustice1/build/load_test.exe", if-no-files-found: error }
+  load:
+    needs: [prism, mod]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: game }
+      - uses: actions/download-artifact@v4
+        with: { name: prism-windows-x86, path: game/InjusticeAccess }
+      - name: Load the mod without the game
+        shell: pwsh
+        working-directory: game
+        run: |
+          $env:IJA_SILENT = '1'
+          .\load_test.exe; $code = $LASTEXITCODE
+          $log = Get-Content InjusticeAccess\injustice-access.log; $log
+          if ($code -ne 0 -or -not ($log -match 'using backend')) { exit 1 }
