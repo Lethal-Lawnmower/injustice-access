@@ -299,7 +299,8 @@ Next, also requested by the user: a release. Needed first:
 
 ## First ladder in the game, 2026-12-12 (after release 0.1.0)
 
-Log: `private/run13.log`; "Mystery" ladder as Scorpion, first fight won, second one just begun.
+Log: `private/run13.log`; "Mystery" ladder as Scorpion, six opponents beaten, stopped at the seventh (Solomon Grundy). The user
+finds ladders too long for now, so do not ask for a whole one.
 
 - Worked: every ladder's name and description, fighter choice, the fight, a clash, the XP list, sounds off in the pause.
 - Found: "OPPONENT 1: ZOD" was shown but never spoken. The game opens the movie as `ui_ps_ladder`, the table said
@@ -307,6 +308,9 @@ Log: `private/run13.log`; "Mystery" ladder as Scorpion, first fight won, second 
 - Added: place in the ladder list ("7 of 20").
 - Found: "Bet placed" has never been spoken in any live log, though the replay speaks it. Likely cause, not proven: the clash
   display changes so often that the wait for a pause never ended, and the log leaves such repeats out. A bet no longer waits for that.
-- Model test (with both cases) passes; replays of runs 4 and 6 to 12 are unchanged. **Not yet installed** (game was running).
+- Model test (with both cases) passes; replays of runs 4 and 6 to 12 are unchanged. Installed after the game was closed; not yet
+  heard in the game.
+- A super ended the last round against The Flash: the scene began with it and lasted until the next fight, so the silence during
+  supers is now seen in a live log. Replay of the whole session: all seven opponents and all three clash bets are spoken.
 - Not checked: a locked ladder (all 20 are open here), ladder endings and their statistics.
 - The fixes are not in release 0.1.0; a 0.1.1 needs the user's test and approval.
