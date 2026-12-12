@@ -23,7 +23,10 @@ checked with NVDA, but nobody has tried the mod in the game there yet. If you do
 
 ## Getting it
 
-There is no release yet; one is being prepared. Details and build steps: [injustice1/README.md](injustice1/README.md).
+Download the zip from the [releases page](https://github.com/Lethal-Lawnmower/injustice-access/releases) and follow
+"Start Here.txt" inside it. On Windows you copy some files into the game folder; on Linux you also set a launch option.
+
+Build steps and details: [injustice1/README.md](injustice1/README.md).
 
 No game files are included. This project isn't connected to the makers of the game. Injustice 2 may come later;
 nothing is started there.

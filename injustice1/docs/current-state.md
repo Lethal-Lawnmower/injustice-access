@@ -288,3 +288,11 @@ Next, also requested by the user: a release. Needed first:
 - The package is now one folder to copy; on Windows no launch option.
 - **Not established**: anything in the game on Windows; the launcher window there is not read; JAWS and Windows voices.
 - Not published. Waiting for the user's test in the game.
+
+## Release 0.1.0, 2026-12-12
+
+- User, after playing the release files in the game: "Looks good". Taken as the answer to "say publish it if it all sounds right".
+- `private/run12.log`: Prism 0.18.4 through Orca, 14 sites, one full fight; sounds off in the pause and after the win; no
+  errors. No super or clash happened in that log, so silence during a super is still checked by replay only.
+- Published as an early release (pre-release): <https://github.com/Lethal-Lawnmower/injustice-access/releases/tag/v0.1.0>
+- Next: reports from Windows players; the "Not yet checked" screens; a native Accessibility entry in the game's Settings.
