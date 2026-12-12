@@ -256,3 +256,13 @@ Checked: tests, replay of runs 4, 8, 9, 10 and 11 (scenes match the logged super
   not put to the user. First commit made locally. The ready-built Prism files are left out until rebuilt.
 - 2026-12-12, user: approved the README change, the first commit and the GitHub command-line tool, then the public repository.
   A release follows after that. The landing page uses the user's own words, lightly edited.
+
+## Repository, 2026-12-12
+
+Public: <https://github.com/Lethal-Lawnmower/injustice-access>, branch `main`, GPL-3.0, created with the user's approval.
+
+Next, also requested by the user: a release. Needed first:
+
+1. Rebuild `prism.dll` and the Orca bridge from one clean Prism revision, and publish the bridge's source with it.
+2. Try the tenth build in the game: pause, a super, a clash, the end of a match.
+3. A package with install steps that do not need the source tree.
