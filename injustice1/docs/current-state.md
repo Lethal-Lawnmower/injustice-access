@@ -296,3 +296,17 @@ Next, also requested by the user: a release. Needed first:
   errors. No super or clash happened in that log, so silence during a super is still checked by replay only.
 - Published as an early release (pre-release): <https://github.com/Lethal-Lawnmower/injustice-access/releases/tag/v0.1.0>
 - Next: reports from Windows players; the "Not yet checked" screens; a native Accessibility entry in the game's Settings.
+
+## First ladder in the game, 2026-12-12 (after release 0.1.0)
+
+Log: `private/run13.log`; "Mystery" ladder as Scorpion, first fight won, second one just begun.
+
+- Worked: every ladder's name and description, fighter choice, the fight, a clash, the XP list, sounds off in the pause.
+- Found: "OPPONENT 1: ZOD" was shown but never spoken. The game opens the movie as `ui_ps_ladder`, the table said
+  `ui_ps_Ladder`. Names are now compared without regard to capitals. All other names seen in logs already matched.
+- Added: place in the ladder list ("7 of 20").
+- Found: "Bet placed" has never been spoken in any live log, though the replay speaks it. Likely cause, not proven: the clash
+  display changes so often that the wait for a pause never ended, and the log leaves such repeats out. A bet no longer waits for that.
+- Model test (with both cases) passes; replays of runs 4 and 6 to 12 are unchanged. **Not yet installed** (game was running).
+- Not checked: a locked ladder (all 20 are open here), ladder endings and their statistics.
+- The fixes are not in release 0.1.0; a 0.1.1 needs the user's test and approval.

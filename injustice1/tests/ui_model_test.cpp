@@ -146,7 +146,9 @@ int main() {
         label(11, "_root.clash.leftButtons.icon", "Attack", t + 10); label(11, "_root.clash.rightButtons.icon", "Defend", t + 10); m.tick(t + 45); };
     label(11, "_root.info.leftClash", "BuildOn", 20100); expect({L"First bar lost, clash available"}, "clash becomes available");
     clash(20200); expect({L"Clash! [X] 1, [Y] 2, [A] 3. Attacking. Opponent has 4"}, "clash: bets that can be paid");
-    label(11, "_root.clash.leftButtons", "Button_Hit", 20300); m.tick(20340); expect({L"Bet placed"}, "own bet");
+    label(11, "_root.clash.leftButtons", "Button_Hit", 20300);
+    for (uint32_t at = 20301; at < 20345; at += 4) { label(11, "_root.clash.leftButtons.icon", "Attack", at); label(11, "_root.clash.timer", "12", at); label(11, "_root.clash.leftButtons", "Button_Hit", at); m.tick(at); }
+    expect({L"Bet placed"}, "own bet, with the display busy");
     label(11, "_root.clash.rightButtons", "Button_Hit", 20400); label(11, "_root.clash", "BuildOff", 20400); m.tick(20500); expect({}, "end of the betting is no bet");
     m.movie_opened(19, "ui_i_HealthHUD"); m.movie_opened(20, "ui_i_SM_Batman"); m.movie_opened(21, "ui_i_SM_Joker");
     const std::string bars = "_root.showAnim.clashAnim.meterGroup.";
@@ -262,5 +264,11 @@ int main() {
     m.movie_opened(33, "ui_s_SplashScreen"); m.movie_opened(34, "ui_i_HealthHUD");
     text(34, "_root.rightClashResults.title.text", L"CLASH TIED", 136000); label(34, "_root.rightClashResults", "BuildOn", 136000); m.tick(136400);
     expect({}, "the demo fight is silent");
+    // As logged on 2026-12-12: the game opens this movie with a small l.
+    m.movie_opened(50, "ui_ps_ladder"); text(50, "_root.StageText.StageLabel.text", L"OPPONENT 1: ZOD", 140000); text(50, "_root.LadderTitle.LadderText.text", L"MYSTERY", 140000); m.tick(140400);
+    expect({L"OPPONENT 1: ZOD"}, "next opponent on a ladder");
+    m.movie_opened(51, "ui_ps_LadderSelect");
+    for (int i = 0; i < 3; ++i) text(51, "_root.ListSelect.LadderLines.LineItem_" + std::to_string(i) + ".LeftText.Text", i ? L"HEROES ONLY" : L"CLASSIC", 141000);
+    label(51, "_root.ListSelect.LadderLines.LineItem_1", "GainFocus", 141000); m.tick(141400); expect({L"HEROES ONLY, 2 of 3"}, "place in the ladder list");
     std::puts("all passed");
 }

@@ -16,7 +16,7 @@ const std::vector<TextGroup>& text_groups() {
         {"ui_i_Stats", "P1_StatLineAnim.stats.bufPos", Screen, {"P1_StatLineAnim.stats.bufPos.ExtraText_#", "P1_StatLineAnim.stats.bufPos.TotalText"}, "P1_StatLineAnim.playerModule.module.playerName"},
         {"ui_i_Stats", "P2_StatLineAnim.stats.bufPos", Screen, {"P2_StatLineAnim.stats.bufPos.TotalText"}, "P2_StatLineAnim.playerModule.module.playerName"},
         // Ladder, story, S.T.A.R. Labs
-        {"ui_ps_Ladder", "", Screen, {"LadderTitle.LadderText", "LadderSelectText.currentTitleText", "LadderSelectText.currentBodyText", "StageText.StageLabel"}},
+        {"ui_ps_ladder", "", Screen, {"StageText.StageLabel", "LadderSelectText.currentTitleText", "LadderSelectText.currentBodyText"}},
         {"ui_s_ChapterTitles", "", Screen, {"ChapterTitle.num", "ChapterTitle.title", "CenterLargeText", "BodyText", "movieText"}},
         {"ui_s_ScenarioMode_IntroSplash", "", Screen, {"IntroSplash.TitleSmall", "IntroSplash.Title", "IntroSplash.BodyText", "NavButton.NavText"}},
         {"ui_i_ScenarioMissionDetails", "", Screen, {"Title", "MainTask", "TextRow#"}},
@@ -65,9 +65,24 @@ const std::vector<TextGroup>& text_groups() {
     return kGroups;
 }
 
+// The game does not care about capital letters in these names; it opens "ui_ps_ladder" from the file ui_ps_Ladder.
+static bool same_letters(const char* a, const char* b, size_t size) {
+    const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c; };
+    for (size_t i = 0; i < size; ++i)
+        if (lower(a[i]) != lower(b[i])) return false;
+    return true;
+}
+
 bool movie_matches(const char* pattern, const std::string& movie) {
     const size_t size = std::strlen(pattern);
-    return size && pattern[size - 1] == '*' ? movie.compare(0, size - 1, pattern, size - 1) == 0 : movie == pattern;
+    if (size && pattern[size - 1] == '*') return movie.size() >= size - 1 && same_letters(pattern, movie.c_str(), size - 1);
+    return movie.size() == size && same_letters(pattern, movie.c_str(), size);
+}
+
+std::string known_movie_name(const std::string& movie) {
+    for (const TextGroup& group : text_groups())
+        if (group.movie[0] && group.movie[std::strlen(group.movie) - 1] != '*' && movie_matches(group.movie, movie)) return group.movie;
+    return movie;
 }
 
 size_t find_fragment(const std::string& path, const char* fragment, int* number) {

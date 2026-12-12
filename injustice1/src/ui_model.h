@@ -56,7 +56,7 @@ private:
     struct Due { uint32_t since = 0, last = 0; };
     // The betting screen of a clash. Both flags wait a moment, because the game
     // ends the betting with the same labels as a bet.
-    struct Clash { bool open = false, ask = false, own_bet = false, other_bet = false; uint32_t last = 0; };
+    struct Clash { bool open = false, ask = false, own_bet = false, other_bet = false, own_hit = false, other_hit = false; uint32_t last = 0; };
     struct Combo { std::wstring hits, damage; uint32_t last = 0; };
     struct Movie {
         std::string name;

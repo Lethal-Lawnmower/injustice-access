@@ -156,14 +156,14 @@ std::vector<std::string> item_clips(const std::string& movie, const std::map<std
 template <typename Texts>
 std::wstring menu_position(const Texts& texts, const std::string& focus) {
     size_t digits = std::string::npos;
-    for (const std::string marker : {"MenuItemNav", "dialogPopup.option"})
+    for (const std::string marker : {"MenuItemNav", "dialogPopup.option", "LadderLines.LineItem_"})
         if (const size_t at = focus.find(marker); at != std::string::npos) digits = at + marker.size();
     if (digits == std::string::npos) return {};
     const std::string bar = focus.substr(0, digits);
     const int own = std::atoi(focus.c_str() + digits);
     std::set<int> used;
     for (auto it = texts.lower_bound(bar); it != texts.end() && starts_with(it->first, bar); ++it)
-        if (it->first.find(".MenuItem.Text") != std::string::npos && has_letter_or_digit(it->second.value))
+        if ((it->first.find(".MenuItem.Text") != std::string::npos || it->first.find(".LeftText.Text") != std::string::npos) && has_letter_or_digit(it->second.value))
             used.insert(std::atoi(it->first.c_str() + bar.size()));
     if (used.size() < 2 || !used.count(own)) return {};
     return std::to_wstring(std::distance(used.begin(), used.find(own)) + 1) + L" of " + std::to_wstring(used.size());
@@ -437,7 +437,8 @@ std::wstring health_text(int first, int last) {
 }
 }  // namespace
 
-void UiModel::movie_opened(uintptr_t id, const std::string& name) {
+void UiModel::movie_opened(uintptr_t id, const std::string& opened) {
+    const std::string name = known_movie_name(opened);
     movies_[id] = {};
     movies_[id].name = name;
     if (name == "ui_s_SplashScreen") title_ = true;
@@ -988,14 +989,20 @@ void UiModel::clash_label(Movie& movie, const std::string& clip, const std::stri
         return;
     }
     if (clip != "clash" && !starts_with(clip, "clash.")) return;
+    // Frame numbers and repeated labels arrive all the time; waiting for a pause in them kept "Bet placed" silent.
     Clash& clash = movie.clash;
-    clash.last = now;
+    if (clash.ask && !is_number(label)) clash.last = now;
     if (clip == "clash") {
         clash = {};
         clash.last = now;
         clash.open = clash.ask = state == "buildon";
     } else if (clash.open && state == "buttonhit") {
-        (clip == "clash." + own + "Buttons" ? clash.own_bet : clash.other_bet) = true;
+        const bool mine = clip == "clash." + own + "Buttons";
+        bool& hit = mine ? clash.own_hit : clash.other_hit;
+        if (hit) return;
+        hit = true;
+        (mine ? clash.own_bet : clash.other_bet) = true;
+        clash.last = now;
     }
 }
 

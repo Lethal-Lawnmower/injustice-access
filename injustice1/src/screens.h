@@ -31,6 +31,8 @@ struct TextGroup {
 const std::vector<TextGroup>& text_groups();
 
 bool movie_matches(const char* pattern, const std::string& movie);
+// The spelling used in this table, whatever capitals the game used.
+std::string known_movie_name(const std::string& movie);
 // Position after the first match of the fragment, or npos. `number` receives
 // the first number matched by "#".
 size_t find_fragment(const std::string& path, const char* fragment, int* number = nullptr);
