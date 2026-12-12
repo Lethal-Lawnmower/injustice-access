@@ -1,17 +1,23 @@
-Injustice Access: a screen-reader mod for Injustice: Gods Among Us Ultimate Edition
+Injustice Access: a screen-reader mod for Injustice: Gods Among Us Ultimate Edition (Steam)
 
-This is mostly a personal project. Linux only for now: tested on one PC, with the Steam version of the game,
-Proton Experimental and Orca.
+This is mostly a personal project. I play on Linux, with Proton Experimental and Orca.
+On Windows, the speech part was checked with NVDA, but nobody has tried the mod in the game there yet.
+If you do, please say how it went: https://github.com/Lethal-Lawnmower/injustice-access/issues
 
 INSTALL
-1. Start the game once through Steam, then close it.
-2. Extract this folder somewhere it can stay.
-3. Open a terminal in this folder and run the next line, with your own game folder. It is the folder that
-   holds Injustice.exe and usually ends in InjusticeGodsAmongUs_UltimateEdition/DiscContentPCG.
-     python3 tools/install_linux.py "GAME FOLDER"
-4. In Steam, open the game's Properties. Under Compatibility choose Proton Experimental.
-5. Under General, put this line in Launch Options, with the full path of this folder:
-     sh "THIS FOLDER/tools/injustice-access-proton.sh" %command%
+1. Close the game.
+2. In Steam, open the game's Properties, then Installed Files, then Browse. Open the folder DiscContentPCG.
+   It is the one that holds Injustice.exe.
+3. Copy everything inside "Copy into game folder" there. If dinput8.dll already exists, another mod uses it: stop.
+
+WINDOWS
+4. Start NVDA or your usual screen reader, then the game. You should hear "Injustice Access loaded".
+   The game first opens a separate launcher window, which the mod does not read.
+
+LINUX
+4. In the game's Properties, under Compatibility, choose Proton Experimental.
+5. Under General, put this line in Launch Options, with your own game folder. It also skips the launcher window.
+     sh "GAME FOLDER/DiscContentPCG/InjusticeAccess/injustice-access-proton.sh" %command%
 6. Start Orca, then the game. You should hear "Injustice Access loaded".
 
 KEYS
@@ -19,14 +25,15 @@ Select in a fight: health, super meter and time. In menus: repeats the last spee
 Hold Select and press Start, or press F2: accessibility settings, in any menu or on the pause menu.
 There you can change or turn off each fight sound.
 
+UPDATE
+Copy the new files over the old ones. To keep your settings, do not replace InjusticeAccess/injustice-access.ini.
+
 REMOVE
-     python3 tools/install_linux.py "GAME FOLDER" --uninstall
-Then clear the launch option.
+Delete dinput8.dll and the InjusticeAccess folder from that folder. On Linux, clear the launch option too.
 
 PROBLEMS
-The log is InjusticeAccess/injustice-access.log in the game folder. It can contain your gamertag; read it
-before you share it. https://github.com/Lethal-Lawnmower/injustice-access/issues
+The log is InjusticeAccess/injustice-access.log. It can contain your gamertag; read it before you share it.
 
 LICENCE
-GPL version 3, see LICENSE. The source is at https://github.com/Lethal-Lawnmower/injustice-access
-Prism (MPL 2.0) source: https://github.com/ethindp/prism, tag v0.18.4, with the small patch in third_party/prism/patches.
+GPL version 3, see InjusticeAccess/licenses. The source is at https://github.com/Lethal-Lawnmower/injustice-access
+Prism (MPL 2.0) source: https://github.com/ethindp/prism, tag v0.18.4.

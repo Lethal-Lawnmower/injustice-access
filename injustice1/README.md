@@ -10,8 +10,9 @@ and [docs/engine-findings.md](docs/engine-findings.md).
 
 ## Build and test (Linux)
 
-The Prism files are not in the repository. `tools/build_prism_linux.sh WORK_DIR` builds them from Prism's official
-source; copy `WORK_DIR/out/` into `third_party/prism/`. `tools/make_release.py VERSION` packs a release.
+The Prism files are not in the repository. `prism.dll` comes from the Windows workflow on GitHub, the two
+bridge files for Linux from `tools/build_prism_linux.sh WORK_DIR`; put them in `third_party/prism/bin/` and `wine/`.
+`tools/make_release.py VERSION` packs a release for both systems; its instructions are `docs/start-here.txt`.
 
 Needs CMake, MinGW-w64 i686, Python 3 and a Proton with 32-bit Unix libraries.
 

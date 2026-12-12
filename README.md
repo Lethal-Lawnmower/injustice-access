@@ -17,7 +17,9 @@ If you're hesitant about the game, don't buy it. Buy it at your own risk.
 - Optional sounds for distance, changing sides, attack height and the edge of the arena.
 - Its own settings menu: hold Select and press Start, or press F2, in any menu or on the pause menu.
 
-Some screens haven't been tested in the game yet, and I've only run it on Linux, through Proton with Orca.
+Some screens haven't been tested in the game yet. I play on Linux, through Proton with Orca. On Windows, speech was
+checked with NVDA, but nobody has tried the mod in the game there yet. If you do, please
+[say how it went](https://github.com/Lethal-Lawnmower/injustice-access/issues).
 
 ## Getting it
 

@@ -277,3 +277,14 @@ Next, also requested by the user: a release. Needed first:
   **Not yet heard through the real Orca in the game.** The old files are in `private/prism-0.18.3-before`.
 - Installed in the game folder together with the tenth build. Package: `tools/make_release.py`, steps in `docs/start-here.txt`.
 - Not published. Waiting for the user's test of this build: speech at all, pause, a super, the end of a match.
+
+## Windows support, 2026-12-12
+
+- User asked why the release was Linux only and approved adding Windows before publishing.
+- `.github/workflows/windows.yml` builds 32-bit Prism with Microsoft's tools and all its speech backends, builds and tests the
+  mod, then loads it on Windows beside the real NVDA 2026.3.2. NVDA's log shows it speaking the mod's greeting.
+- The same `prism.dll` passed the stand-in Orca test three times under Proton, so one package serves both systems.
+  It is installed in the game folder with the tenth build.
+- The package is now one folder to copy; on Windows no launch option.
+- **Not established**: anything in the game on Windows; the launcher window there is not read; JAWS and Windows voices.
+- Not published. Waiting for the user's test in the game.
