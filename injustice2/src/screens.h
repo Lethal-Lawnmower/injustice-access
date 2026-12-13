@@ -36,6 +36,10 @@ bool is_typed(const std::string& path);
 bool is_account_name(const std::string& path);
 // Clips that begin invisible, on their "Off" frame. The whole movie is "_root".
 bool starts_hidden(const std::string& movie, const std::string& clip);
+// A clip that the movie opens by its own script, so labels played by the program do not tell whether it shows.
+bool opens_itself(const std::string& movie, const std::string& clip);
+// A part that is missing until a label is played on the clip around it.
+bool waits_for_parent(const std::string& movie, const std::string& clip);
 // Titles named once when their screen gets the focus.
 bool is_title(const std::string& movie, const std::string& path);
 // "Asset/ui_s_MainMenu.gfx" becomes "ui_s_MainMenu".

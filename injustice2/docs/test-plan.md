@@ -10,7 +10,8 @@ Ids are for notes: "4 is silent" is enough. **F3** reads the whole screen, **Sel
 | 3 | Press F2 outside a fight | the mod's own settings menu |
 | 4 | Single fight: fighter select | fighter names; on a locked one the reason |
 | 5 | Shader picker, arena select | shader name; arena name |
-| 6 | Fight one round | "FIGHT", combos, meter bars, "Power ready" or the fighter's own words, interactive objects |
+| 5b | Arena select: open the match options, switch one | each option with its state and button; then only the changed one |
+| 6 | Fight one round, block some hits | "FIGHT", combos, meter bars, "Power ready" or the fighter's own words, interactive objects |
 | 7 | Press Select in the fight; pause | status; pause menu |
 | 8 | Win or lose | winner, rewards, then the menu |
 | 9 | Multiverse: move through the groups | name, kind and **time left of that same event**. The pairing is inferred from the layout |
@@ -23,5 +24,7 @@ Ids are for notes: "4 is silent" is enough. **F3** reads the whole screen, **Sel
 | 16 | Profile card, history page | whole table once; when scrolling only the new line |
 | 17 | Story chapters | chapter, "fight" or "movie", "complete", "locked" |
 | 18 | Online lobby | player name, wins and losses, "away" |
+
+Leave online play (18) for last: no anti-cheat was found in the game folder, but how the servers treat a modified game is not known.
 
 Most useful to hear about: silence, something said twice, a wrong pairing (9, 15, 2), texts from another screen.

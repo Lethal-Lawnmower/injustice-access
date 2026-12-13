@@ -38,6 +38,9 @@ const std::vector<TextGroup>& text_groups() {
         {G::Alert, "ui_ps_CharGrid", {"P2module.CAPSelect.panelHeader.headerText.Text"}},
         {G::Cursor, "ui_ps_CharGrid", {"difficultySelect.titleBox.titleText", "difficultySelect.optionBox.optionText"}},
         {G::Detail, "ui_ps_CharGrid", {"AIFighterVis.leftBackingVis.helpText.Text"}},
+        {G::Detail, "ui_ps_CharGrid", {"P1module.comingSoonText.Text", "P1module.InstallStatus.Text"}},
+        {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP1.panelHeader.headerText.Text"}},
+        {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP2.panelHeader.headerText.Text"}},
         {G::Cursor, "ui_ps_ArenaSelect", {"p1ArenaName.arenaName.Text"}, 1},
         {G::Cursor, "ui_ps_ArenaSelect", {"p2ArenaName.arenaName.Text"}, 2},
         // Shaders, and the four turtles: pictures, and the name of the one under the cursor in the header.
@@ -47,7 +50,8 @@ const std::vector<TextGroup>& text_groups() {
         {G::Cursor, "ui_ps_SkinSelect", {"skinSelect_P1.panelHeader.headerText.Text"}, 1},
         {G::Cursor, "ui_ps_SkinSelect", {"skinSelect_P2.panelHeader.headerText.Text"}, 2},
         {G::Screen, "ui_ps_ArenaSelect", {"InfoTextVis.InfoText.text", "warningTextAnim.warningText.Text"}},
-        {G::Detail, "ui_ps_ArenaSelect", {"optionLineDesc.text"}},
+        {G::Screen, "ui_ps_ArenaSelect", {"matchOptionsLocation.panelHeader.headerText.Text", "matchOptionsLocation.option#.optionLine.text", "matchOptionsLocation.option#.switchModule_P1.settingText.Text",
+            "matchOptionsLocation.option#.switchModule_P2.settingText.Text", "matchOptionsLocation.option#.optionLineDesc.text"}},
 
         // Fight display. Health, meter, clashes and combos are handled in the reader.
         {G::Fight, "ui_i_HUD_General", {"centerMessage.msg.text"}},
@@ -102,7 +106,7 @@ const std::vector<TextGroup>& text_groups() {
             "towerSelect.reqModule.rewardTitleText.Text", "towerSelect.reqModule.rewardText#.TextItem.Text"}},
         {G::Alert, "ui_s_Towers", {"contributePopUp.contributeText.Text", "contributePopUp.payment.currencyText.Text", "contributePopUp.buttonText.Text"}, 0, true},
         {G::Detail, "ui_s_TowersProgression", {"infoVis.info.iconBox.oppNum.Text.Text", "infoVis.info.iconBox.oppName.Text", "modifiers.modifier_#.modName.Text", "modifiers.modifier_#.modDesc.Text",
-            "challenge_#.challenge.Text", "challenge_#.header.Reward.Text", "lockStates.lockText.Text"}},
+            "challenge_#.challenge.Text", "challenge_#.header.Reward.Text", "lockStates.lockText.Text", "lockStates.timerState.timerText.Text"}},
         {G::Detail, "ui_s_TowersProgression", {"progressionBacking.helptText.titleText.Text", "progressionBacking.helptText.descText.Text"}},
 
         {G::Detail, "ui_i_movelist", {"AdditionalInfoTextBox.text"}},
@@ -203,7 +207,7 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_s_Towers", {"eventDetails.eventLine#.event.Text", "eventDetails.eventLine#.rewardCount.Text", "rewardBox.chestReward#.chestText.Text",
             "rewardBox.chestReward#.scoreText.Text", "rewardBox.chestReward#.scoreTextCenter.Text", "bonusBox.eventLine#.event.Text", "bonusBox.eventLine#.nameText.Text", "bonusBox.eventLine#.rewardCount.Text"}},
         {G::Detail, "ui_s_Towers", {"goalVis.goalText.Text", "goalVis.goalPercent.goalPercentText.Text", "goalVis.goal#.goalText.towerRewardHeader.Text", "goalVis.goal#.goalText.towerReward.Text",
-            "goalVis.goal#.goalText.towerGoalText.Text", "legendaryReward.nameText.Text", "legendaryReward.rewardCount.Text", "guildBanner.FocusElement.missionText.Text",
+            "goalVis.goal#.goalText.towerGoalText.Text", "goalVis.goal#.goalText.legendaryReward.event.Text", "goalVis.goal#.goalText.legendaryReward.nameText.Text", "goalVis.goal#.goalText.legendaryReward.rewardCount.Text", "goalVis.goal#.icon.goalCompletion.goalCounter.Text", "guildBanner.FocusElement.missionText.Text",
             "guildBanner.FocusElement.stageText.Text"}},
     };
     return kGroups;
@@ -217,17 +221,38 @@ bool selected_is_focus(const std::string& movie, const std::string& clip) {
            (movie == "ui_s_ControllerConfig" && !contains(clip, "button"));
 }
 
-bool starts_hidden(const std::string& movie, const std::string& clip) {
-    static const std::set<std::string> kClips = {
-#include "hidden_clips.inc"
-    };
+namespace {
+// "movie:Cells.Cell_12" as the lists write it: "movie:Cells.Cell_#".
+std::string list_key(const std::string& movie, const std::string& clip) {
     std::string key = movie + ":";
     for (size_t i = 0; i < clip.size(); ++i) {
         const bool digit = clip[i] >= '0' && clip[i] <= '9';
         if (digit && key.back() == '#') continue;
         key += digit ? '#' : clip[i];
     }
-    return kClips.count(key) != 0;
+    return key;
+}
+}  // namespace
+
+bool starts_hidden(const std::string& movie, const std::string& clip) {
+    static const std::set<std::string> kClips = {
+#include "hidden_clips.inc"
+    };
+    return kClips.count(list_key(movie, clip)) != 0;
+}
+
+bool opens_itself(const std::string& movie, const std::string& clip) {
+    static const std::set<std::string> kClips = {
+#include "own_clips.inc"
+    };
+    return kClips.count(list_key(movie, clip)) != 0;
+}
+
+bool waits_for_parent(const std::string& movie, const std::string& clip) {
+    static const std::set<std::string> kParts = {
+#include "start_parts.inc"
+    };
+    return kParts.count(list_key(movie, clip)) != 0;
 }
 
 bool is_typed(const std::string& path) {
@@ -252,7 +277,6 @@ bool is_ignored(const std::string& movie, const std::string& path) {
 bool is_title(const std::string& movie, const std::string& path) {
     static const std::vector<std::pair<const char*, const char*>> kTitles = {
         {"ui_s_MainMenu", "mainMenu.menuLines.parentText.parentText.Text"}, {"ui_s_Options", "GridSelectInterface.Title.Text"},
-        {"ui_ps_ArenaSelect", "matchOptionsLocation.panelHeader.headerText.Text"},
         {"ui_i_PracticeOptions", "practiceOptions.Title.Text"}, {"ui_i_PracticeOptions", "aiOptions.Title.Text"}, {"ui_i_PracticeOptions", "recordOptions.Title.Text"},
         {"ui_s_AIFighter", "Sections.grid.HeaderTextVis.Text"}, {"ui_s_Towers", "eventHeader.header.Text"}, {"ui_s_ChapterSelect", "BaseScreen.elements.title.chapterText.Text"}};
     for (const auto& [name, field] : kTitles)

@@ -11,7 +11,14 @@ A clip with the cursor plays `GainFocus`, `Gain_Focus`, `SnapToGainFocus`, `Focu
 The texts inside that clip, or inside the numbered clip around it, are the item. `LinesN` and `CellsN` on the list give the number of
 places in use; without them, places with text are counted. `Off`, `Hide` and `BuildOff...` hide a clip and what is in it.
 
-A clip that begins on its `Off` frame is invisible until a label shows it (`src/hidden_clips.inc`).
+`tools/hidden_clips.py` makes three lists from the movies and their scripts:
+
+- `src/hidden_clips.inc`: clips that rest without their texts until a label shows them.
+- `src/own_clips.inc`: clips the movie opens itself; labels prove nothing there.
+- `src/start_parts.inc`: parts missing until the clip around them gets a label, such as the rows of the closed match options.
+
+Labels that begin with `BuildOff` but hide only a part: `is_hidden_label` in `src/reader.cpp`. `TitleOff` hides. `Locked` rows of the record options, match
+replay and button settings show no text; left as it is.
 
 Exceptions:
 
@@ -36,7 +43,11 @@ Texts of a row that stand outside it (`companions_of` in `src/reader.cpp`):
 | `ui_o_Theater` `Focus_N` | `Cell_N` |
 | `ui_o_Leaderboard` `cellN.focus.rowM` | heading `headerM`; with `Guilds` `header(M-1)` |
 
-`ReqN`, `BonusN` (`eventLine`), `RewardN` (`chestReward`) and `colsN` show the first N lines; the rest is transparent.
+`ReqN`, `BonusN` (`eventLine`), `RewardN` (`chestReward`), `colsN`, `ModN`, `ModifierN` and `NRewards` show the first N lines; the rest is transparent or
+absent. There is no `modifier_5`; the numbers jump from 4 to 6.
+
+Match options on arena select have no cursor: each button switches one option (`matchOptionsPanelBacking.left/right.buttonN`, paired with `optionN` by height). The
+panel is read when it opens, then each change alone: "COMPETITIVE MODE, ON: Left Shoulder".
 
 ## Read without focus
 

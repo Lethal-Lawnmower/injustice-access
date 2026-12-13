@@ -86,8 +86,8 @@ The game object is at `*0x4186538`:
 | +0x1038 | round state (getter 0x596F00). Compared with 0, 2, 3, 4, 5, 7, 10, 12; which one is a running round is **not known** |
 | +0x103C | match mode (0x596F20) |
 
-Player info: +0x20 fighter, +0x28 index and +0x2C serial of that handle (0xADC110, same table as the UI), +0x2D8 super meter (float,
-0xAE0280, scale not known).
+Player info: +0x20 fighter, +0x28 index and +0x2C serial of that handle (0xADC110, same table as the UI), +0x334 super meter (0 to 1 for four bars; added by 0xACB5A0, written by 0xAF9F90). Corrected 2026-12-12: +0x2D8 (float, 0xAE0280),
+first taken for the meter, stays 100; meaning unknown.
 Fighter: +0x20 actor, actor +0xF8 position (three floats, 0x172CB30), +0xA20 player info, +0xA44 health (float, taken as 0 to 1), +0xA50 and
 +0xA54 earlier health.
 Arena: 0x418B7E0 set, 0x418B7E8 left end, 0x418B7F4 right end, 0x418B810 direction, 0x418B830 and 0x418B834 the limits the game compares with.
@@ -96,7 +96,7 @@ Place along the arena = (position - left end) · direction, as in Injustice 1.
 `ApplyHealthChange(fighter, float change, kind, flag)` is 0x92C310; damage is negative (callers 0x92C210, 0x92C650, 0x92C760, 0x941A00).
 
 **Attack kind**, from the practice display (0x7AE7B0): 0 high; 1, 6, 7 high or low (mid); 2, 4, 5 low; 3 "medium" (overhead); 8 to 13 no block;
-14 to 21 throw; 22 none. Whether blocked attacks reach this function is not known.
+14 to 21 throw; 22 none. Blocked attacks: see "Contact" below.
 
 Display: 0x6B8920 invokes `SetShield(0, a)` and `SetHealth(a, b)` on `shieldBar.meterFill` and `healthBar.meterFill` (parts of 1), 0x6B7940
 `SetDecay`. HUD built in 0x70C000, health 0x6DF930, super meter 0x6E17D0 (`vis.meterFill.overlayNN` with `Fill` or `Off`), interactive objects
@@ -111,3 +111,24 @@ Character power displays: 0x709380 to 0x70BB00, one function per fighter; labels
 Gear screen: the name of the shader (0xCABDC0) goes to `Dyes.dyeHeader.dyeName` in 0xEB5C70. All end in the hooked 0x12175C0 (0x1216370 and 0x12162F0 lead there).
 
 Names of players in guild lists are passed to the script function `setPlayerNameText` (0xF1C890, 0xF1CA90), not set as text.
+
+## Contact, 0x941A00 (2026-12-12, from the code; not seen with a player)
+
+`Contact(victim, scale, damage, extra, attacker, blocked, move id, kind, hit, flag, int, int)`. Attacks come from 0x92E400: `hit+0xA4` not 0 means blocked, with
+the blocked damage from +0xC0 and +0xC8. Kind 0x16 is no attack; poison and scripted damage come through 0x942030. The mod hooks this function in place of
+`ApplyHealthChange`, so blocked attacks arrive with their flag.
+
+The function stops before any damage when flag 4 at game+8 is not set; `ApplyHealthChange` has similar checks. In the 64 recorded demo fights (27 fighters)
+there is a "FIRST HIT" in each but the health bars and health texts of the game itself stay full. So the health the mod reads agrees with the game, and the old
+damage hook could not fire there. Flag 4 may mean "the round is running"; not proven, the flags are logged now.
+
+## Anti-cheat (2026-12-12)
+
+The game folder has no files or strings of EasyAntiCheat, BattlEye or another known anti-cheat. The program holds a list of names of overlays and tools, "Cheat
+Engine" among them (0x31D7720, used in 0xBA3AF0); what it is used for was not examined. How the online servers treat a modified game is not known.
+
+## Where a clip rests
+
+Movies stop themselves with `stop()` in frame scripts. `tools/label_check.py` plays each label to its stop and lists which texts are there and not
+transparent, which settles what a label shows; its name does not (`BuildOffMatchPref` hides one part only). Movies also open clips from their own scripts. The
+hooks see only labels played by the program, so such clips (`src/own_clips.inc`) never count as hidden.

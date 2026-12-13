@@ -1,6 +1,6 @@
 # Injustice 2: current state
 
-2026-12-12. **A first build loads in the game and reads the title screen.** Everything after it still rests on static analysis and offline tests.
+2026-12-12. **A build loads in the game and, by its log, speaks the title, main menu, options and fighter select.** Everything after that still rests on static analysis and offline tests.
 
 ## Approvals
 
@@ -100,14 +100,29 @@ comes from another field (fighters, arenas, shaders, chapters), guild banners, a
 
 Test list for the user: [test-plan.md](test-plan.md).
 
+## Third pass, offline, 2026-12-12 (user: "knock out literally as much as you can, as long as you're documenting")
+
+Installed; nothing of it heard in the game yet.
+
+- What is visible is now computed from the movies and their scripts, not guessed from label names (`tools/label_check.py`, three lists in `src/*.inc`). Clips
+  that rest without texts went from the `Off` ones only to all of them; clips the movies open themselves, such as reward lines, are no longer held back.
+- The title of the main menu and its submenus was held back by that fault. In the replay of the user's session it is now said on entering a menu.
+- New: match options on arena select, install status, loadout headers in pause, legendary rewards and goals of towers.
+- Fight: hook moved from `ApplyHealthChange` to `Contact` (hits and blocks); super meter offset corrected; game flags logged.
+- Checks: reader test passes, 17 of 17 sites match, sweep 121 speak and 18 silent as before, 366 fields with the same 15 not found, demo log still says only
+  "PRESS ANY BUTTON".
+- Considered and left: column headers, button hints, wallets (F3 reads them), frame data of the practice display, picture of the controls on the loading screen,
+  opponent name at the start of a fight.
+- Open decision for the user: whether the long help texts of the graphics settings should be spoken only on request.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
 2. The round state of a running fight, the health and meter scales, the game state number (logged as `fight ...`).
-3. Whether blocked attacks reach the damage function, and distances for "close" and "far" (they are Injustice 1's).
+3. Whether the hook on `Contact` reports hits and blocks rightly (the code says so), and distances for "close" and "far" (they are Injustice 1's).
 4. Whether `SetHealth` is called while paused. If so, F2 wrongly says "Pause the fight first" there.
 5. Whether Select, F2 and F3 do something in the game already.
-6. How it behaves in online play; not looked at.
+6. How it behaves in online play. No known anti-cheat is in the folder; the policy of the servers is unknown.
 
 ## Next
 

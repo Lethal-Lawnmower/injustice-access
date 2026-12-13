@@ -1,12 +1,27 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Writes src/hidden_clips.inc: clips that begin on their "Off" frame, so what is in them cannot be seen until the
-game plays another label. Clips that neither open nor hold a text are left out.
+"""Writes the three lists src/screens.cpp includes.
 
-usage: hidden_clips.py SCREEN_MAP > src/hidden_clips.inc      (the output of screen_map.py)
+hidden_clips.inc  clips whose texts cannot be seen until the game plays another label: they rest without them, or
+                  begin on a frame called "Off". Clips without texts are listed when they open and close.
+own_clips.inc     clips that the movie's own scripts open. The mod sees only labels played by the program, so for
+                  these a label proves nothing and they are never taken as hidden.
+start_parts.inc   parts that are missing until the clip around them gets a label, as the options of a closed panel.
+
+usage: hidden_clips.py SCREEN_MAP XML_FOLDER SCRIPT_FOLDER      (screen_map.py output; folders as for label_check.py)
 """
+import pathlib
 import re
+import subprocess
 import sys
+
+here = pathlib.Path(__file__).parent
+
+
+def check(option):
+    run = subprocess.run([sys.executable, here / 'label_check.py', sys.argv[2], sys.argv[3], option], capture_output=True, text=True, check=True)
+    return set(run.stdout.split())
+
 
 movies, name = {}, ''
 for line in open(sys.argv[1], encoding='utf-8'):
@@ -19,7 +34,13 @@ for line in open(sys.argv[1], encoding='utf-8'):
         if 'hadow' in path: continue
         if kind == 'T': movies[name][1].append(path)
         elif first == 'Off': movies[name][0].append((path, kind))
-print('// Made by tools/hidden_clips.py; do not edit. Names only, "#" is a number.')
-for name, (clips, texts) in movies.items():
-    for clip, kind in clips:
-        if kind == 'B' or any(t.startswith(clip + '.') for t in texts): print(f'"{name}:{clip}",')
+own, clips = check('--own'), check('--start')
+for name, (found, texts) in movies.items():
+    for clip, kind in found:
+        if kind == 'B' or any(t.startswith(clip + '.') for t in texts): clips.add(f'{name}:{clip}')
+# A switch that is off can be seen. A billboard expands under the cursor, but who plays that label is not known.
+clips = {c for c in clips if c not in own and 'switchModule_P' not in c and not c.endswith('billboard#.FocusElement')}
+for file, lines in (('hidden_clips.inc', clips), ('own_clips.inc', own), ('start_parts.inc', check('--parts'))):
+    with open(here.parent / 'src' / file, 'w', encoding='utf-8') as out:
+        out.write('// Made by tools/hidden_clips.py; do not edit. Names only, "#" is a number.\n')
+        out.writelines(f'"{line}",\n' for line in sorted(lines))

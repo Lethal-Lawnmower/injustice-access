@@ -247,7 +247,7 @@ using InvokeArgs = uintptr_t (*)(uintptr_t, const char*, const char*, va_list);
 using LoadMovie = uintptr_t (*)(uintptr_t, const char*, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
 using Destroy = uintptr_t (*)(uintptr_t);
 using ReplaceTokens = uintptr_t (*)(uintptr_t, uintptr_t);
-using ChangeHealth = uintptr_t (*)(uintptr_t, float, uint32_t, uint32_t);
+using Contact = uintptr_t (*)(uintptr_t, float, float, float, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
 
 Label o_play_label, o_stop_at_label, o_invoke;
 Number o_play_frame, o_stop_at_frame, o_set_visible;
@@ -256,7 +256,7 @@ InvokeArgs o_invoke_args;
 LoadMovie o_load_movie;
 Destroy o_destroy_movie;
 ReplaceTokens o_replace_tokens;
-ChangeHealth o_change_health;
+Contact o_contact;
 
 uintptr_t h_play_label(uintptr_t element, const char* label) {
     std::string name;
@@ -385,16 +385,20 @@ uintptr_t h_replace_tokens(uintptr_t self, uintptr_t text) {
     return result;
 }
 
-// Damage arrives here with the kind of attack. It is not known yet whether blocked attacks do too.
-uintptr_t h_change_health(uintptr_t fighter, float change, uint32_t kind, uint32_t flag) {
-    if (change < 0) {
+// Every attack that touches a fighter arrives here, blocked ones too, also while nobody can lose health.
+// Without an attack (poison, scripts) the kind is 22, which the cues ignore.
+uintptr_t h_contact(uintptr_t victim, float scale, float damage, float extra, uintptr_t attacker, uintptr_t blocked, uintptr_t move, uintptr_t kind, uintptr_t hit,
+                    uintptr_t flag, uintptr_t a, uintptr_t b) {
+    {
         std::lock_guard lock(g_mutex);
-        const int player = fighter == g_fight.fighter[0] ? 0 : fighter == g_fight.fighter[1] ? 1 : -1;
+        const int player = victim == g_fight.fighter[0] ? 0 : victim == g_fight.fighter[1] ? 1 : -1;
+        const uint32_t height = static_cast<uint32_t>(kind);  // only the lower half of a stack place is set
+        const bool held = static_cast<uint32_t>(blocked) == 1;
         static int logged = 0;
-        if (++logged <= 400) log_write("damage player %d change %.4f kind %u flag %u, %s", player + 1, change, (unsigned)kind, (unsigned)flag, describe(g_fight).c_str());
-        if (player >= 0) g_cues.contact(player, attack_kind_2(kind), false, GetTickCount());
+        if (++logged <= 400) log_write("contact player %d damage %.4f %.4f kind %u blocked %u, %s", player + 1, scale, damage, (unsigned)height, (unsigned)static_cast<uint32_t>(blocked), describe(g_fight).c_str());
+        if (player >= 0) g_cues.contact(player, attack_kind_2(height), held, GetTickCount());
     }
-    return o_change_health(fighter, change, kind, flag);
+    return o_contact(victim, scale, damage, extra, attacker, blocked, move, kind, hit, flag, a, b);
 }
 
 using GetPadState = DWORD(WINAPI*)(DWORD, XINPUT_STATE*);
@@ -493,7 +497,7 @@ const Site kSites[] = {
     {"LoadMovie", 0x1031C80, "48 8B C4 44 89 40 18 48 89 48 08 55 56 57 41 54 41 55 41 56 41 57 48 8D", (void*)h_load_movie, (void**)&o_load_movie},
     {"DestroyMovie", 0x100B440, "40 57 48 83 EC 30 48 C7 44 24 20 FE FF FF FF 48 89 5C 24 48 48 89 6C 24", (void*)h_destroy_movie, (void**)&o_destroy_movie},
     {"ReplaceTokens", 0x5687C0, "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B DA 48 8B F1 48 8B CB", (void*)h_replace_tokens, (void**)&o_replace_tokens, true},
-    {"ChangeHealth", 0x92C310, "48 89 5C 24 10 48 89 6C 24 18 48 89 7C 24 20 41 56 48 83 EC 60 48 8B F9", (void*)h_change_health, (void**)&o_change_health, true},
+    {"Contact", 0x941A00, "40 53 56 57 41 54 41 56 48 83 EC 70 0F 29 74 24 60 48 8B F1 0F 29 7C 24", (void*)h_contact, (void**)&o_contact, true},
     {"GetPadState", 0x2CBBB2C, "FF 25 8E C5 3F 00 FF 25 90 C5 3F 00 FF 25 92 C5 3F 00", (void*)h_get_pad_state, (void**)&o_get_pad_state, true},
     {"WindowProc", 0x2322FB0, "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83", (void*)h_window_proc, (void**)&o_window_proc, true},
 };

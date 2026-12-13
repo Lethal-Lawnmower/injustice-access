@@ -10,8 +10,8 @@ namespace ija {
 namespace {
 
 constexpr uintptr_t kGame = 0x4186538;
-constexpr uintptr_t kPlayers = 0x1010, kState = 0x1034, kRoundState = 0x1038;
-constexpr uintptr_t kInfoFighter = 0x20, kInfoIndex = 0x28, kInfoSerial = 0x2C, kInfoMeter = 0x2D8;
+constexpr uintptr_t kFlags = 8, kPlayers = 0x1010, kState = 0x1034, kRoundState = 0x1038;
+constexpr uintptr_t kInfoFighter = 0x20, kInfoIndex = 0x28, kInfoSerial = 0x2C, kInfoMeter = 0x334;
 constexpr uintptr_t kSerials = 0x43EC270;
 constexpr uint32_t kSerialCount = 0x1770;
 constexpr uintptr_t kFighterActor = 0x20, kFighterHealth = 0xA44, kActorLocation = 0xF8;
@@ -30,6 +30,7 @@ FightRead read_fight() {
     FightRead out;
     const uintptr_t slide = game_slide(), game = read_pointer(slide + kGame);
     if (!game) return out;
+    out.flags = read_u32(game + kFlags, 0);
     out.state = read_u32(game + kState, 0);
     out.round = read_u32(game + kRoundState, 0);
     if (out.state != kStatePlay) return out;
@@ -66,8 +67,8 @@ FightRead read_fight() {
 
 std::string describe(const FightRead& read) {
     char line[260];
-    std::snprintf(line, sizeof line, "state %u round %u live %d x %.0f %.0f height %.0f %.0f limits %.0f %.0f health %.3f %.3f meter %.3f %.3f", (unsigned)read.state,
-                  (unsigned)read.round, read.view.live, read.view.x[0], read.view.x[1], read.view.height[0], read.view.height[1], read.view.left, read.view.right,
+    std::snprintf(line, sizeof line, "state %u round %u flags %x live %d x %.0f %.0f height %.0f %.0f limits %.0f %.0f health %.3f %.3f meter %.3f %.3f", (unsigned)read.state,
+                  (unsigned)read.round, (unsigned)read.flags, read.view.live, read.view.x[0], read.view.x[1], read.view.height[0], read.view.height[1], read.view.left, read.view.right,
                   read.health[0], read.health[1], read.meter[0], read.meter[1]);
     return line;
 }

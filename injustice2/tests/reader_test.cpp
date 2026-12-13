@@ -51,6 +51,7 @@ int main() {
         g.label(menu + "menuLines.parentText", "BuildOn");
         g.label(line + "0.menuItem", "GainFocus");
         g.label(line + "0.menuItem.leftFocus.posAlign", "GainFocus");
+        g.label("bottomLeftMsg", "BuildOn");
         g.text("bottomLeftMsg.message.text", L"Play the story.");
         g.wait(600);
         expect("menu opens", {L"! MAIN MENU, STORY, 1 of 3", L"Play the story."});
@@ -80,7 +81,7 @@ int main() {
         g.reader.token_learned(L"Confirm", L"A");
         g.reader.token_learned(L"Cancel", L"vk1B_INT");
         const std::string nav = "msgBoxAnim.navigationGroup.Pos.option";
-        g.text("msgBoxAnim.FrameTop.Pos.title.text", L"Quit");
+        g.text("msgBoxAnim.mainText.title", L"Quit");
         g.text("msgBoxAnim.mainText.messaging", L"Are you sure?");
         g.text(nav + "LeftButton", L"[Confirm]");
         g.text(nav + "Left", L"Yes");
@@ -229,9 +230,14 @@ int main() {
         g.wait(2000);
         expect("recorded: the fight behind the title screen is silent", {});
         if (g.reader.is_fighting()) { ++failed; std::printf("FAIL demo counts as a fight\n"); }
+        g.label("matchRewardsBase.rewardsVisLeft.rewardInfo", "1Rewards");
+        g.label("matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem0.rewardState", "Icon");
+        g.label("matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem1.rewardState", "Icon");
+        g.text("matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem0.rewardState.rewardName.Text", L"Credits");  // the movie opens the line itself
+        g.text("matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem1.rewardState.rewardName.Text", L"left over");
         g.label("matchRewardsBase.rewardsVisLeft", "BuildOn");
         g.wait(400);
-        expect("rewards when they appear", {L"MATCH REWARDS"});
+        expect("rewards when they appear", {L"Credits, MATCH REWARDS"});
     }
     {
         Game g;
@@ -370,6 +376,7 @@ int main() {
         g.label("baseScreen.ladderCells.Cell_1.playerCell.iconDefeated", "On");
         g.label("baseScreen.ladderCells.Cell_1.playerCell", "TopToSelected");
         const std::string mod = "baseScreen.infoVis.info.infoBox.modifiers.modifier_";
+        g.label("baseScreen.infoVis.info.infoBox.modifiers", "Mod2");
         g.text("baseScreen.infoVis.info.iconBox.oppName.Text", L"Bane");
         for (const char* n : {"0", "1"}) g.label(mod + n, "On");
         g.text(mod + "0.modName.Text", L"Meteors"); g.text(mod + "1.modName.Text", L"Ice");
@@ -476,6 +483,48 @@ int main() {
         g.label(list + "Cell_3", "GainFocus");
         for (int i = 0; i < 6; ++i) { g.label(list + "Cell_7", "Locked"); g.wait(15); }
         expect("a label repeated in every frame does not delay the line", {L"! VSYNC"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_ps_ArenaSelect");
+        g.label("", "BuildOn");
+        const std::string panel = "matchOptions.matchOptionsLocation";
+        const wchar_t* names[] = {L"COMPETITIVE MODE", L"ARENA TRANSITIONS"}; const wchar_t* buttons[] = {L"[!1LSH]", L"[!1LTRIG]"};
+        for (int i = 0; i < 2; ++i) {
+            const std::string n = std::to_string(i);
+            g.text(panel + ".matchOptionsPanelBacking.left.button" + n + ".Text", buttons[i]);
+            g.text(panel + ".option" + n + ".optionLine.text", names[i]);
+            g.text(panel + ".option" + n + ".optionLineDesc.text", i ? L"Other arenas." : L"No gear.");
+            g.text(panel + ".option" + n + ".switchModule_P1.settingText.Text", i ? L"ON" : L"OFF");
+            g.text(panel + ".option" + n + ".switchModule_P2.settingText.Text", L"ON");
+            g.label(panel + ".option" + n + ".switchModule_P1", i ? "On" : "Off");
+        }
+        g.text(panel + ".panelHeader.headerText.Text", L"MATCH OPTIONS");
+        g.wait(2000);
+        expect("match options are closed", {});
+        g.label(panel, "BuildOn");
+        g.wait(2000);
+        expect("match options", {L"MATCH OPTIONS, COMPETITIVE MODE, OFF: Left Shoulder, No gear. ARENA TRANSITIONS, ON: Left Trigger, Other arenas."});
+        g.text(panel + ".option0.switchModule_P1.settingText.Text", L"ON");
+        g.label(panel + ".option0.switchModule_P1", "TurnOn");
+        g.wait(2000);
+        expect("one option changed", {L"COMPETITIVE MODE, ON: Left Shoulder"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_Inventory");
+        g.label("", "BuildOn");
+        const std::string cell = "inventoryPopup.gearGridSize.gearGrid.cell1";
+        for (const char* clip : {"inventoryPopup", "inventoryPopup.gearGridSize.gearGrid"}) g.label(clip, "BuildOn");
+        g.text(cell + ".focus.details.gearName.Text", L"Cowl");
+        g.label(cell, "BuildOnMarked");
+        g.label(cell, "BuildOffMarked");
+        g.wait(1000);
+        said.clear();
+        g.label(cell + ".focus", "GainFocus");
+        g.wait(300);
+        if (said.empty() || said[0].find(L"Cowl") == std::wstring::npos) { ++failed; std::puts("FAIL an unmarked item can still be read"); }
+        said.clear();
     }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};

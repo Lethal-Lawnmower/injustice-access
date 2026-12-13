@@ -33,7 +33,12 @@ bool has_word(const std::wstring& s) { return std::any_of(s.begin(), s.end(), []
 bool has_letter(const std::wstring& s) { return std::any_of(s.begin(), s.end(), [](wchar_t c) { return std::iswalpha(c); }); }
 
 // Frame labels after which a clip no longer shows what is in it.
-bool is_hidden_label(const std::string& l) { return l == "off" || l == "snapoff" || l == "hide" || l == "hidden" || starts_with(l, "buildoff"); }
+bool is_hidden_label(const std::string& l) {
+    // These take away a part only: the online menu stays when "BuildOffMatchPref" closes its preferences.
+    for (const char* part : {"buildoffmatchpref", "buildoffmarked", "buildoffadd", "buildoffactive", "buildoffinfo", "buildoffconfirm", "buildoffcustomizehighlight", "buildoff_mini"})
+        if (l == part) return false;
+    return l == "off" || l == "snapoff" || l == "hide" || l == "hidden" || l == "titleoff" || starts_with(l, "buildoff");
+}
 bool is_shown_label(const std::string& l) { return l == "on" || l == "show" || l == "snapon" || starts_with(l, "buildon"); }
 
 // The game writes many labels twice, as a copy or alone and with their value.
@@ -57,19 +62,27 @@ std::wstring joined(const std::vector<std::wstring>& parts) {
 }
 
 // "Req2" on a list shows its first two lines; the others stay transparent and keep old texts.
+// Checked against the movies with tools/label_check.py.
 bool beyond_count(const std::map<std::string, std::string>& labels, const std::string& clip) {
-    size_t digits = clip.size();
-    while (digits && is_digit(clip[digits - 1])) --digits;
-    if (digits == clip.size()) return false;
-    const std::string name = small(leaf(clip.substr(0, digits) + "x"));
-    const char* word = name == "eventlinex" ? "req" : name == "chestrewardx" ? "reward" : name == "rowx" || name == "headerx" ? "cols" : nullptr;
-    const auto label = word ? labels.find(parent(clip)) : labels.end();
+    const auto label = labels.find(parent(clip));
     if (label == labels.end()) return false;
     const std::string& l = label->second;
-    if (name == "eventlinex" && starts_with(l, "bonus")) word = "bonus";
-    if (name == "eventlinex" && l == "nodetails") return true;
-    const size_t size = std::string(word).size();
-    return starts_with(l, word) && l.size() > size && is_digit(l[size]) && std::atoi(clip.c_str() + digits) >= std::atoi(l.c_str() + size);
+    const std::string name = small(leaf(clip));
+    if (name == "chesttext") return l == "rewards4size" || l == "rewards5size";
+    if (name == "scoretext") return l == "rewards5size";
+    if (name == "scoretextcenter") return l == "rewards3size" || l == "rewards4size";
+    const size_t digits = name.find_last_not_of("0123456789") + 1;
+    if (digits == name.size()) return false;
+    const std::string list = name.substr(0, digits);
+    int index = std::atoi(name.c_str() + digits);
+    if (list == "rewarditem") return ends_with(l, "rewards") && is_digit(l[0]) && index >= std::atoi(l.c_str());  // "3Rewards"
+    if (list == "modifier_" && index > 5) --index;  // there is no modifier_5
+    struct Count { const char* list; const char* word; };
+    for (const Count& count : {Count{"eventline", "req"}, {"eventline", "bonus"}, {"chestreward", "reward"}, {"row", "cols"}, {"header", "cols"}, {"modifier_", "mod"}, {"modifier", "modifier"}}) {
+        const size_t size = std::string(count.word).size();
+        if (list == count.list && starts_with(l, count.word) && l.size() > size && is_digit(l[size])) return index >= std::atoi(l.c_str() + size);
+    }
+    return list == "eventline" && l == "nodetails";
 }
 
 // "Bronze" or "Guild_Bronze" as a chest's frame label.
@@ -117,13 +130,6 @@ std::string line_part(const std::string& field) {
     const size_t at = field.rfind('#');
     return at == std::string::npos ? std::string() : field.substr(0, at + 1);
 }
-// The same for a path: up to the last number before its name.
-std::string line_of(const std::string& path) {
-    size_t at = path.size();
-    while (at && !is_digit(path[at - 1])) --at;
-    return path.substr(0, at);
-}
-
 // Screens whose item under the cursor has its name somewhere else.
 bool text_of_cursor(const std::string& movie) {
     for (const TextGroup& group : text_groups())
@@ -185,8 +191,11 @@ bool Reader::is_shown(const Movie& m, const std::string& path, const std::string
     for (std::string clip = path; !clip.empty(); clip = clip == "_root" ? "" : parent(clip).empty() ? "_root" : parent(clip)) {
         if (m.invisible.count(clip) || beyond_count(m.labels, clip)) return false;
         const auto label = m.labels.find(clip);
-        if (label != m.labels.end() ? is_hidden_label(label->second) : clip.size() > within.size() && starts_hidden(m.name, clip)) return false;
+        const bool tells_nothing = opens_itself(m.name, clip) || (starts_with(leaf(clip), "switchModule_P") && (label == m.labels.end() || label->second == "off"));  // a switch in its "off" place
+        if (tells_nothing) ;
+        else if (label != m.labels.end() ? is_hidden_label(label->second) : clip.size() > within.size() && starts_hidden(m.name, clip)) return false;
         if (clip == within) return true;
+        if (within.empty() && waits_for_parent(m.name, clip) && !m.labels.count(parent(clip).empty() ? "_root" : parent(clip))) return false;
     }
     return true;
 }
@@ -468,6 +477,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
             std::vector<std::pair<size_t, const std::string*>> paths;
             for (size_t f = first; f < last; ++f)
                 for (const auto& [path, text] : m.texts) if (has_fragment(path, group.fields[f])) paths.push_back({f, &path});
+            const auto line_of = [&line](const std::string& path) { return line.empty() ? std::string() : path.substr(0, find_fragment(path, line.c_str())); };
             std::stable_sort(paths.begin(), paths.end(), [&](const auto& a, const auto& b) {
                 const std::string x = line_of(*a.second), y = line_of(*b.second);
                 return line.empty() || x == y ? a.first < b.first : natural_less(x, y);
@@ -481,6 +491,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     !ends_with(line_of(path), "_" + std::to_string(history_edge_.row))) { m.spoken[path] = text.value; continue; }
                 // "Yes" and its button, which is a text of its own.
                 const bool button = ends_with(path, "Button");
+                const bool match_option = path.find("matchOptionsLocation.option") != std::string::npos;
+                if (match_option && path.find(me() ? "switchModule_P1" : "switchModule_P2") != std::string::npos) continue;  // the opponent's vote
                 const auto add = [&](std::vector<std::wstring>& parts) {
                     if (button && !parts.empty()) parts.back() += L": " + text.value; else add_part(parts, text.value);
                 };
@@ -489,7 +501,17 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 if (before == text.value && !cursor) continue;
                 if (m.name == "ui_c_MsgBox" && differs_only_in_numbers(before, text.value)) { before = text.value; continue; }
                 before = text.value;
-                add(fresh);
+                if (match_option && path.find("switchModule_P") != std::string::npos) {
+                    // Each option has its own button instead of a cursor, level with it at the side of the panel.
+                    const std::string option = line_of(path);
+                    if (const auto name_of = m.texts.find(option + ".optionLine.text"); name_of != m.texts.end()) add_part(fresh, name_of->second.value);
+                    add(fresh);
+                    const std::string key = parent(option) + (me() ? ".matchOptionsPanelBacking.right.button" : ".matchOptionsPanelBacking.left.button") + option.back() + ".Text";
+                    const auto shown = m.texts.find(key);
+                    if (shown != m.texts.end() && has_word(shown->second.value)) for (auto* parts : {&all, &fresh}) parts->back() += L": " + shown->second.value;
+                } else {
+                    add(fresh);
+                }
                 if (button) continue;
                 if (leaf(parent(parent(path))) == "panelHeader")  // a loadout
                     if (const auto lock = m.labels.find(parent(parent(path)) + ".lockState"); lock != m.labels.end() && lock->second == "locked")
