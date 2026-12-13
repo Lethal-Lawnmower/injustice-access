@@ -11,6 +11,9 @@ type a launch option. Steam starts `DiscContentPCG/Injustice.exe` directly.
 The settings file is not in these packages. The mod works without one and creates it when a setting is changed, so updates
 leave a player's settings alone.
 
+Injustice 2 is a second game in the catalog, `injustice-2`, with its own versions and tags such as `injustice2-v0.1.0`. `../injustice2/tools/make_release.py VERSION` makes the zip
+for installing by hand and both folders for the manager; the rest is the same.
+
 ## New version
 
 The tool is `amm-author` (0.31.0 from the manager's release v2.0.14). It and the catalog checkout live outside this repository.

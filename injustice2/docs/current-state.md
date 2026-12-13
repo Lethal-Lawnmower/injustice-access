@@ -10,6 +10,15 @@
   first run stays open. The user then asked for one start so
   Steam could prepare its shaders. Still not allowed without asking: starting the game again, any publication.
 
+- User, 2026-12-13: "Publish a release and upload to the mod manager." Given for 0.1.0 of Injustice 2: GitHub release `injustice2-v0.1.0` and the beta channel of the catalog.
+  Later releases need a new yes.
+
+## Release 0.1.0, 2026-12-13
+
+Packed with `tools/make_release.py`, three zips: by hand, Windows and Proton for the manager (game `injustice-2`). `dinput8.dll` is the build installed here. `prism.dll` is new:
+built with Microsoft's tools on GitHub, because the one used here so far only knows Orca. With it the mod loaded and spoke through NVDA on GitHub's Windows, and through the stand-in
+for Orca under Proton 11 and Experimental. Not tried: the game on Windows, and an installation through the manager.
+
 ## Installed here
 
 `dinput8.dll` and `InjusticeAccess` are in `Binaries/Retail` (new files only). The Steam launch option is

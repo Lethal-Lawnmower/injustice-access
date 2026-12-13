@@ -1,6 +1,7 @@
 # Injustice Access for Injustice 2
 
-**Not ready to use.** A first build loads in the game. By its log it speaks menus, fighter select, fights, results, gear pages and leaderboards and the first tower fights; story and lobby have not been tried. There is no download.
+**Early version.** It speaks menus, fighter select, fights, results, gear, Mother Boxes, leaderboards and tower fights. The licence agreement, tutorials, practice mode, move list, story and online lobby
+are written from the game's files and have not been tried in the game. One crash in a fight is unexplained. Download and how to install: [releases](https://github.com/Lethal-Lawnmower/injustice-access/releases), "Injustice 2 Access".
 
 State: [docs/current-state.md](docs/current-state.md). How the game works: [docs/engine-findings.md](docs/engine-findings.md),
 [docs/screens.md](docs/screens.md).

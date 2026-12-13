@@ -13,7 +13,7 @@ first = root.parent / 'injustice1'
 prism, texts = root / 'third_party/prism', first / 'third_party/prism'
 version = sys.argv[1]
 out = root / 'dist' / version
-if b'nvdaController' not in (prism / 'bin/prism.dll').read_bytes(): sys.exit('bin/prism.dll does not know NVDA: take the one from the workflow')
+if 'NvdaCtlr'.encode('utf-16le') not in (prism / 'bin/prism.dll').read_bytes(): sys.exit('bin/prism.dll does not know NVDA: take the one from the workflow')
 out.mkdir(parents=True)
 
 mod = {
