@@ -1,5 +1,7 @@
 # Injustice 2: first test, in order
 
+Done on 2026-12-12: 1, 4, 6, 7, 8, most of 14, 15 and 16. Still to do: button settings (2), match options (5b), 9 to 13, 17, 18.
+
 Restart the game first. After the round, quit and say so; the log (`InjusticeAccess/injustice-access.log`) shows what each screen did.
 Ids are for notes: "4 is silent" is enough. **F3** reads the whole screen, **Select** repeats (in a fight: health, meter, time, distance).
 

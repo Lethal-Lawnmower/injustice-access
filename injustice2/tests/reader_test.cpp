@@ -162,7 +162,7 @@ int main() {
         g.label("baseScreen.ladderCells.Cell_0.playerCell", "SelectedToTop");
         g.label("baseScreen.ladderCells.Cell_1.playerCell", "BottomToSelected");
         g.wait(300);
-        expect("tower cells", {L"! CYBORG, 1 of 2", L"1, CYBORG", L"! ROBIN, 2 of 2"});
+        expect("tower cells", {L"! CYBORG, 1 of 2", L"! ROBIN, 2 of 2"});
     }
     {
         Game g;
@@ -185,14 +185,21 @@ int main() {
         g.reader.speech_button(true, g.now); g.wait(60); g.reader.speech_button(false, g.now);
         expect("speech button in a fight", {L"! Opponent right, close. You 75 percent, Opponent 50 percent, Meter 2 bars, Opponent 1, Time 89"});
         g.open(4, "ui_i_HUD_General");
-        g.label("leftComboCounter", "Start");
-        g.text("leftComboCounter.hitAmount.leftText.Text", L"2");
-        g.text("leftComboCounter.damageAmount.leftText.Text", L"8.50%");
+        g.text("rightComboCounter.hitAmount.rightText.Text", L"2");
+        g.text("rightComboCounter.damageAmount.rightText.Text", L"8.50%");
+        g.label("rightComboCounter", "Start");  // on the side of the one who is hit
         g.wait(300);
-        g.text("leftComboCounter.hitAmount.leftText.Text", L"5");
-        g.text("leftComboCounter.damageAmount.leftText.Text", L"21.30%");
+        g.text("rightComboCounter.hitAmount.rightText.Text", L"5");
+        g.text("rightComboCounter.damageAmount.rightText.Text", L"21.30%");
         g.wait(1200);
-        expect("combo", {L"5 hits, 21.30% damage"});
+        g.label("rightComboCounter", "Finish");
+        g.text("rightComboCounter.hitAmount.rightText.Text", L"5");  // the game writes it once more
+        g.wait(4000);
+        expect("own combo, once", {L"5 hits, 21.30% damage"});
+        g.text("leftComboCounter.hitAmount.leftText.Text", L"3 HITS");
+        g.label("leftComboCounter", "Start");
+        g.label("leftComboCounter", "Finish");
+        expect("combo of the opponent", {L"Opponent 3 HITS"});
         g.text("rightNotification.notification.rightTitleText.text", L"FIRST HIT");
         g.label("rightNotification", "BuildOn");
         g.wait(400);
@@ -237,7 +244,7 @@ int main() {
         g.text("matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem1.rewardState.rewardName.Text", L"left over");
         g.label("matchRewardsBase.rewardsVisLeft", "BuildOn");
         g.wait(400);
-        expect("rewards when they appear", {L"Credits, MATCH REWARDS"});
+        expect("rewards when they appear", {L"MATCH REWARDS, Credits"});
     }
     {
         Game g;

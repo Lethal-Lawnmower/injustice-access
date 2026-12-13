@@ -7,6 +7,7 @@
 #include <condition_variable>
 #include <deque>
 #include <mutex>
+#include <set>
 #include <thread>
 
 // The header is only used for types and function signatures. PRISM_STATIC
@@ -47,6 +48,15 @@ std::mutex g_mutex;
 std::condition_variable g_wake;
 std::deque<Request> g_queue;
 bool g_started = false;
+
+std::set<std::string> g_hidden;
+
+std::string for_log(std::string text) {
+    std::lock_guard lock(g_mutex);
+    for (const std::string& name : g_hidden)
+        for (size_t at = 0; (at = text.find(name, at)) != std::string::npos; at += 6) text.replace(at, name.size(), "(name)");
+    return text;
+}
 
 template <typename T>
 bool resolve(HMODULE module, const char* name, T& out) {
@@ -172,8 +182,7 @@ void speech_thread(std::wstring mod_directory) {
             continue;
         }
 
-        log_write("speech: %s\"%s\"", request.interrupt ? "[interrupt] " : "",
-                   request.text.c_str());
+        log_write("speech: %s\"%s\"", request.interrupt ? "[interrupt] " : "", for_log(request.text).c_str());
         if (!backend || silent) continue;
         const PrismError error = api.backend_output(backend, request.text.c_str(), request.interrupt);
         if (error != PRISM_OK) log_write("speech: output failed (Prism error %d)", error);
@@ -198,6 +207,12 @@ void start(const std::wstring& mod_directory) {
         g_started = true;
     }
     std::thread(speech_thread, mod_directory).detach();
+}
+
+void hide_in_log(const std::string& name) {
+    if (name.empty()) return;
+    std::lock_guard lock(g_mutex);
+    g_hidden.insert(name);
 }
 
 void say(const std::string& text, bool interrupt) {

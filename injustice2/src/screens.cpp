@@ -75,12 +75,10 @@ const std::vector<TextGroup>& text_groups() {
         {G::Alert, "ui_i_UniversalUnlock", {"unlockPopUpKrypt.ContextPreambleText.text", "unlockPopUpKrypt.unlockHeaderLarge.text",
             "unlockPopUpKrypt.unlockHeader.text", "unlockPopUpKrypt.gearText.text", "unlockPopUpKrypt.nav.text"}},
         {G::Screen, "ui_i_EndRound", {"winnerAnim.winnerName.text"}},
-        {G::Screen, "ui_i_EndRound", {"matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem#.rewardState.rewardName.Text",
-            "matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem#.rewardState.gearName.Text",
-            "matchRewardsBase.rewardsVisLeft.rewardInfo.gearName.Text"}, 1},
-        {G::Screen, "ui_i_EndRound", {"matchRewardsBase.rewardsVisRight.rewardInfo.rewardItem#.rewardState.rewardName.Text",
-            "matchRewardsBase.rewardsVisRight.rewardInfo.rewardItem#.rewardState.gearName.Text",
-            "matchRewardsBase.rewardsVisRight.rewardInfo.gearName.Text"}, 2},
+        {G::Screen, "ui_i_EndRound", {"matchRewardsBase.rewardsVisLeft.rewardInfo.gearName.Text", "matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem#.rewardState.rewardName.Text",
+            "matchRewardsBase.rewardsVisLeft.rewardInfo.rewardItem#.rewardState.gearName.Text"}, 1},
+        {G::Screen, "ui_i_EndRound", {"matchRewardsBase.rewardsVisRight.rewardInfo.gearName.Text", "matchRewardsBase.rewardsVisRight.rewardInfo.rewardItem#.rewardState.rewardName.Text",
+            "matchRewardsBase.rewardsVisRight.rewardInfo.rewardItem#.rewardState.gearName.Text"}, 2},
         {G::Screen, "ui_i_EndRound", {"continueLeft.message.messageText"}},
         {G::Screen, "ui_s_EventResults", {"FrameTop.Pos.title.text", "msgBoxAnim.eventName.Text", "circleGraphics.header.Text", "circleGraphics.points.Text",
             "panel#.header.Text", "lineItem#.lineItemAnim.statText.Text", "lineItem#.lineItemAnim.LevelText.Text", "goalLineItem#.statText.Text",
@@ -122,13 +120,14 @@ const std::vector<TextGroup>& text_groups() {
             "backing.navigationGroup.Pos.optionRight", "backing.navigationGroup.Pos.optionRightButton"}, 0, true},
         {G::Screen, "ui_o_ChatLobbyTop", {"roomText.CurrentRoomNameTextElement", "playerCount.PlayerCountTextElement", "onlineSort.HeaderView.Text", "MultiSelectInterfaceElement.inviteHeader.text"}},
         {G::Screen, "ui_o_Leaderboard", {"leaderboard.titles.titleText.title.text", "leaderboard.titles.subtitleText.mode.text"}},
-        {G::Detail, "ui_o_MainMenu", {"onlineMainMenu.panel.news.text"}},
+        // The ticker (onlineMainMenu.panel.news) changes every eight seconds for ever; F3 reads it.
         {G::Screen, "ui_o_MainMenu", {"factionChallenges.challenge#.summary.color.Text", "factionChallenges.challenge#.type.challengeCounter.Text"}},
         {G::Screen, "ui_o_Curtain", {"Player#CharacterNameElement.TextElement.Text", "PromptAnimElement.PromptElement.PromptTextElement.Text"}},
         {G::Screen, "ui_o_Theater", {"topText.pos.centerText.text", "topText.pos.leftDetailTitle.text", "topText.pos.leftDetailDesc.text", "topText.pos.rightDetailTitle.text",
             "topText.pos.rightDetailDesc.text", "topText.pos.leftDetailTitleVert.text", "topText.pos.leftDetailDescVert.text", "topText.pos.rightDetailTitleVert.text",
             "topText.pos.rightDetailDescVert.text"}},
         {G::Alert, "ui_o_Theater", {"matchResultsBetPopup.title.Text"}},
+        {G::Detail, "ui_k_KombatKard", {"StatTextInterface.Cell_#.FocusElement.title.TitleText", "StatTextInterface.Cell_#.FocusElement.value.ValueText"}},
         {G::Detail, "ui_k_KombatKard", {"progressChallenge#.challengeTitle.text", "progressChallenge#.challengeDesc.text", "progressChallenge#.progNum.text", "progressChallenge#.rewardDesc.text"}},
         {G::Detail, "ui_k_KombatKard", {"CharacterHistory_#.rank.RankText", "CharacterHistory_#.character.CharacterNameText", "CharacterHistory_#.wins.WinsText", "CharacterHistory_#.losses.LossesText",
             "CharacterHistory_#.winPercent.WinPercentText"}},
@@ -146,7 +145,8 @@ const std::vector<TextGroup>& text_groups() {
 
         // Gear and customizing.
         {G::Cursor, "ui_s_CAPCustomization", {"Dyes.dyeHeader.dyeName.Text", "Dyes.dyeHeader.levelText.Text"}},
-        {G::Detail, "ui_s_CAPCustomization", {"Dyes.genMsgVis.message.descText", "Dyes.priceVis.price.descText", "Dyes.priceVis.price.priceColor.priceText"}},
+        {G::Detail, "ui_s_CAPCustomization", {"Dyes.genMsgVis.message.descText"}},
+        {G::Detail, "ui_s_CAPCustomization", {"Dyes.priceVis.price.descText", "Dyes.priceVis.price.priceColor.priceText"}, 0, true},
         {G::Screen, "ui_s_CAPCustomization", {"selectedCharacter.characterName.Text", "loadoutModule.loadoutTitle.Text"}},
         {G::Screen, "ui_s_CAPSummaryPage", {"selectedCharacter.characterName.Text"}},
         {G::Detail, "ui_s_CAPSummaryPage", {"setBonus.setTitle.titleText.Text", "setBonus.setTitle.gearSetName.Text", "setBonus.setEquipText.Text", "setBonus.setHeaderBar.setTitle.Text",
@@ -156,7 +156,6 @@ const std::vector<TextGroup>& text_groups() {
         {G::Screen, "ui_s_Inventory", {"gearGrid.warningMessage.msg.Text", "gearGrid.AwarenessText.Container.Text", "gearGrid.itemCountVis.itemCount.Text"}},
         {G::Detail, "ui_s_Inventory", {"gearGrid.priceVis.price.descText", "gearGrid.priceVis.price.priceColor.priceText"}},
         {G::Screen, "ui_s_GearCardPopup", {"buttonCallouts.prompt.Text"}},
-        {G::Screen, "ui_s_GearCharacterSelect", {"charSelectVis.itemHeader.Text", "charSelectVis.levelText.Text"}},
         {G::Detail, "ui_s_GearCharacterSelect", {"charSelectVis.priceVis.price.descText", "charSelectVis.priceVis.price.priceColor.priceText"}},
         {G::Screen, "ui_s_GearFilter", {"gearFilter.filterHeaderText.Text", "gearFilter.headerDescText.Text"}},
         {G::Screen, "ui_s_LootChestUnlock", {"rerollPage.topHelp.helpText.Text", "transmogPage.topHelp.helpText.Text", "buyChestWait.unlockText.Text"}},
@@ -262,7 +261,7 @@ bool is_typed(const std::string& path) {
 }
 
 bool is_account_name(const std::string& path) {
-    for (const char* part : {"amertag", "amerTag", "onlineName", "playerName", "PlayerName", "creatorName"})
+    for (const char* part : {"amertag", "amerTag", "onlineName", "playerName", "PlayerName", "creatorName", "panel.news"})
         if (contains(path, part)) return true;
     return false;
 }

@@ -65,6 +65,7 @@ private:
         std::map<std::string, std::wstring> spoken;  // group fields: what was last spoken
         std::wstring title;                          // last title spoken
         Combo combo[2];
+        bool last_bar[2] = {};                       // health display: the first of two life bars is gone
         int side = 0;                                // super meter and power display: whose it is
         PowerDisplay power;
     };
@@ -88,6 +89,7 @@ private:
     void fight_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
     void power_label(Movie& movie, const std::string& clip, const std::string& label);
     void tick_fight(Movie& movie, uint32_t now);
+    void say_combo(Combo& combo, int side);
     std::wstring clash_buttons(const Movie& movie) const;
     std::wstring fight_status() const;
     int meter_bars(int player) const;
@@ -104,6 +106,8 @@ private:
     uintptr_t last_focus_movie_ = 0;
     int last_cursor_side_ = 0;
     uint32_t order_ = 0, item_spoken_ = 0;
+    std::vector<std::wstring> item_parts_;  // what was last said of the item under the cursor
+    std::wstring challenges_said_;
     std::vector<std::wstring> history_;  // the last interrupting speech and what followed it
     std::function<std::wstring()> position_;
     float health_[2] = {-1, -1};

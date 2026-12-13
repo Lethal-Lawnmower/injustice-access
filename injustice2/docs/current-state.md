@@ -1,6 +1,6 @@
 # Injustice 2: current state
 
-2026-12-12. **A build loads in the game and, by its log, speaks the title, main menu, options and fighter select.** Everything after that still rests on static analysis and offline tests.
+2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards.** Towers, story, lobby and chests have not been tried.
 
 ## Approvals
 
@@ -115,11 +115,35 @@ Installed; nothing of it heard in the game yet.
   opponent name at the start of a fight.
 - Open decision for the user: whether the long help texts of the graphics settings should be spoken only on request.
 
+## Second session in the running game, 2026-12-12 19:01 to 19:15 (user; build of the third pass)
+
+Two single fights against the AI from fighter select to the rewards, both won; customizing Batman; benchmark; online menu, leaderboards, hero card; options.
+The log shows the speech that was sent. The user said "check logs." and has not commented on the sound.
+
+Confirmed: `Contact` reports every hit, and `blocked` is 1 on blocked ones (5 in a clash, 0 otherwise); damage 100 ends a life bar; super meter at +0x334;
+flag 4 at game+8 is on exactly while the round runs (c04, d04 in a pause of the action, 2c04 after a clash; c08 between life bars, 12c0a after the last hit);
+round state 1 in a fight, -1 in the benchmark; clash bets and result; F2 in a pause; Select in a fight and in menus.
+
+Faults found and fixed (replayed from the log, installed, not yet heard):
+
+- Combos were given to the wrong fighter: the counter stands on the side of the one who is hit. They are now said when the game closes the counter, once.
+- Level numbers were bare and the first one was swallowed by the position ("1 of 17, AQUAMAN, 0"). Now "AQUAMAN, GEAR 0, level 1, 1 of 17"; gear says its rarity.
+- The percent of health did not say which of the two life bars. New: "Opponent's last life bar", and "of the last bar" on Select.
+- Repeat said the closed options box on fighter select; the fighter is said again when the box closes. The difficulty title is said once.
+- The closed gear filter spoke on opening the gear pages. Price and condition now come with every shader, complete.
+- Daily challenges came with every return to the main menu; now only when something changed. The online ticker spoke every eight seconds; now only F3.
+- Hero card: the figures of each page were silent. Now "WINS: 57"; when scrolling only the new one.
+- New: "BATMAN versus JOKER" while loading, "Winner: BATMAN".
+- Sounds no longer play in the benchmark, the entrances and after the last hit.
+- Account names were kept out of the text lines of the log but stood in the lines of what was spoken. They are replaced there now (shared with Injustice 1).
+
+Open: match options were not opened; clash tips on the loading screen are not read.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
-2. The round state of a running fight, the health and meter scales, the game state number (logged as `fight ...`).
-3. Whether the hook on `Contact` reports hits and blocks rightly (the code says so), and distances for "close" and "far" (they are Injustice 1's).
+2. Answered 2026-12-12: round state, flags, health and meter, see the second session.
+3. Hits and blocks: answered, they arrive rightly. Still open: distances for "close" and "far" (they are Injustice 1's).
 4. Whether `SetHealth` is called while paused. If so, F2 wrongly says "Pause the fight first" there.
 5. Whether Select, F2 and F3 do something in the game already.
 6. How it behaves in online play. No known anti-cheat is in the folder; the policy of the servers is unknown.

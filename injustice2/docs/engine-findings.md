@@ -112,7 +112,7 @@ Gear screen: the name of the shader (0xCABDC0) goes to `Dyes.dyeHeader.dyeName` 
 
 Names of players in guild lists are passed to the script function `setPlayerNameText` (0xF1C890, 0xF1CA90), not set as text.
 
-## Contact, 0x941A00 (2026-12-12, from the code; not seen with a player)
+## Contact, 0x941A00 (2026-12-12, from the code; confirmed in two fights the same day)
 
 `Contact(victim, scale, damage, extra, attacker, blocked, move id, kind, hit, flag, int, int)`. Attacks come from 0x92E400: `hit+0xA4` not 0 means blocked, with
 the blocked damage from +0xC0 and +0xC8. Kind 0x16 is no attack; poison and scripted damage come through 0x942030. The mod hooks this function in place of
@@ -120,7 +120,11 @@ the blocked damage from +0xC0 and +0xC8. Kind 0x16 is no attack; poison and scri
 
 The function stops before any damage when flag 4 at game+8 is not set; `ApplyHealthChange` has similar checks. In the 64 recorded demo fights (27 fighters)
 there is a "FIRST HIT" in each but the health bars and health texts of the game itself stay full. So the health the mod reads agrees with the game, and the old
-damage hook could not fire there. Flag 4 may mean "the round is running"; not proven, the flags are logged now.
+damage hook could not fire there. Flag 4 means "the round is running": in two
+played fights it was on only then (c04 or 2c04; c08 between the two life bars, 12c0a after the last hit, 0 during the entrance).
+
+Each fighter has two life bars. Health falls from 1 to 0, a contact with damage 100 ends the bar, then health is 1 again. The display marks it with `RedOn` on
+`flawlessIndicator`. `leftComboCounter` and `rightComboCounter` stand on the side of the fighter who is hit: `Start`, texts, `Finish`, then the texts once more.
 
 ## Anti-cheat (2026-12-12)
 

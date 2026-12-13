@@ -5,4 +5,6 @@
 namespace ija::speech {
 void start(const std::wstring& mod_directory);
 void say(const std::string& text, bool interrupt);
+// Account names are spoken but must not reach the log.
+void hide_in_log(const std::string& name);
 }

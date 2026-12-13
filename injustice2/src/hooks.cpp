@@ -184,7 +184,16 @@ void on_text(uintptr_t element, const wchar_t* value) {
     const std::string movie = short_movie_name(at.name);
     if (is_typed(at.path)) return;
     std::lock_guard lock(g_mutex);
-    if (!is_account_name(at.path) && is_new(at.movie, at.path, to_utf8(text))) log_write("text  %s | %s = \"%s\"", movie.c_str(), at.path.c_str(), to_utf8(text).c_str());
+    // In a fight this line says who paused; in the main menu it is a description.
+    const bool paused_by = g_fight.state == 7 && at.path.find("bottomLeftMsg.message") != std::string::npos;
+    // One of the profile figures is the name of another player.
+    const bool figure = at.path.find("StatTextInterface.Cell_") != std::string::npos && at.path.find("value.ValueText") != std::string::npos;
+    const bool account_name = paused_by || figure || is_account_name(at.path);
+    if (account_name) {
+        const std::string value = to_utf8(clean_text(text));
+        if (!value.empty()) speech::hide_in_log(figure ? ": " + value : value);
+    }
+    if (!account_name && is_new(at.movie, at.path, to_utf8(text))) log_write("text  %s | %s = \"%s\"", movie.c_str(), at.path.c_str(), to_utf8(text).c_str());
     g_reader.text_set(at.movie, at.name, at.path, text, GetTickCount());
 }
 
@@ -197,6 +206,7 @@ void on_call(uintptr_t element, const std::string& method, const std::string& ar
     if (method == "setPlayerNameText") {  // the game's script puts the name into the text itself
         std::wstring account(argument.size(), L'\0');
         account.resize(MultiByteToWideChar(CP_UTF8, 0, argument.data(), (int)argument.size(), account.data(), (int)account.size()));
+        speech::hide_in_log(to_utf8(clean_text(account)));
         return g_reader.text_set(at.movie, at.name, at.path + ".playerName", account, GetTickCount());
     }
     // Meters and timers are moved by frame number many times a second.
@@ -543,7 +553,8 @@ DWORD WINAPI tick_thread(void*) {
         log_fight(now);
         g_reader.set_health(g_fight.health[0], g_fight.health[1]);
         g_fight.view.scene = g_reader.in_scene();
-        if (!g_reader.is_fighting()) g_fight.view.live = false;  // also in the fights behind the title screen
+        // Not in the fights behind the title screen, the benchmark (round -1), the entrances and after the last hit (flag 4 is off).
+        if (!g_reader.is_fighting() || g_fight.round == 0xFFFFFFFF || !(g_fight.flags & 4)) g_fight.view.live = false;
         static bool was_paused = false, was_scene = false;
         static uint32_t menus = 0;
         if (menus != g_reader.menus_over_fight() || !g_in_front) g_cues.pause(now);
