@@ -18,6 +18,7 @@
 #include <string>
 
 #include "audio.h"
+#include "crash_log.h"
 #include "fight_reader.h"
 #include "log.h"
 #include "memory.h"
@@ -579,6 +580,7 @@ DWORD WINAPI tick_thread(void*) {
 
 bool install(const std::wstring& settings_file) {
     g_settings_file = settings_file;
+    crash_log::start(settings_file.substr(0, settings_file.find_last_of(L"\\/")) + L"\\injustice-access.crash.txt");
     std::vector<MenuRow> rows = default_settings();
     for (MenuRow& row : rows)
         if (!is_listen_row(row)) row.value = valid_value(row, GetPrivateProfileIntW(row.section.c_str(), row.key.c_str(), row.standard, settings_file.c_str()));

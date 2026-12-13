@@ -200,6 +200,21 @@ Faults found and fixed (replayed from the log, installed, not yet heard):
 
 Not seen yet: scrolling in the move list, comparing gear with B, opening the card with X.
 
+## Crash, 2026-12-12 20:47:34 (user: "I think we just encountered a crash.")
+
+Build 90d9121, 38 minutes into the session, in the fight after JOKER in the third tutorial tower. Cause: **not known**.
+
+- Established: the log ends inside the fight, about 20 ms after a hit for 52.85. At the same moment the game created `Injustice2.dmp` with 0 bytes. Its
+  handler for unhandled exceptions (0x1422DFD60) writes that file, so it was a fault inside the process. `MiniDumpWriteDump` wrote nothing under Proton.
+- The system log has no graphics error, no lack of memory and no killed process around that time. Peak memory of the game: 7.5 GB.
+- Checked in the mod: the whole session replayed through the reader with address and undefined-behaviour checks, no error; `Contact` has 12 arguments in all
+  four callers, as hooked; all reads of game memory are guarded. The hooks, the sound and the speech thread cannot be replayed, so the mod is not ruled out.
+- New: `src/crash_log.cpp` adds each fault to `InjusticeAccess/injustice-access.crash.txt`: code, module and offset, registers, callers on the stack. The file
+  exists only after a fault. A fault that the game handles itself is written too; the last one before the log ends counts. Tested with a program that breaks on
+  purpose (`tests/crash_log_test.cpp`, run under Proton); not yet seen in the game.
+- Next: after the next crash, read that file. `dinput8.dll+X` or `prism` in it points to the mod; only `Injustice2.exe`, the graphics driver or Wine files point away from it.
+  Keep the DLL of each installed build in `private/builds/` so that offsets can be resolved.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
