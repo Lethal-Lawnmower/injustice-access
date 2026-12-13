@@ -13,6 +13,7 @@
 - User, 2026-12-13: "Publish a release and upload to the mod manager." Given for 0.1.0 of Injustice 2: GitHub release `injustice2-v0.1.0` and the beta channel of the catalog.
   Later releases need a new yes.
 - User, 2026-12-13: "Okay, put out an update and I'll install from the mod manager." Given for 0.1.1 (Away, guild pages, item counts), same places.
+- User, 2026-12-13: "Yes." to the question whether to publish the fixes of the second session as 0.1.2 now. Same places. Later releases need a new yes.
 
 ## Release 0.1.0, 2026-12-13
 
@@ -51,12 +52,13 @@ Confirmed the same day with 0.1.1, updated through the manager (user: "Looks lik
 
 By the log, heard for the first time: recommended guilds, match replays, hero card with background and icon, the block, throw and throw escape lessons with their counters. No crash.
 
-Fixed after 0.1.1, in the source only (reader tests, replay of all logs, build and 17 hook sites pass; not heard in the game, not released):
+Fixed after 0.1.1, in the source only (reader tests, replay of all logs, build and 17 hook sites pass; not heard in the game; released as 0.1.2):
 
 - Guild cards said "MEMBERS: LVL REQ: TROPHIES: name, 15, 49, 72". Each figure now has its own heading: "name, LVL REQ: 15, MEMBERS: 49, TROPHIES: 72".
 - Tutorial checklists with three tasks also listed two finished ones of the list before ("complete, 3 of 5"). `questCount` "Quests3" now limits them.
 - Hero card backgrounds and icons always said "1 of 7": the cursor stays on the first cell while the list moves. No position is said there now, because the total is not known.
 - "Clash ready" and "last life bar" are silent while `ui_i_Tutorial` is open; every exercise sets them again.
+- Display settings said "DEFAULT, 0": the game writes a value to the unused slider of that button (`ui_s_Brightness` `Cell_4`). Not read any more.
 
 Open: typing a guild name. After "ENTER GUILD NAME" nothing from the game was logged for 65 seconds, then the cursor moved on and the boxes were still empty. What the user did
 then is not known. The game's executable has a handler for Steam's text entry (`OnGamepadTextInputDismissed`); whether that window opened is not known either.

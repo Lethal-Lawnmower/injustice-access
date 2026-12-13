@@ -188,6 +188,7 @@ void Reader::movie_closed(uintptr_t id) {
 // or because the clip has not left its "Off" frame yet.
 bool Reader::is_shown(const Movie& m, const std::string& path, const std::string& within) const {
     if (m.name == "ui_i_movelist" && !move_field_shown(m.labels, path)) return false;
+    if (m.name == "ui_s_Brightness" && has_fragment(path, "brightness.Cell_4.sliderAnim.sliderHead")) return false;  // "DEFAULT" is a button; the game writes "0" to its unused slider
     for (std::string clip = path; !clip.empty(); clip = clip == "_root" ? "" : parent(clip).empty() ? "_root" : parent(clip)) {
         if (m.invisible.count(clip) || beyond_count(m.labels, clip)) return false;
         const auto label = m.labels.find(clip);

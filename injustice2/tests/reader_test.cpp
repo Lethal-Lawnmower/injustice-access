@@ -653,6 +653,17 @@ int main() {
     }
     {
         Game g;
+        g.open(1, "ui_s_Brightness");
+        const std::string row = "BaseBrightnessInterface.brightness.Cell_";
+        for (const char* clip : {"", "BaseBrightnessInterface", "BaseBrightnessInterface.brightness"}) g.label(clip, "BuildOn");
+        g.text(row + "0.sliderAnim.MeterLabel.Text", L"GAMMA"); g.text(row + "0.sliderAnim.sliderHead.value.text", L"50");
+        g.text(row + "4.sliderAnim.MeterLabel.Text", L"DEFAULT"); g.text(row + "4.sliderAnim.sliderHead.value.text", L"0");
+        g.wait(600); said.clear();
+        g.label(row + "0", "GainFocus"); g.wait(600); g.label(row + "0", "LoseFocus"); g.label(row + "4", "GainFocus"); g.wait(600);
+        expect("display settings: the button has no value", {L"! GAMMA, 50, 1 of 2", L"! DEFAULT, 2 of 2"});
+    }
+    {
+        Game g;
         g.open(1, "ui_s_StoryQTE");
         g.text("baseScreen.leftPlayerNameTransitions.leftPlayerName.Text", L"GREEN ARROW");
         g.text("baseScreen.rightPlayerNameTransitions.rightPlayerName.Text", L"BLACK CANARY");
