@@ -14,7 +14,7 @@ namespace {
 constexpr uint32_t kSettleMs = 60, kMaxWaitMs = 250;
 constexpr uint32_t kGroupSettleMs = 200, kGroupMaxWaitMs = 1500;
 constexpr uint32_t kComboSettleMs = 1000, kHealthSettleMs = 600, kMeterSettleMs = 300, kClashSettleMs = 120;
-constexpr uint32_t kHoldMs = 450;
+constexpr uint32_t kHoldMs = 450, kHistoryMs = 1000;
 
 bool starts_with(const std::string& s, const std::string& prefix) { return s.compare(0, prefix.size(), prefix) == 0; }
 bool ends_with(const std::string& s, const std::string& end) { return s.size() >= end.size() && s.compare(s.size() - end.size(), end.size(), end) == 0; }
@@ -54,6 +54,64 @@ std::wstring joined(const std::vector<std::wstring>& parts) {
         line += part;
     }
     return line;
+}
+
+// "Req2" on a list shows its first two lines; the others stay transparent and keep old texts.
+bool beyond_count(const std::map<std::string, std::string>& labels, const std::string& clip) {
+    size_t digits = clip.size();
+    while (digits && is_digit(clip[digits - 1])) --digits;
+    if (digits == clip.size()) return false;
+    const std::string name = small(leaf(clip.substr(0, digits) + "x"));
+    const char* word = name == "eventlinex" ? "req" : name == "chestrewardx" ? "reward" : name == "rowx" || name == "headerx" ? "cols" : nullptr;
+    const auto label = word ? labels.find(parent(clip)) : labels.end();
+    if (label == labels.end()) return false;
+    const std::string& l = label->second;
+    if (name == "eventlinex" && starts_with(l, "bonus")) word = "bonus";
+    if (name == "eventlinex" && l == "nodetails") return true;
+    const size_t size = std::string(word).size();
+    return starts_with(l, word) && l.size() > size && is_digit(l[size]) && std::atoi(clip.c_str() + digits) >= std::atoi(l.c_str() + size);
+}
+
+// "Bronze" or "Guild_Bronze" as a chest's frame label.
+std::wstring chest_name(const std::string& l) {
+    const bool guild = starts_with(l, "guild");
+    const std::string kind = guild ? l.substr(5) : l;
+    for (const char* known : {"bronze", "silver", "gold", "diamond", "platinum"}) {
+        if (kind != known) continue;
+        std::wstring out(kind.begin(), kind.end());
+        out = (guild ? L"guild " : L"") + out + L" chest";
+        out[0] = static_cast<wchar_t>(std::towupper(out[0]));
+        return out;
+    }
+    return {};
+}
+
+// Puts "Cell_9" before "Cell_10".
+bool natural_less(const std::string& a, const std::string& b) {
+    size_t i = 0, j = 0;
+    while (i < a.size() && j < b.size()) {
+        if (is_digit(a[i]) && is_digit(b[j])) {
+            const int x = std::atoi(a.c_str() + i), y = std::atoi(b.c_str() + j);
+            if (x != y) return x < y;
+            while (i < a.size() && is_digit(a[i])) ++i;
+            while (j < b.size() && is_digit(b[j])) ++j;
+        } else if (a[i] != b[j]) {
+            return a[i] < b[j];
+        } else { ++i; ++j; }
+    }
+    return a.size() - i < b.size() - j;
+}
+
+// The part of a field that names its line: "modifiers.modifier_#.modName.Text" gives "modifiers.modifier_#".
+std::string line_part(const std::string& field) {
+    const size_t at = field.rfind('#');
+    return at == std::string::npos ? std::string() : field.substr(0, at + 1);
+}
+// The same for a path: up to the last number before its name.
+std::string line_of(const std::string& path) {
+    size_t at = path.size();
+    while (at && !is_digit(path[at - 1])) --at;
+    return path.substr(0, at);
 }
 
 // Screens whose item under the cursor has its name somewhere else.
@@ -115,7 +173,7 @@ void Reader::movie_closed(uintptr_t id) {
 // or because the clip has not left its "Off" frame yet.
 bool Reader::is_shown(const Movie& m, const std::string& path, const std::string& within) const {
     for (std::string clip = path; !clip.empty(); clip = clip == "_root" ? "" : parent(clip).empty() ? "_root" : parent(clip)) {
-        if (m.invisible.count(clip)) return false;
+        if (m.invisible.count(clip) || beyond_count(m.labels, clip)) return false;
         const auto label = m.labels.find(clip);
         if (label != m.labels.end() ? is_hidden_label(label->second) : clip.size() > within.size() && starts_hidden(m.name, clip)) return false;
         if (clip == within) return true;
@@ -152,18 +210,81 @@ std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& i
     const auto look = [&](const std::string& clip, const std::string& label) {
         const std::string name = small(leaf(clip));
         const wchar_t* state = nullptr;
-        if ((name == "lockedstate" || name == "lockstate" || clip == item) && label == "locked") state = L"locked";
+        if ((name == "lockedstate" || name == "lockstate" || name == "locked" || name == "focuselement" || name == "controlicon") && label == "locked") state = L"locked";
+        else if (name == "slot") state = label == "openslot" ? L"open slot" : L"closed slot";
+        else if (name == "focuselement" && label == "movie") state = L"movie";
+        else if (name == "focuselement" && label == "fight") state = L"fight";
+        else if (name == "checkmark" && leaf(parent(clip)) == "cellChecks" && label == "complete") state = L"complete";
+        else if (name == "icondefeated" && is_shown_label(label)) state = L"defeated";
+        else if (name == "controlicon" && label == "controlled") state = L"controlled";
         else if (name == "installstatus" && label == "installing") state = L"installing";
         else if (name == "installstatus" && label == "inqueue") state = L"waiting to install";
         else if (name == "trainingprogress" && label == "complete") state = L"training complete";
         else if (name == "newindicator" && is_shown_label(label) && is_shown(m, parent(clip))) state = L"new";
         else if ((name == "equipped" || name == "equippedvis") && label == "selected") state = L"equipped";
         else if (name == "afkstate" && label == "on") state = L"away";
-        else if (name == "favstar" && is_shown_label(label)) state = L"favorite";
+        else if ((name == "favstar" || name == "favoritevis") && is_shown_label(label)) state = L"favorite";
         if (state && std::find(out.begin(), out.end(), state) == out.end()) out.push_back(state);
     };
-    if (const auto own = m.labels.find(item); own != m.labels.end()) look(item, own->second);
-    for (auto it = m.labels.lower_bound(inside); it != m.labels.end() && starts_with(it->first, inside); ++it) look(it->first, it->second);
+    for (auto it = m.labels.lower_bound(inside); it != m.labels.end() && starts_with(it->first, inside); ++it) {
+        look(it->first, it->second);
+        const std::string name = small(leaf(it->first));
+        if (name != "chesttype" && name != "guildchesttype" && name != "rewardsimage") continue;
+        // The picture keeps its last chest when the reward is something else.
+        const auto kind = m.labels.find(parent(it->first));
+        if (kind != m.labels.end() && name != "rewardsimage" && kind->second != "chest" && kind->second != "guildchest") continue;
+        if (const std::wstring chest = chest_name(it->second); !chest.empty() && is_shown(m, it->first, item)) out.push_back(chest);
+    }
+    return out;
+}
+
+std::vector<std::wstring> Reader::companions_of(const Movie& m, const std::string& item, bool before) const {
+    struct Link { const char* movie; const char* item; const char* other; int shift; bool before; };
+    static const Link kLinks[] = {
+        // Multiverse: what kind of event the line is, and how long it stays.
+        {"ui_s_Towers", "groupSelect.menuNav.menuVis.menuLines.lineItem#", "baseScreen.groupSelect.typeModule.type#", 0, false},
+        {"ui_s_Towers", "groupSelect.menuNav.menuVis.menuLines.lineItem#", "baseScreen.groupSelect.timerModule.timer#", 0, false},
+        // Button settings: the list of actions stands beside the buttons; its first line is level with the second button.
+        {"ui_s_ControllerConfig", "Inputs.Cell_#", "BaseScreen.Elements.Types.Cell_#", -1, true},
+        {"ui_s_ControllerConfig", "BaseScreen.Elements.Cell_#", "BaseScreen.Elements.Types.Cell_#", -2, true},
+        // Matches of others: frames around the seats.
+        {"ui_o_Theater", "PlayerSlotGridSelectElement.Focus_#", "Cell_#", 0, false}};
+    std::vector<std::wstring> out;
+    std::string place = item;
+    while (!place.empty() && !is_digit(place.back())) place = parent(place);  // "lineItem2.menuItem"
+    for (const Link& link : kLinks) {
+        int number = -1;
+        if (link.before != before || m.name != link.movie || find_fragment(place, link.item, &number) != place.size()) continue;
+        number = std::atoi(place.c_str() + place.find_last_not_of("0123456789") + 1) + link.shift;
+        if (number < 0 || (link.shift == -2 && (number < 8 || number > 11))) continue;
+        std::string other = link.other;
+        other.replace(other.find('#'), 1, std::to_string(number));
+        if (other.compare(0, 5, "Cell_") == 0) other = parent(place) + "." + other;
+        if (!is_shown(m, other)) continue;
+        for (const std::wstring& text : texts_under(m, other)) add_part(out, text);
+        if (const auto threat = m.labels.find(other + ".threatMeter"); threat != m.labels.end() && starts_with(threat->second, "level") && threat->second.size() == 6)
+            out.push_back(std::wstring(L"threat level ") + static_cast<wchar_t>(threat->second[5]));
+    }
+    return out;
+}
+
+// Bare numbers mean nothing without the heading of their column.
+std::vector<std::wstring> Reader::leaderboard_row(const Movie& m, const std::string& row) const {
+    const auto columns = m.labels.find("leaderboard.headers");
+    const int shift = columns != m.labels.end() && columns->second == "guilds" ? 1 : 0;  // there the name has a column without heading
+    std::vector<std::wstring> out;
+    const auto column = [&](int i) {
+        const std::string clip = row + ".focus.row" + std::to_string(i);
+        const std::string head = "leaderboard.headers.header" + std::to_string(i - shift);
+        const auto title = m.texts.find(head + ".text");
+        for (const std::wstring& value : texts_under(m, clip))
+            out.push_back(i > shift && title != m.texts.end() && has_word(title->second.value) && is_shown(m, head, head) ? title->second.value + L" " + value : value);
+    };
+    column(0);
+    const std::string inside = row + ".focus.";
+    for (auto it = m.texts.lower_bound(inside); it != m.texts.end() && starts_with(it->first, inside); ++it)
+        if (it->first.compare(inside.size(), 3, "row") != 0 && has_word(it->second.value) && is_shown(m, it->first, row)) add_part(out, it->second.value);
+    for (int i = 1; i < 8; ++i) column(i);
     return out;
 }
 
@@ -192,7 +313,7 @@ std::wstring Reader::position_of(const Movie& m, const std::string& clip) const 
     for (auto it = m.texts.lower_bound(list); it != m.texts.end() && starts_with(it->first, list); ++it)
         if (numbered(it->first) >= 0 && has_word(it->second.value) && is_shown(m, it->first, parent(place))) used.insert(numbered(it->first));
     if (used.empty() && text_of_cursor(m.name)) return {};
-    for (const char* rows : {"PlayerListGridSelectElement.Cell_#", "RoomListGridSelectElement.Cell_#"})
+    for (const char* rows : {"PlayerListGridSelectElement.Cell_#", "RoomListGridSelectElement.Cell_#", "leaderboard.cells.cell#"})
         if (has_fragment(clip, rows)) return {};  // nine or ten rows of a longer list
     if (used.empty())  // pictures only: skins, dyes
         for (auto it = m.labels.lower_bound(list); it != m.labels.end() && starts_with(it->first, list); ++it)
@@ -254,13 +375,23 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     std::string& known = m.labels[clip];
     const bool changed = known != label;
     known = label;
+    // The cursor's labels replace these on the same clip, so they are kept apart.
+    if (label == "locked") m.labels[clip + ".locked"] = label;
+    else if (label == "base" || label == "unlocked" || label == "show") m.labels.erase(clip + ".locked");
+    if (label == "openslot" || label == "closedslot") m.labels[clip + ".slot"] = label;
+    if (m.name == "ui_k_KombatKard" && leaf(clip) == "CharacterListElements" && (label == "scrollup" || label == "scrolldown")) history_edge_ = {id, now, label == "scrollup" ? 0 : 8};
+    if (m.name == "ui_s_EventResults" && has_fragment(clip, "panelPos.panel#.chest#")) {  // chests that were won: pictures
+        const std::string place = leaf(clip) == "mbIcon" ? parent(clip) : clip;
+        const auto icon = m.labels.find(place + ".mbIcon"), shown = m.labels.find(place);
+        if (changed && icon != m.labels.end() && shown != m.labels.end() && is_shown_label(shown->second)) say(chest_name(icon->second), false);
+    }
     if (starts_with(m.name, "ui_i_HUD_")) return fight_label(m, clip, label, now);
     if (starts_with(m.name, "ui_i_GM_")) return power_label(m, clip, label);
     if (changed && (is_shown_label(label) || starts_with(label, "genericbuildon"))) mark_groups(m, clip, true, now);
 
     const bool selected = selected_is_focus(m.name, clip);
     if (selected && label != "reward") {  // "TopToSelected", "SelectedTop"; "SelectedToTop", "Top"
-        const bool gained = ends_with(label, "toselected") || (starts_with(label, "selected") && !starts_with(label, "selectedto")) || label == "selectedtop";
+        const bool gained = is_focus_label(raw_label) || ends_with(label, "toselected") || (starts_with(label, "selected") && !starts_with(label, "selectedto")) || label == "selectedtop";
         return focus_changed(id, m, clip, gained, now);
     }
     if (is_focus_label(raw_label)) return focus_changed(id, m, clip, true, now);
@@ -317,10 +448,26 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         it = m.due.erase(it);
 
         std::vector<std::wstring> all, fresh;
-        for (const char* fragment : group.fields) {
-            for (const auto& [path, text] : m.texts) {
-                if (!has_fragment(path, fragment)) continue;
+        std::string state_said;  // one line can have several fields
+        for (size_t first = 0; first < group.fields.size();) {
+            // Fields of the same numbered line are read line by line, not column by column.
+            const std::string line = line_part(group.fields[first]);
+            size_t last = first + 1;
+            while (!line.empty() && last < group.fields.size() && line_part(group.fields[last]) == line) ++last;
+            std::vector<std::pair<size_t, const std::string*>> paths;
+            for (size_t f = first; f < last; ++f)
+                for (const auto& [path, text] : m.texts) if (has_fragment(path, group.fields[f])) paths.push_back({f, &path});
+            std::stable_sort(paths.begin(), paths.end(), [&](const auto& a, const auto& b) {
+                const std::string x = line_of(*a.second), y = line_of(*b.second);
+                return line.empty() || x == y ? a.first < b.first : natural_less(x, y);
+            });
+            first = last;
+            for (const auto& [field, found] : paths) {
+                const std::string& path = *found;
+                const Text& text = m.texts.at(path);
                 if (!has_word(text.value) || !is_shown(m, path)) { m.spoken.erase(path); continue; }
+                if (history_edge_.movie == id && now - history_edge_.since < kHistoryMs && path.find("CharacterHistory_") != std::string::npos &&
+                    !ends_with(line_of(path), "_" + std::to_string(history_edge_.row))) { m.spoken[path] = text.value; continue; }
                 // "Yes" and its button, which is a text of its own.
                 const bool button = ends_with(path, "Button");
                 const auto add = [&](std::vector<std::wstring>& parts) {
@@ -331,12 +478,24 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 if (before == text.value && !cursor) continue;
                 before = text.value;
                 add(fresh);
+                if (button) continue;
+                // "Complete" is the frame of the line or of its parent.
+                for (std::string clip = parent(path), end = line_of(path); clip.size() >= end.size() && !line.empty() && state_said != end; clip = parent(clip)) {
+                    const auto label = m.labels.find(clip);
+                    if (label == m.labels.end() || (label->second != "complete" && label->second != "incomplete" && label->second != "lockedout")) continue;
+                    const wchar_t* state = label->second == "complete" ? L"complete" : label->second == "incomplete" ? L"not complete" : L"locked";
+                    for (auto* parts : {&all, &fresh}) if (!parts->empty()) parts->back() += std::wstring(L", ") + state;
+                    state_said = end;
+                    break;
+                }
             }
         }
         if (fresh.empty()) continue;
         if (group.kind == TextGroup::Fight && (demo_ || !options_.fight_messages)) continue;
         std::wstring line = joined(group.whole ? all : fresh);
         if (cursor) {
+            for (const std::string& clip : m.focus)
+                for (const std::wstring& state : states_of(m, clip)) line += L", " + state;
             if (group.side && group.side != last_cursor_side_) line = L"Player " + std::to_wstring(group.side) + L", " + line;
             if (group.side) last_cursor_side_ = group.side;
             last_focus_movie_ = id;
@@ -362,12 +521,19 @@ void Reader::announce(Movie& m, uint32_t now) {
     bool found = false;
     for (const std::string& clip : pending_.clips) {
         const std::string item = item_of(m, clip);
-        std::vector<std::wstring> line = texts_under(m, item);
+        const bool leaderboard = m.name == "ui_o_Leaderboard" && has_fragment(item, "leaderboard.cells.cell#");
+        std::vector<std::wstring> line = leaderboard ? leaderboard_row(m, item) : companions_of(m, item, true);
+        if (!leaderboard) {
+            const auto own = texts_under(m, item), others = companions_of(m, item, false);
+            line.insert(line.end(), own.begin(), own.end());
+            line.insert(line.end(), others.begin(), others.end());
+        }
         // Without a text there is only the place; which item it is comes from the card beside it, if any.
         const std::wstring position = position_of(m, item);
-        if (line.empty() && position.empty()) continue;
+        const std::vector<std::wstring> states = states_of(m, item);
+        if (line.empty() && position.empty() && (states.empty() || text_of_cursor(m.name))) continue;
         found = true;
-        for (const std::wstring& state : states_of(m, item)) line.push_back(state);
+        line.insert(line.end(), states.begin(), states.end());
         if (!position.empty()) line.push_back(position);
         for (const std::wstring& part : line) add_part(parts, part);
     }

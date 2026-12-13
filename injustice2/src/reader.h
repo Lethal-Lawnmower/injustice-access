@@ -76,6 +76,9 @@ private:
     std::string item_of(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;
+    // Texts that belong to the item but stand elsewhere on the screen. `before`: spoken ahead of its own texts.
+    std::vector<std::wstring> companions_of(const Movie& movie, const std::string& item, bool before) const;
+    std::vector<std::wstring> leaderboard_row(const Movie& movie, const std::string& row) const;
     std::wstring position_of(const Movie& movie, const std::string& item) const;
     void focus_changed(uintptr_t id, Movie& movie, const std::string& clip, bool gained, uint32_t now);
     void announce(Movie& movie, uint32_t now);
@@ -107,6 +110,7 @@ private:
     int quarter_[2] = {4, 4};
     uint32_t quarter_since_[2] = {};
     bool demo_ = false, fighting_ = false, clash_open_ = false;
+    struct { uintptr_t movie = 0; uint32_t since = 0; int row = 0; } history_edge_;  // the line that scrolled in
     uint32_t clash_due_ = 0;
     std::string clash_stage_;
     int bars_spoken_ = -1;

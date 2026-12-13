@@ -124,7 +124,7 @@ const std::vector<TextGroup>& text_groups() {
             "topText.pos.rightDetailDescVert.text"}},
         {G::Alert, "ui_o_Theater", {"matchResultsBetPopup.title.Text"}},
         {G::Detail, "ui_k_KombatKard", {"progressChallenge#.challengeTitle.text", "progressChallenge#.challengeDesc.text", "progressChallenge#.progNum.text", "progressChallenge#.rewardDesc.text"}},
-        {G::Detail, "ui_k_KombatKard", {"CharacterHistory_#.character.CharacterNameText", "CharacterHistory_#.wins.WinsText", "CharacterHistory_#.losses.LossesText",
+        {G::Detail, "ui_k_KombatKard", {"CharacterHistory_#.rank.RankText", "CharacterHistory_#.character.CharacterNameText", "CharacterHistory_#.wins.WinsText", "CharacterHistory_#.losses.LossesText",
             "CharacterHistory_#.winPercent.WinPercentText"}},
         {G::Screen, "ui_k_KombatKard", {"ProgressPageElementsInterface.TitleTextElement.Text",
             "PlayersPageElementsInterface.TitleTextElement.Text", "HistoryPageElementsInterface.TitleTextElement.Text"}},
@@ -203,7 +203,6 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_s_Towers", {"goalVis.goalText.Text", "goalVis.goalPercent.goalPercentText.Text", "goalVis.goal#.goalText.towerRewardHeader.Text", "goalVis.goal#.goalText.towerReward.Text",
             "goalVis.goal#.goalText.towerGoalText.Text", "legendaryReward.nameText.Text", "legendaryReward.rewardCount.Text", "guildBanner.FocusElement.missionText.Text",
             "guildBanner.FocusElement.stageText.Text"}},
-        {G::Screen, "ui_s_Towers", {"groupSelect.typeModule.type#.typeColor.TextItem.Text", "groupSelect.timerModule.timer#.objectiveTextAnim.TextItem.Text"}},
     };
     return kGroups;
 }

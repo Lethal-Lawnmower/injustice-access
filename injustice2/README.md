@@ -15,6 +15,7 @@ cmake --build build
 g++ -std=c++20 -Isrc -I../injustice1/src -o reader_test tests/reader_test.cpp src/reader.cpp src/screens.cpp src/power.cpp ../injustice1/src/text.cpp && ./reader_test
 ```
 
+- Screens where the cursor stays silent: `tests/focus_sweep.cpp` with the output of `tools/screen_map.py`.
 - Speech files: `../injustice1/tools/build_prism_linux.sh WORK_DIR 64`, then copy `WORK_DIR/out` into `third_party/prism`.
 - Loading and speech: `IJA_PRISM=$PWD/third_party/prism ../injustice1/tests/run_speech_test.sh build PROTON_DIR`
 - Hook sites against your own copy of the game, without running it: `tests/run_site_test.sh build PATH/Injustice2.exe PROTON_DIR`

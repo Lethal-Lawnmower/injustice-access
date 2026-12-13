@@ -70,6 +70,21 @@ All three had an answer in the game's own data; none has been heard in the game 
 Reader test passes, 17 of 17 hook sites match, 354 fields with only the 15 of the attached gear card not found in the files. Installed; the game
 must be restarted to load it.
 
+## Second pass over towers, leaderboards and results, 2026-12-12 (asked for by the user before testing)
+
+Found by comparing layouts, code and reader; all fixed, none heard in the game:
+
+- Button settings were silent: `GainFocus` counted as losing the cursor there. Actions are named now; they stand in a list beside the buttons.
+- Lists such as modifiers, results and event conditions were read column by column. Now line by line, with "complete" or "not complete".
+- Lists keep old texts in lines that are only transparent (`Req2`, `Reward3`, `Bonus1`, `cols3`). Those lines are left out now.
+- Multiverse groups say kind, time and threat level; leaderboards put the heading before each value; the fighter history reads only the line that scrolls in.
+- "Locked" was forgotten as soon as the cursor came. Chests have names after all (frame labels). New: defeated, controlled, complete, open slot.
+
+`tests/focus_sweep.cpp` puts the cursor on every list element of all 79 movies: 121 speak. The 18 silent ones are decoration, pictures whose name
+comes from another field (fighters, arenas, shaders, chapters), guild banners, and invited players, whose names only exist in the running game.
+
+Test list for the user: [test-plan.md](test-plan.md).
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
@@ -81,4 +96,4 @@ must be restarted to load it.
 
 ## Next
 
-Let the user start the game once, read the log, correct the table. Then online: lobby, guilds, leaderboards.
+The user plays through [test-plan.md](test-plan.md); then read the log and correct the table.

@@ -1,0 +1,27 @@
+# Injustice 2: first test, in order
+
+Restart the game first. After the round, quit and say so; the log (`InjusticeAccess/injustice-access.log`) shows what each screen did.
+Ids are for notes: "4 is silent" is enough. **F3** reads the whole screen, **Select** repeats (in a fight: health, meter, time, distance).
+
+| # | Do | Should say |
+|---|---|---|
+| 1 | Press a button at the title, move through the main menu | menu title once, then "STORY, 1 of 5" and a description |
+| 2 | Open Settings, change one value, open the button settings | row with value; new value alone; "Heavy Attack, B" |
+| 3 | Press F2 outside a fight | the mod's own settings menu |
+| 4 | Single fight: fighter select | fighter names; on a locked one the reason |
+| 5 | Shader picker, arena select | shader name; arena name |
+| 6 | Fight one round | "FIGHT", combos, meter bars, "Power ready" or the fighter's own words, interactive objects |
+| 7 | Press Select in the fight; pause | status; pause menu |
+| 8 | Win or lose | winner, rewards, then the menu |
+| 9 | Multiverse: move through the groups | name, kind and **time left of that same event**. The pairing is inferred from the layout |
+| 10 | Open an event, look at its details | title, description, conditions line by line with "complete" or "not complete" |
+| 11 | Tower: move over the opponents | "defeated" where it applies, name, modifiers each with its description |
+| 12 | Finish one tower fight | results line by line, chests by name |
+| 13 | Chests (Brother Eye) | chest kinds and counts; what came out |
+| 14 | Gear and customizing, shaders | gear card; shader name and level |
+| 15 | Leaderboards | "5, NAME, Wins 34": value with its heading |
+| 16 | Profile card, history page | whole table once; when scrolling only the new line |
+| 17 | Story chapters | chapter, "fight" or "movie", "complete", "locked" |
+| 18 | Online lobby | player name, wins and losses, "away" |
+
+Most useful to hear about: silence, something said twice, a wrong pairing (9, 15, 2), texts from another screen.

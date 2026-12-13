@@ -27,6 +27,17 @@ Exceptions:
 The lobby follows the rule: `PlayerListGridSelectElement.Cell_N` gets `GainFocus` (0xA805C0). `SnapCellFocus` and `ChangeCellFocus` only move the
 rows apart. The list scrolls under nine rows, so no "3 of 9" is said; new names in the focused row make it read again.
 
+Texts of a row that stand outside it (`companions_of` in `src/reader.cpp`):
+
+| Cursor | Belongs to it |
+|---|---|
+| `ui_s_Towers` `groupSelect...lineItemN` | `typeModule.typeN`, `timerModule.timerN`. Scripts place them, so equal numbers are inferred |
+| `ui_s_ControllerConfig` `Inputs.Cell_N`, `Elements.Cell_N` | action in `Types.Cell_(N-1)` and `Types.Cell_(N-2)`, by height on the screen |
+| `ui_o_Theater` `Focus_N` | `Cell_N` |
+| `ui_o_Leaderboard` `cellN.focus.rowM` | heading `headerM`; with `Guilds` `header(M-1)` |
+
+`ReqN`, `BonusN` (`eventLine`), `RewardN` (`chestReward`) and `colsN` show the first N lines; the rest is transparent.
+
 ## Read without focus
 
 Message boxes, tutorials, rewards, end of round, event results, chest contents, descriptions, event and portal details, tower opponents and
@@ -35,7 +46,7 @@ clash, combo counters, meter bars, interactive objects.
 
 ## Gaps known from the files
 
-- Pictures without text, read as their place only: chest types. The "Fight!" animation has no text either.
+- Pictures without text, read as their place only: guild banners. The "Fight!" animation has no text either.
 - Move list columns are read in the order the game fills them, and notation is spoken as the game writes it.
 - Account names are spoken where the cursor is, as the game shows them, and never logged. Typed text and chat are neither spoken nor logged.
 - Skin picker: which shader is equipped is not read.

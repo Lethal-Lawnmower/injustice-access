@@ -330,6 +330,119 @@ int main() {
         g.label(gimmick + "iconVis", "TriggerBeginFill");
         expect("ammunition", {L"Opponent: Fire on", L"Opponent: Power over"});
     }
+    {
+        Game g;
+        g.open(1, "ui_s_Towers");
+        const std::string group = "baseScreen.groupSelect.", lines = group + "menuNav.menuVis.menuLines";
+        for (const std::string& clip : {std::string("baseScreen.groupSelect"), group + "menuNav.menuVis"}) g.label(clip, "BuildOn");
+        g.label(lines, "Lines2");
+        const wchar_t* names[] = {L"Battle Simulator", L"Metropolis"};
+        for (int i = 0; i < 2; ++i) {
+            const std::string n = std::to_string(i);
+            g.label(lines + ".lineItem" + n, "BuildOn");
+            g.text(lines + ".lineItem" + n + ".menuItem.centerJust.text", names[i]);
+            g.label(group + "timerModule.timer" + n, "BuildOn");
+            g.text(group + "timerModule.timer" + n + ".timerColor.TextItem.Text", i ? L"2:10:00" : L"");
+            g.label(group + "timerModule.timer" + n + ".threatMeter", i ? "level3" : "level1");
+        }
+        g.wait(2000);
+        said.clear();
+        g.label(lines + ".lineItem1.menuItem", "GainFocus");
+        g.wait(300);
+        expect("multiverse group with its timer", {L"! Metropolis, 2:10:00, threat level 3, 2 of 2"});
+        const std::string details = "baseScreen.towerSelect.eventDetailsLocation.eventDetails";
+        g.label("baseScreen.towerSelect", "BuildOn");
+        g.label(details, "Req2");
+        g.text(details + ".eventLine2.event.Text", L"left over");
+        g.text(details + ".eventLine0.event.Text", L"Win a match");
+        g.text(details + ".eventLine1.event.Text", L"Level 5");
+        g.text(details + ".eventLine0.rewardCount.Text", L"100");
+        g.label(details + ".eventLine0", "Complete");
+        g.label(details + ".eventLine1", "Incomplete");
+        g.wait(2000);
+        expect("event: line by line, no left-overs", {L"Win a match, complete, 100, Level 5, not complete"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_TowersProgression");
+        g.label("", "BuildOn");
+        for (const char* clip : {"baseScreen", "baseScreen.infoVis", "baseScreen.ladderCells.Cell_1"}) g.label(clip, "BuildOn");
+        g.label("baseScreen.ladderCells.Cell_1.playerCell.iconDefeated", "On");
+        g.label("baseScreen.ladderCells.Cell_1.playerCell", "TopToSelected");
+        const std::string mod = "baseScreen.infoVis.info.infoBox.modifiers.modifier_";
+        g.text("baseScreen.infoVis.info.iconBox.oppName.Text", L"Bane");
+        for (const char* n : {"0", "1"}) g.label(mod + n, "On");
+        g.text(mod + "0.modName.Text", L"Meteors"); g.text(mod + "1.modName.Text", L"Ice");
+        g.text(mod + "0.modDesc.Text", L"Rocks fall."); g.text(mod + "1.modDesc.Text", L"It is cold.");
+        g.wait(2000);
+        expect("tower opponent", {L"! defeated", L"Bane, Meteors, Rocks fall. Ice, It is cold."});
+    }
+    {
+        Game g;
+        g.open(1, "ui_o_Leaderboard");
+        g.label("", "BuildOn");
+        g.label("leaderboard.cells", "BuildOn");
+        g.label("leaderboard.headers", "cols3");
+        g.label("leaderboard.cells.cell4.focus", "cols3");
+        const wchar_t* heads[] = {L"Rank", L"Wins", L"Losses", L"Old"}; const wchar_t* row[] = {L"5", L"34", L"2", L"9"};
+        for (int i = 3; i >= 0; --i) { g.text("leaderboard.headers.header" + std::to_string(i) + ".text", heads[i]); g.text("leaderboard.cells.cell4.focus.row" + std::to_string(i) + ".text", row[i]); }
+        g.text("leaderboard.cells.cell4.focus.playerModuleVis.gamertag.gamertagText.text", L"Someone");
+        g.wait(1000);
+        said.clear();
+        g.label("leaderboard.cells.cell4", "GainFocus");
+        g.wait(300);
+        expect("leaderboard row with its headings", {L"! 5, Someone, Wins 34, Losses 2"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_ControllerConfig");
+        g.label("", "BuildOn");
+        g.text("BaseScreen.Elements.Types.Cell_2.TextLayer.Text", L"Heavy Attack");
+        g.text("BaseScreen.Elements.SectionsBase.Sections.Cell_0.Inputs.Cell_3.FocusElement.TextLayer.Text", L"B");
+        g.wait(1000);
+        said.clear();
+        g.label("BaseScreen.Elements.SectionsBase.Sections.Cell_0.Inputs.Cell_3", "GainFocus");
+        g.wait(300);
+        expect("button setting names its action", {L"! Heavy Attack, B"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_k_KombatKard");
+        g.label("", "BuildOn");
+        const std::string page = "BaseElements.HistoryPageInterface", list = page + ".HistoryPageElementsInterface.CharacterListElements";
+        g.label(page, "BuildOn");
+        const auto fill = [&](int first) {
+            for (int i = 0; i < 9; ++i) {
+                const std::wstring n = std::to_wstring(first + i);
+                g.text(list + ".CharacterHistory_" + std::to_string(i) + ".rank.RankText", n.c_str());
+                g.text(list + ".CharacterHistory_" + std::to_string(i) + ".character.CharacterNameText", (L"Fighter" + n).c_str());
+            }
+        };
+        fill(1);
+        g.wait(2000);
+        said.clear();
+        fill(2);
+        g.label(list, "ScrollDown");
+        g.wait(500);
+        expect("history scrolls: only the new line", {L"10, Fighter10"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_ChapterSelect");
+        g.label("BaseScreen", "BuildOn");
+        const std::string cell = "BaseScreen.elements.cellBase.elements.Cell_2";
+        g.label(cell + ".FocusElement", "Fight");
+        g.label(cell, "Locked");
+        g.label(cell, "GainFocusFromLeft");
+        g.text("BaseScreen.elements.title.nameText.Text", L"Godfall");
+        g.wait(300);
+        expect("locked stays known under the cursor", {L"! Godfall, fight, locked"});
+        g.open(2, "ui_s_EventResults");
+        g.label("", "BuildOn");
+        g.label("panelPos.panel1.chest0", "BuildOn");
+        g.label("panelPos.panel1.chest0.mbIcon", "Guild_Gold");
+        expect("chest won", {L"Guild gold chest"});
+    }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});
