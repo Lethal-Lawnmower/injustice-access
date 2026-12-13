@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "power.h"
 #include "speech_options.h"
 
 // Turns what Injustice 2 does to its Scaleform movies (texts set, frame labels
@@ -64,7 +65,8 @@ private:
         std::map<std::string, std::wstring> spoken;  // group fields: what was last spoken
         std::wstring title;                          // last title spoken
         Combo combo[2];
-        int side = 0;                                // super meter movie: whose it is
+        int side = 0;                                // super meter and power display: whose it is
+        PowerDisplay power;
     };
     struct Pending { bool active = false, value = false; uintptr_t movie = 0; uint32_t since = 0, last = 0; std::vector<std::string> clips; std::string path; };
 
@@ -81,6 +83,7 @@ private:
     void tick_groups(uintptr_t id, Movie& movie, uint32_t now);
     void fight_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
     void fight_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
+    void power_label(Movie& movie, const std::string& clip, const std::string& label);
     void tick_fight(Movie& movie, uint32_t now);
     std::wstring clash_buttons(const Movie& movie) const;
     std::wstring fight_status() const;

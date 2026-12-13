@@ -92,6 +92,8 @@ void Reader::movie_opened(uintptr_t id, const std::string& opened) {
         int known = 0;
         for (const auto& [other, value] : movies_) known += other != id && value.name == m.name && value.side == 1;
         m.side = known ? 2 : 1;
+    } else if (starts_with(m.name, "ui_i_GM_")) {
+        m.side = 1;  // the right one says so
     } else if (m.name == "ui_i_HUD_Health") {
         fighting_ = clash_open_ = false;
         bars_spoken_ = -1;
@@ -156,6 +158,7 @@ std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& i
         else if (name == "trainingprogress" && label == "complete") state = L"training complete";
         else if (name == "newindicator" && is_shown_label(label) && is_shown(m, parent(clip))) state = L"new";
         else if ((name == "equipped" || name == "equippedvis") && label == "selected") state = L"equipped";
+        else if (name == "afkstate" && label == "on") state = L"away";
         else if (name == "favstar" && is_shown_label(label)) state = L"favorite";
         if (state && std::find(out.begin(), out.end(), state) == out.end()) out.push_back(state);
     };
@@ -189,6 +192,8 @@ std::wstring Reader::position_of(const Movie& m, const std::string& clip) const 
     for (auto it = m.texts.lower_bound(list); it != m.texts.end() && starts_with(it->first, list); ++it)
         if (numbered(it->first) >= 0 && has_word(it->second.value) && is_shown(m, it->first, parent(place))) used.insert(numbered(it->first));
     if (used.empty() && text_of_cursor(m.name)) return {};
+    for (const char* rows : {"PlayerListGridSelectElement.Cell_#", "RoomListGridSelectElement.Cell_#"})
+        if (has_fragment(clip, rows)) return {};  // nine or ten rows of a longer list
     if (used.empty())  // pictures only: skins, dyes
         for (auto it = m.labels.lower_bound(list); it != m.labels.end() && starts_with(it->first, list); ++it)
             if (numbered(it->first) >= 0 && it->first.find('.', digits) != std::string::npos) used.insert(numbered(it->first));
@@ -234,7 +239,12 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
     // A value changing inside the focused item: left or right on an option.
     if (!existed || pending_.active || last_focus_movie_ != id) return;
     for (const std::string& clip : m.focus)
-        if (starts_with(path, item_of(m, clip) + ".")) { pending_ = {true, true, id, now, now, {}, path}; return; }
+        if (starts_with(path, item_of(m, clip) + ".")) {
+            // Another player scrolled into the row: all of it is new, not one value.
+            if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName") pending_ = {true, false, id, now, now, {clip}, {}};
+            else pending_ = {true, true, id, now, now, {}, path};
+            return;
+        }
 }
 
 void Reader::label_played(uintptr_t id, const std::string& name, const std::string& raw_clip, const std::string& raw_label, uint32_t now) {
@@ -245,6 +255,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     const bool changed = known != label;
     known = label;
     if (starts_with(m.name, "ui_i_HUD_")) return fight_label(m, clip, label, now);
+    if (starts_with(m.name, "ui_i_GM_")) return power_label(m, clip, label);
     if (changed && (is_shown_label(label) || starts_with(label, "genericbuildon"))) mark_groups(m, clip, true, now);
 
     const bool selected = selected_is_focus(m.name, clip);
@@ -413,6 +424,14 @@ void Reader::fight_label(Movie& m, const std::string& clip, const std::string& l
         return;
     }
     if (is_shown_label(label)) mark_groups(m, clip, true, now);
+}
+
+void Reader::power_label(Movie& m, const std::string& clip, const std::string& label) {
+    if (clip == "_root" || clip.empty()) { m.side = label == "right" ? 2 : 1; return; }
+    const std::wstring line = m.power.own(m.name, clip, label);  // also when silent: it keeps the state
+    if (line.empty() || !is_fighting() || !options_.meter) return;
+    if (m.side == options_.player) say(line, false);
+    else if (m.power.switched()) say(L"Opponent: " + line, false);
 }
 
 std::wstring Reader::field(const Movie& m, const char* fragment) const {

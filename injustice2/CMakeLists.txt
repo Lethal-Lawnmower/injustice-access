@@ -7,7 +7,7 @@ set(FIRST ${CMAKE_CURRENT_SOURCE_DIR}/../injustice1)
 file(GLOB MINHOOK ${FIRST}/third_party/minhook/src/*.c ${FIRST}/third_party/minhook/src/hde/hde64.c)
 set(SHARED_SOURCES main log speech text fight_cues tones audio settings settings_menu)
 list(TRANSFORM SHARED_SOURCES REPLACE "(.+)" "${FIRST}/src/\\1.cpp")
-add_library(dinput8 SHARED src/hooks.cpp src/reader.cpp src/screens.cpp src/fight_reader.cpp src/dinput8.def ${SHARED_SOURCES} ${MINHOOK})
+add_library(dinput8 SHARED src/hooks.cpp src/reader.cpp src/screens.cpp src/power.cpp src/fight_reader.cpp src/dinput8.def ${SHARED_SOURCES} ${MINHOOK})
 # This game's own headers come first; "screens.h" and "fight_reader.h" exist twice.
 target_include_directories(dinput8 PRIVATE src ${FIRST}/src ${FIRST}/third_party/minhook/include ${FIRST}/third_party/prism/include)
 target_compile_definitions(dinput8 PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0601)

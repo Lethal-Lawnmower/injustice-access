@@ -182,10 +182,9 @@ void on_text(uintptr_t element, const wchar_t* value) {
     std::wstring text;
     if (!find_place(element, at) || (value && !read_string(value, text))) return lost_event("text");
     const std::string movie = short_movie_name(at.name);
-    // Names of accounts and what the player types are never logged or spoken.
-    if (is_private(movie, at.path)) return;
+    if (is_typed(at.path)) return;
     std::lock_guard lock(g_mutex);
-    if (is_new(at.movie, at.path, to_utf8(text))) log_write("text  %s | %s = \"%s\"", movie.c_str(), at.path.c_str(), to_utf8(text).c_str());
+    if (!is_account_name(at.path) && is_new(at.movie, at.path, to_utf8(text))) log_write("text  %s | %s = \"%s\"", movie.c_str(), at.path.c_str(), to_utf8(text).c_str());
     g_reader.text_set(at.movie, at.name, at.path, text, GetTickCount());
 }
 
@@ -193,12 +192,17 @@ void on_call(uintptr_t element, const std::string& method, const std::string& ar
     Place at;
     if (!find_place(element, at)) return lost_event("call");
     const std::string movie = short_movie_name(at.name), path = at.path + "." + method;
-    if (is_private(movie, at.path)) return;
+    if (is_typed(path)) return;
     std::lock_guard lock(g_mutex);
+    if (method == "setPlayerNameText") {  // the game's script puts the name into the text itself
+        std::wstring account(argument.size(), L'\0');
+        account.resize(MultiByteToWideChar(CP_UTF8, 0, argument.data(), (int)argument.size(), account.data(), (int)account.size()));
+        return g_reader.text_set(at.movie, at.name, at.path + ".playerName", account, GetTickCount());
+    }
     // Meters and timers are moved by frame number many times a second.
     const bool frame = !argument.empty() && argument.find_first_not_of("0123456789") == std::string::npos;
     const bool in_fight = movie.compare(0, 5, "ui_i_") == 0;
-    if (!(frame && in_fight) && is_new(at.movie, path, argument)) log_write("call  %s | %s (%s)", movie.c_str(), path.c_str(), argument.c_str());
+    if (!(frame && in_fight) && !is_account_name(path) && is_new(at.movie, path, argument)) log_write("call  %s | %s (%s)", movie.c_str(), path.c_str(), argument.c_str());
     g_reader.function_called(at.movie, at.name, path, argument, GetTickCount());
 }
 
@@ -292,7 +296,7 @@ uintptr_t h_set_visible(uintptr_t element, uint32_t visible) {
     if (find_place(element, at)) {
         std::lock_guard lock(g_mutex);
         const std::string movie = short_movie_name(at.name);
-        if (!is_private(movie, at.path) && is_new(at.movie, at.path + " visible", visible ? "1" : "0")) log_write("show  %s | %s %u", movie.c_str(), at.path.c_str(), (unsigned)visible);
+        if (is_new(at.movie, at.path + " visible", visible ? "1" : "0")) log_write("show  %s | %s %u", movie.c_str(), at.path.c_str(), (unsigned)visible);
         g_reader.visible_set(at.movie, at.name, at.path, visible != 0);
     }
     return o_set_visible(element, visible);

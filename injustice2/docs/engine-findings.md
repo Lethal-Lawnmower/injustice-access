@@ -101,3 +101,13 @@ Place along the arena = (position - left end) · direction, as in Injustice 1.
 Display: 0x6B8920 invokes `SetShield(0, a)` and `SetHealth(a, b)` on `shieldBar.meterFill` and `healthBar.meterFill` (parts of 1), 0x6B7940
 `SetDecay`. HUD built in 0x70C000, health 0x6DF930, super meter 0x6E17D0 (`vis.meterFill.overlayNN` with `Fill` or `Off`), interactive objects
 0x6E0550.
+
+Character power displays: 0x709380 to 0x70BB00, one function per fighter; labels in screens.md.
+
+## Skins and shaders
+
+`UISkinSelectScreen`: filled by 0xA3D930. +0x850 array of names (0x20 each), +0x858 count, +0x860 pictures (`ui_g_DyeIcons`). Headers: handles at
++0x490 and +0x690 (shaders), +0x90 and +0x290 (turtles). On a cursor move 0xA41D21 writes the shader's name there, 0xA41E16 the turtle's.
+Gear screen: the name of the shader (0xCABDC0) goes to `Dyes.dyeHeader.dyeName` in 0xEB5C70. All end in the hooked 0x12175C0 (0x1216370 and 0x12162F0 lead there).
+
+Names of players in guild lists are passed to the script function `setPlayerNameText` (0xF1C890, 0xF1CA90), not set as text.

@@ -12,7 +12,7 @@ Needs CMake and MinGW-w64 for x86_64. Sources shared with the first game are use
 ```sh
 cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-x86_64.cmake" -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-g++ -std=c++20 -Isrc -I../injustice1/src -o reader_test tests/reader_test.cpp src/reader.cpp src/screens.cpp ../injustice1/src/text.cpp && ./reader_test
+g++ -std=c++20 -Isrc -I../injustice1/src -o reader_test tests/reader_test.cpp src/reader.cpp src/screens.cpp src/power.cpp ../injustice1/src/text.cpp && ./reader_test
 ```
 
 - Speech files: `../injustice1/tools/build_prism_linux.sh WORK_DIR 64`, then copy `WORK_DIR/out` into `third_party/prism`.

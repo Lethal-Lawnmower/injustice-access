@@ -28,9 +28,12 @@ bool has_fragment(const std::string& path, const char* fragment);
 
 // Clips whose "Selected" means the cursor is there, not that the item was chosen.
 bool selected_is_focus(const std::string& movie, const std::string& clip);
-// Decoration, copies and private fields: never spoken. `is_private` fields are not logged either.
+// Decoration and copies: never spoken.
 bool is_ignored(const std::string& movie, const std::string& path);
-bool is_private(const std::string& movie, const std::string& path);
+// What the player types, and chat: neither spoken nor logged.
+bool is_typed(const std::string& path);
+// Names of accounts: spoken where the cursor is, as the game shows them, but never logged.
+bool is_account_name(const std::string& path);
 // Clips that begin invisible, on their "Off" frame. The whole movie is "_root".
 bool starts_hidden(const std::string& movie, const std::string& clip);
 // Titles named once when their screen gets the focus.

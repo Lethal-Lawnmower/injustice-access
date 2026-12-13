@@ -21,7 +21,11 @@ Exceptions:
 | `ui_ps_ArenaSelect` | `cellN.SetHighlightState(label)`; the name is in `grid.p1ArenaName` |
 | loadouts (`CAPSelect`, `AILoadout`) | `Selected` on `Cell_N.backing` is the cursor |
 | `ui_s_TowersProgression` | `ladderCells.Cell_N.playerCell`: `SelectedTop`, `TopToSelected`, ... |
-| `ui_o_ChatLobby` | `PlayerListGridSelectElement.SnapCellFocus`: arguments not studied, **not read yet** |
+| `ui_ps_SkinSelect` | pictures; the name of the shader or turtle under the cursor is in `skinSelect_PN` / `turtleSelect_PN.panelHeader.headerText` |
+| `ui_s_CAPCustomization` | shaders are pictures; the name is in `Dyes.dyeHeader.dyeName` |
+
+The lobby follows the rule: `PlayerListGridSelectElement.Cell_N` gets `GainFocus` (0xA805C0). `SnapCellFocus` and `ChangeCellFocus` only move the
+rows apart. The list scrolls under nine rows, so no "3 of 9" is said; new names in the focused row make it read again.
 
 ## Read without focus
 
@@ -31,8 +35,28 @@ clash, combo counters, meter bars, interactive objects.
 
 ## Gaps known from the files
 
-- Pictures without text: skins and shaders (`ui_ps_SkinSelect` `Cell_N.skin`), chest types, dyes, the "Fight!" animation.
+- Pictures without text, read as their place only: chest types. The "Fight!" animation has no text either.
 - Move list columns are read in the order the game fills them, and notation is spoken as the game writes it.
-- Lobby cursor is not studied beyond the rule. Pictures without text are read as their place only, "3 of 8".
-- The character power displays (`ui_i_GM_*`, one per fighter) are missing from the list of 79 movies and not studied.
-- Account names and typed text are left out of speech and log on purpose. In a lobby that also hides other players' names.
+- Account names are spoken where the cursor is, as the game shows them, and never logged. Typed text and chat are neither spoken nor logged.
+- Skin picker: which shader is equipped is not read.
+
+## Character power displays
+
+`ui_i_GM_<Fighter>`, 41 movies inside the packages `CHAR_*_MSTR_ScriptAssets.xxx`. Built in 0x709380 to 0x70BB00. No text at all; the frame labels
+tell the state. The left one gets no root label, the right one gets `Right`. `src/power.cpp` turns them into speech:
+
+| Labels | Said |
+|---|---|
+| `ReadyToActive...`, `Activate`, `TriggerActive...` | Power on (or Fire, Explosive, Poison on) |
+| `ActiveToFilling`, `ActiveToReady`, `Deactivate`, ... | Power over |
+| `TriggerFillReady`, `FillingToReady`, `BecomeAvailable` | Power ready, once |
+| `meter` `TriggerFull` (Supergirl, Starfire, Black Manta, Blue Beetle, Brainiac) | Power full. The meaning is taken from the name |
+| `fillState` of three meters (Batman, Captain Cold, Firestorm, Leonardo) | 2 of 3 charges |
+| Black Canary `visualiserMaster` | Power low, medium, high |
+| Catwoman `Scratch_N`, Raphael `Rage_N` | Power N of 5 |
+| Wonder Woman, Hellboy | Hermes on, Hermes over, and so on |
+| Green Arrow `ArrowN` | Fire arrow, Ice arrow, ... |
+| Sub-Zero, Robin | Clone or Armor, Sword or Staff |
+
+Of the opponent only on and over are said. It follows the "meter" setting. Left out: the letters of the Joker's laugh, Scarecrow's range, which
+machine Cyborg calls. Labels of Black Canary, Cheetah, Scarecrow, Deadshot and Green Arrow were recorded in demo fights; the rest is from the files.

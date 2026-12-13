@@ -38,6 +38,12 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_ps_CharGrid", {"AIFighterVis.leftBackingVis.helpText.Text"}},
         {G::Cursor, "ui_ps_ArenaSelect", {"p1ArenaName.arenaName.Text"}, 1},
         {G::Cursor, "ui_ps_ArenaSelect", {"p2ArenaName.arenaName.Text"}, 2},
+        // Shaders, and the four turtles: pictures, and the name of the one under the cursor in the header.
+        {G::Screen, "ui_ps_SkinSelect", {"turtleSelect_P#.panelHeader.chooseText.Text"}},
+        {G::Cursor, "ui_ps_SkinSelect", {"turtleSelect_P1.panelHeader.headerText.Text"}, 1},
+        {G::Cursor, "ui_ps_SkinSelect", {"turtleSelect_P2.panelHeader.headerText.Text"}, 2},
+        {G::Cursor, "ui_ps_SkinSelect", {"skinSelect_P1.panelHeader.headerText.Text"}, 1},
+        {G::Cursor, "ui_ps_SkinSelect", {"skinSelect_P2.panelHeader.headerText.Text"}, 2},
         {G::Screen, "ui_ps_ArenaSelect", {"InfoTextVis.InfoText.text", "warningTextAnim.warningText.Text"}},
         {G::Detail, "ui_ps_ArenaSelect", {"optionLineDesc.text"}},
 
@@ -223,9 +229,14 @@ bool starts_hidden(const std::string& movie, const std::string& clip) {
     return kClips.count(key) != 0;
 }
 
-bool is_private(const std::string& movie, const std::string& path) {
-    (void)movie;
-    for (const char* part : {"amertag", "amerTag", "chatEntry", "chatText", "inputBox.inputText", "fieldText", "onlineName", "assword", "mail"})
+bool is_typed(const std::string& path) {
+    for (const char* part : {"chatEntry", "ChatInterfaceElement.", "chatText", "setChatText", "inputText", "inputField", "assword", "mail"})
+        if (contains(path, part)) return true;
+    return false;
+}
+
+bool is_account_name(const std::string& path) {
+    for (const char* part : {"amertag", "amerTag", "onlineName", "playerName", "PlayerName", "creatorName"})
         if (contains(path, part)) return true;
     return false;
 }
@@ -240,7 +251,7 @@ bool is_ignored(const std::string& movie, const std::string& path) {
 bool is_title(const std::string& movie, const std::string& path) {
     static const std::vector<std::pair<const char*, const char*>> kTitles = {
         {"ui_s_MainMenu", "mainMenu.menuLines.parentText.parentText.Text"}, {"ui_s_Options", "GridSelectInterface.Title.Text"},
-        {"ui_ps_ArenaSelect", "matchOptionsLocation.panelHeader.headerText.Text"}, {"ui_ps_SkinSelect", "skinSelect_P#.panelHeader.headerText.Text"},
+        {"ui_ps_ArenaSelect", "matchOptionsLocation.panelHeader.headerText.Text"},
         {"ui_i_PracticeOptions", "practiceOptions.Title.Text"}, {"ui_i_PracticeOptions", "aiOptions.Title.Text"}, {"ui_i_PracticeOptions", "recordOptions.Title.Text"},
         {"ui_s_AIFighter", "Sections.grid.HeaderTextVis.Text"}, {"ui_s_Towers", "eventHeader.header.Text"}, {"ui_s_ChapterSelect", "BaseScreen.elements.title.chapterText.Text"}};
     for (const auto& [name, field] : kTitles)

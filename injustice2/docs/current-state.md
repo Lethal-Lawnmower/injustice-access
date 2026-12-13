@@ -58,6 +58,18 @@ The title screen starts fights of its own; the log holds seven. Learned and chan
 covered besides the items under the cursor. Not spoken by itself: column headers, button hints, currencies, frame data
 (`tools/coverage.py` lists them). **F3** reads everything readable on the current screen, these included. Not proven in the game.
 
+## The last gaps, 2026-12-12 (user: "reverse engineer to see if we can grab the remaining stuff")
+
+All three had an answer in the game's own data; none has been heard in the game yet.
+
+- **Skins and shaders**: both pickers write the name under the cursor into a header. Now spoken.
+- **Lobby**: the cursor was covered; the rows were nameless because this mod dropped account names. They are spoken now, still not logged.
+  Corrected with it: names in guild lists and chat arrive as function calls and would have been written to the log. The recorded log has none.
+- **Character powers**: all 41 displays extracted, states spoken (`src/power.cpp`, table in screens.md).
+
+Reader test passes, 17 of 17 hook sites match, 354 fields with only the 15 of the attached gear card not found in the files. Installed; the game
+must be restarted to load it.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
@@ -69,4 +81,4 @@ covered besides the items under the cursor. Not spoken by itself: column headers
 
 ## Next
 
-Let the user start the game once, read the log, correct the table. Then skins, lobby, guilds, leaderboards.
+Let the user start the game once, read the log, correct the table. Then online: lobby, guilds, leaderboards.
