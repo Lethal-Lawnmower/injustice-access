@@ -39,6 +39,14 @@ tries the guild page.
 `injustice2-v0.1.2` on GitHub and in the beta channel: guild cards, tutorial checklists, hero card positions, quieter tutorials, the Default button. Downloads checked against the catalog's
 checksums. Next: the user updates through the manager; what happens when typing a guild name is still to be found out.
 
+## Typing a guild name, 2026-12-13 11:26 (user, 0.1.2: "I can't type in the thing.")
+
+Steam runs in Big Picture here (`-uimode=4`), so the game hands the typing to Steam's overlay instead of opening its own box (see "Text entry" in engine-findings.md). The log has no
+message box at those moments, which fits. Whether Steam's keyboard appeared is not known. Also heard in that session: the banner editor ("ICON, 1 of 3"); its pictures only say "1 of 44".
+
+Next: the user tries it with Steam out of Big Picture, to see whether the game's own box opens, is read, and takes keys. If so, the mod can always use that box (the jump at 0x85175F). That
+takes Steam's on-screen keyboard away from players without a keyboard, so it is the user's decision. Nothing built yet.
+
 ## Guild pages, 2026-12-13 (user: "Found a screen that doesn't read. The guild creation screen."; 0.1.0 from the mod manager)
 
 The installation through the manager worked: files in place, mod loaded, a whole session logged. Two causes, both fixed after 0.1.0, replayed, not yet heard:

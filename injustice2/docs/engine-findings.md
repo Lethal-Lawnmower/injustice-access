@@ -86,6 +86,17 @@ TowardsLeft as right, TowardsRight as left, AwayLeft as left, AwayRight as right
 | 0x2322FB0 | window procedure, registered at 0x230C060. No raw input: keys come as WM_KEYDOWN, so returning 0 keeps one from the game |
 | 0x30B87C0, 0x30B8850 | imports `D3D11CreateDevice`, `CreateDXGIFactory` |
 
+## Text entry (guild name, tag, motto)
+
+`QLOCSteamSystemChatPad` (vtable 0x3180BD0, instance at `*0x43DC598`), opened by 0x8515F0 (caller for the guild name 0x5FE220). It has two ways:
+
+| Condition | What happens |
+|---|---|
+| `ISteamUtils` +0x88 (overlay enabled) and +0xD0 (Steam in Big Picture), tests at 0x85173B and 0x85175D | Steam's own text entry, `ISteamUtils` +0xA0 `ShowGamepadTextInput`. Drawn by the Steam overlay, not by the game, so the mod cannot read it. If Steam refuses, the entry ends as cancelled and nothing is said |
+| otherwise (0x85184B) | the game's message box with title, text and an accept button. Keys come from the physical keyboard (handler 0x83B830), the text of the box is renewed after every key, and the game waits in a loop until it closes |
+
+Method names by their place in the `ISteamUtils` interface; the code was read, the second way has not been seen running. State at 0x43CEE08: 1 open, 3 and 4 finished; +0x7C of the object: cancelled.
+
 ## Fight
 
 The game object is at `*0x4186538`:
