@@ -104,6 +104,15 @@ Display: 0x6B8920 invokes `SetShield(0, a)` and `SetHealth(a, b)` on `shieldBar.
 
 Character power displays: 0x709380 to 0x70BB00, one function per fighter; labels in screens.md.
 
+## Whose fighter (2026-12-13, from the code; partly seen in the running game)
+
+Player info +0x30 points to a controller slot, or is 0. Slots: 12 of 0x2B8 bytes at 0x445C730; +0 number, +0x10 linked slot, +0x18 flags (0x400: off), +0x20 time of the
+last use. 0 to 7 are controllers of this computer, 8 to 11 are virtual. 0x16F1350 turns a slot into a real one: itself, or the one it is linked to, or -1. 0xAE4EB0(player info)
+gives the local controller number that way, and 0x599C50 looks for the player with a given number. So the fighter whose slot leads to a real controller is played here.
+
+Read in the main menu after an online match: both players had no slot; slot 9 was last used at the end of that match, 0, 1 were in use, 8, 10, 11 never. That fits a virtual
+slot 8 + player index with the user as the second player, but the assignment itself was not seen. What the computer's fighter has is **not known**.
+
 ## Skins and shaders
 
 `UISkinSelectScreen`: filled by 0xA3D930. +0x850 array of names (0x20 each), +0x858 count, +0x860 pictures (`ui_g_DyeIcons`). Headers: handles at

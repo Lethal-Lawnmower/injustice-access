@@ -18,6 +18,8 @@ constexpr uintptr_t kFighterActor = 0x20, kFighterHealth = 0xA44, kActorLocation
 constexpr uintptr_t kArenaLeftEnd = 0x418B7E8, kArenaAxis = 0x418B810;
 constexpr uintptr_t kLeftLimit = 0x418B830, kRightLimit = 0x418B834;
 constexpr uint32_t kStatePlay = 7;  // GS_PLAY
+constexpr uintptr_t kInfoPad = 0x30, kPads = 0x445C730, kPadSize = 0x2B8, kPadLink = 0x10, kPadFlags = 0x18;
+constexpr uint32_t kPadCount = 12, kRealPads = 8, kPadOff = 0x400;
 
 uint32_t read_u32(uintptr_t address, uint32_t failed) {
     uint32_t value = 0;
@@ -25,6 +27,27 @@ uint32_t read_u32(uintptr_t address, uint32_t failed) {
 }
 
 }  // namespace
+
+// The same steps as the game's 0xAE4EB0 and 0x16F1350.
+Sides read_sides() {
+    Sides out;
+    const uintptr_t slide = game_slide(), game = read_pointer(slide + kGame);
+    for (int i = 0; game && i < 2; ++i) {
+        const uintptr_t info = read_pointer(game + kPlayers + 8 * i), pad = info ? read_pointer(info + kInfoPad) : 0;
+        const uint32_t slot = pad ? read_u32(pad, kPadCount) : kPadCount;
+        if (slot >= kPadCount) continue;
+        out.slot[i] = static_cast<int>(slot);
+        const uintptr_t entry = slide + kPads + kPadSize * slot;
+        if (read_u32(entry + kPadFlags, kPadOff) & kPadOff) continue;
+        uint32_t real = read_u32(entry, kPadCount);
+        if (real >= kRealPads) {
+            const uintptr_t link = read_pointer(entry + kPadLink);
+            real = link ? read_u32(link, kPadCount) : kPadCount;
+        }
+        out.here[i] = real < kRealPads;
+    }
+    return out;
+}
 
 FightRead read_fight() {
     FightRead out;

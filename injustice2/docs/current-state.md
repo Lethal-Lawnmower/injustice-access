@@ -215,6 +215,19 @@ Build 90d9121, 38 minutes into the session, in the fight after JOKER in the thir
 - Next: after the next crash, read that file. `dinput8.dll+X` or `prism` in it points to the mod; only `Injustice2.exe`, the graphics driver or Wine files point away from it.
   Keep the DLL of each installed build in `private/builds/` so that offsets can be resolved.
 
+## First online match, and the own side found by itself, 2026-12-13 (user: "Check logs. Also, can we have automatic player positioning?")
+
+09:27 to 09:34, build c8ff12c: no crash, no crash file. One player match, lost. The user was player 2 (level 7 BATMAN, right; "Win 5 PLAYER MATCHES" stayed 0/5), the
+mod was set to player 1, so in that match everything "yours" was the opponent's: health, combos, meter, power, hit sounds, sides.
+
+- Request approved by asking for it: the side is found automatically. Setting "Your side": Automatic (standard), Player 1, Player 2; key `Side`. The old key `Player` is
+  ignored, because it was saved without a choice. Evidence: "Whose fighter" in engine-findings.md. When both or neither fighter has a controller here, it stays player 1.
+- Known side: fighter select says "You, BATMAN" and "Opponent, BLACK CANARY". Online the other cursor no longer interrupts and is read when it rests.
+- "MATCH FOUND" now ends with the opponent's level, the figures of the page, ping, and Wi-Fi or LAN. The opponent's rewards start with "Opponent:".
+- Putting on gear said "6" (the level); now "Trained LW 2009 Precision Armor, equipped".
+
+**Not yet confirmed in a match**: that the slots are filled as expected, online and against the computer. The log line `sides:` shows them.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.

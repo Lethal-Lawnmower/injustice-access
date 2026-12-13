@@ -621,6 +621,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         if (now - it->second.last < (cursor ? kSettleMs : kGroupSettleMs) && now - it->second.since < (cursor ? kMaxWaitMs : kGroupMaxWaitMs)) { ++it; continue; }
         // A description waits for its item.
         if (group.kind == TextGroup::Detail && pending_.active) { ++it; continue; }
+        // Online both players choose at once. The other one's cursor waits until it rests.
+        if (group.kind == TextGroup::Cursor && online_ && group.side && group.side - 1 != me() && now - it->second.last < kCountedMs) { ++it; continue; }
         if (std::string(group.fields[0]) == "circleGraphics.points.Text") {  // counts up for seconds; only the total matters
             if (now - it->second.last < kCountedMs) { ++it; continue; }
             it = m.due.erase(it);
@@ -766,7 +768,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         if (cursor) {
             for (const std::string& clip : m.focus)
                 for (const std::wstring& state : states_of(m, clip)) line += L", " + state;
-            if (group.side && group.side != last_cursor_side_) line = L"Player " + std::to_wstring(group.side) + L", " + line;
+            if (group.side && group.side != last_cursor_side_)
+                line = (!side_known_ ? L"Player " + std::to_wstring(group.side) : group.side - 1 == me() ? L"You" : L"Opponent") + L", " + line;
             if (group.side) last_cursor_side_ = group.side;
             last_focus_movie_ = id;
             item_spoken_ = now;
@@ -774,10 +777,31 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
             // Price and condition belong to this item, also when the last one had the same.
             if (m.name == "ui_s_CAPCustomization") recheck.insert(recheck.end(), {"BaseScreen.customizeMain.Dyes.genMsgVis", "BaseScreen.customizeMain.Dyes.priceVis"});
         }
-        if (group.kind == TextGroup::Fight && group.side && group.side - 1 != me()) line = L"Opponent: " + line;
-        say(line, cursor || group.kind == TextGroup::Alert);
+        const bool other = group.side && group.side - 1 != me();
+        if (other && (group.kind == TextGroup::Fight || (m.name == "ui_i_EndRound" && group.kind == TextGroup::Screen))) line = L"Opponent: " + line;
+        if (m.name == "ui_o_Connecting") line += opponent_found(m);
+        say(line, (cursor && !(online_ && other)) || group.kind == TextGroup::Alert);
     }
     for (const std::string& clip : recheck) mark_groups(m, clip, true, now);
+}
+
+// "MATCH FOUND": who it is, as far as the page tells. Once for each opponent.
+std::wstring Reader::opponent_found(Movie& m) const {
+    const auto value = [&](const char* path) { const auto text = m.texts.find(path); return text != m.texts.end() && has_word(text->second.value) ? text->second.value : std::wstring(); };
+    const auto page = m.labels.find("looking");
+    if (page == m.labels.end() || page->second.find("matchfound") == std::string::npos || is_hidden_label(page->second)) return {};
+    std::wstring line;
+    if (const std::wstring level = value("looking.module.playerLevel.centerText.text"); !level.empty()) line += L", opponent level " + level;
+    for (const char* row : {"1", "2", "3"}) {
+        const std::string head = std::string("looking.detailHeader") + row + ".Text", data = std::string("looking.detailData") + row;
+        std::wstring figure = value((data + ".Text").c_str());
+        if (figure.empty()) figure = value((data + ".pingTextWrapper.Text").c_str());
+        if (const std::wstring name = value(head.c_str()); !name.empty() && !figure.empty()) line += L", " + name + L" " + figure;
+    }
+    if (const auto link = m.labels.find("looking.linkType"); link != m.labels.end() && (link->second == "wifi" || link->second == "lan")) line += link->second == "wifi" ? L", Wi-Fi" : L", LAN";
+    if (m.spoken["opponent"] == line) return {};
+    m.spoken["opponent"] = line;
+    return line;
 }
 
 // The card with everything about a piece of gear, beside a list or in a message.
@@ -804,6 +828,17 @@ void Reader::say_cards(Movie& m, uint32_t now) {
 void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     std::vector<std::wstring> parts;
     if (pending_.value) {
+        // A piece was put on: its name went to the list behind, which still has its cursor.
+        if (m.name == "ui_s_CAPCustomization" && starts_with(pending_.path, "BaseScreen.customizeMain.Sections.grid.")) {
+            const auto name = m.texts.find(parent(parent(pending_.path)) + ".gearName.Text");
+            const auto own = m.texts.find(parent(pending_.path) + ".gearName.Text");
+            const auto text = own != m.texts.end() ? own : name;
+            if (text == m.texts.end() || !has_word(text->second.value)) return;
+            item_parts_ = {text->second.value};
+            item_spoken_ = now;
+            say(text->second.value + L", equipped", true);
+            return;
+        }
         if (const auto text = m.texts.find(pending_.path); text != m.texts.end() && has_word(text->second.value)) say(text->second.value, true);
         return;
     }

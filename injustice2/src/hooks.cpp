@@ -96,7 +96,23 @@ bool save_settings(const std::vector<MenuRow>& rows) {
 }
 
 void setting_changed(const MenuRow& row);
-SettingsMenu g_menu(default_settings(), [](const std::wstring& text) { speech::say(to_utf8(text), true); }, setting_changed, save_settings);
+
+// As in Injustice 1, but this game shows who plays which fighter, so that is the standard.
+// A key of its own: "Player" was saved by earlier builds without anybody choosing it.
+std::vector<MenuRow> settings_rows() {
+    std::vector<MenuRow> rows = default_settings();
+    for (MenuRow& row : rows) {
+        if (row.key != L"Player") continue;
+        row.key = L"Side";
+        row.choices.insert(row.choices.begin(), L"Automatic");
+        row.first = row.value = row.standard = 0;
+        row.help = L"Automatic finds out which fighter is yours, also online. With two players on this computer, choose your own side here. "
+                   L"Health, meter, clashes and all fight sounds follow it.";
+    }
+    return rows;
+}
+
+SettingsMenu g_menu(settings_rows(), [](const std::wstring& text) { speech::say(to_utf8(text), true); }, setting_changed, save_settings);
 
 void play_sample(Cue cue, int volume, uint32_t delay_ms) {
     std::vector<float> samples(2 * (kSampleRate / 1000) * delay_ms);
@@ -105,10 +121,38 @@ void play_sample(Cue cue, int volume, uint32_t delay_ms) {
     audio::play(std::move(samples));
 }
 
+int g_my_side = 0;  // as found in the game: 1 left, 2 right, 0 not known
+Sides g_sides;
+
+void apply_options() {
+    int player = 0;
+    for (const MenuRow& row : g_menu.rows())
+        if (row.key == L"Side") player = row.value;
+    const bool automatic = player == 0;
+    if (automatic) player = g_my_side ? g_my_side : 1;
+    SpeechOptions speech = speech_options(g_menu.rows());
+    FightCues::Options cues = cue_options(g_menu.rows());
+    speech.player = cues.player = player;
+    g_reader.set_options(speech);
+    g_reader.set_sides(automatic && g_my_side, automatic && g_my_side && g_sides.online());
+    g_cues.set_options(cues);
+}
+
+void find_my_side() {
+    const Sides sides = read_sides();
+    if (sides == g_sides) return;
+    const int before = g_my_side;
+    g_sides = sides;
+    // The slots are taken away at the end of a match; its results still belong to the same player.
+    if (sides.slot[0] >= 0 || sides.slot[1] >= 0) g_my_side = sides.mine();
+    log_write("sides: slots %d %d, here %d %d, online %d, own side %d", sides.slot[0], sides.slot[1], sides.here[0], sides.here[1], sides.online(), g_my_side);
+    if (before != g_my_side) g_cues.update({}, GetTickCount());  // forget where the opponent was
+    apply_options();
+}
+
 // Applies a changed row at once. Sounds are heard at the volume just chosen.
 void setting_changed(const MenuRow& row) {
-    g_reader.set_options(speech_options(g_menu.rows()));
-    g_cues.set_options(cue_options(g_menu.rows()));
+    apply_options();
     if (is_listen_row(row)) {
         static constexpr Cue kOrder[] = {Cue::SideSwitch, Cue::OwnWall, Cue::OtherWall, Cue::High, Cue::Mid, Cue::Low, Cue::Overhead, Cue::Throw, Cue::Unblockable, Cue::Distance};
         play_sample(kOrder[row.value - row.first], 60, 1100);  // after the name
@@ -558,6 +602,7 @@ DWORD WINAPI tick_thread(void*) {
         std::lock_guard lock(g_mutex);
         const uint32_t now = GetTickCount();
         g_fight = read_fight();
+        find_my_side();
         log_fight(now);
         g_reader.set_health(g_fight.health[0], g_fight.health[1]);
         g_fight.view.scene = g_reader.in_scene();
@@ -581,13 +626,12 @@ DWORD WINAPI tick_thread(void*) {
 bool install(const std::wstring& settings_file) {
     g_settings_file = settings_file;
     crash_log::start(settings_file.substr(0, settings_file.find_last_of(L"\\/")) + L"\\injustice-access.crash.txt");
-    std::vector<MenuRow> rows = default_settings();
+    std::vector<MenuRow> rows = settings_rows();
     for (MenuRow& row : rows)
         if (!is_listen_row(row)) row.value = valid_value(row, GetPrivateProfileIntW(row.section.c_str(), row.key.c_str(), row.standard, settings_file.c_str()));
     g_menu.load(rows);
-    g_reader.set_options(speech_options(rows));
+    apply_options();
     g_reader.set_position_source([] { return g_cues.position(); });
-    g_cues.set_options(cue_options(rows));
 
     if (!known_build()) { log_write("hooks: unknown game build; nothing was hooked"); return false; }
     const uintptr_t base = game_slide();

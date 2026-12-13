@@ -25,6 +25,7 @@ Ids are for notes: "4 is silent" is enough. **F3** reads the whole screen, **Sel
 | 15 | Leaderboards | "5, NAME, Wins 34": value with its heading |
 | 16 | Profile card, history page | whole table once; when scrolling only the new line |
 | 17 | Story chapters | chapter, "fight" or "movie", "complete", "locked" |
+| 17a | Online or offline fight as either player, "Your side" on Automatic | "You" and "Opponent" fit; log line `sides:` |
 | 18 | Online lobby | player name, wins and losses, "away" |
 
 Leave online play (18) for last: no anti-cheat was found in the game folder, but how the servers treat a modified game is not known.

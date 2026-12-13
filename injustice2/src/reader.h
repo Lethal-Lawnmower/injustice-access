@@ -25,6 +25,8 @@ public:
     using Options = SpeechOptions;
     explicit Reader(Say say) : sink_(std::move(say)) {}
     void set_options(const Options& options) { options_ = options; }
+    // known: it is certain which fighter is the player's; online: the other one is moved by somebody else.
+    void set_sides(bool known, bool online) { side_known_ = known; online_ = online; }
 
     void movie_opened(uintptr_t movie, const std::string& name);
     void movie_closed(uintptr_t movie);
@@ -82,6 +84,7 @@ private:
     std::vector<std::wstring> gear_card(const Movie& m, const std::string& card) const;
     bool is_gear_card(const Movie& m, const std::string& card) const;
     void say_cards(Movie& m, uint32_t now);
+    std::wstring opponent_found(Movie& m) const;
     std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;
     // Texts that belong to the item but stand elsewhere on the screen. `before`: spoken ahead of its own texts.
@@ -112,6 +115,7 @@ private:
     Pending pending_;
     uintptr_t last_focus_movie_ = 0;
     int last_cursor_side_ = 0;
+    bool side_known_ = false, online_ = false;
     uint32_t order_ = 0, item_spoken_ = 0;
     std::vector<std::wstring> item_parts_;  // what was last said of the item under the cursor
     std::wstring challenges_said_;

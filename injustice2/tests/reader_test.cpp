@@ -543,6 +543,40 @@ int main() {
         g.wait(2000);
         expect("move list: kind first, whole length", {L"! BASIC ATTACKS, 1 of 2, Move 1, 1 of 31"});
     }
+    {   // online as player 2; as logged 2026-12-13
+        Game g;
+        Reader::Options second;
+        second.player = 2;
+        g.reader.set_options(second);
+        g.reader.set_sides(true, true);
+        g.open(1, "ui_ps_CharGrid");
+        const std::string grid = "playerSelectPos.playerSelectGrid.";
+        for (const char* clip : {"", "playerSelectPos", "playerSelectPos.playerSelectGrid"}) g.label(clip, "BuildOn");
+        const auto names = [&](int side, const wchar_t* name) { g.text(grid + "P" + std::to_string(side) + "module.charNameVis.nameText.Text", name); };
+        names(2, L"SUPERMAN");
+        g.wait(300);
+        for (const wchar_t* name : {L"JOKER", L"RED HOOD", L"BLACK CANARY"}) { names(1, name); g.wait(300); }
+        g.wait(1500);
+        names(2, L"BATMAN");
+        g.wait(1500);
+        expect("online fighter select: own cursor at once, the other one when it rests", {L"! You, SUPERMAN", L"Opponent, BLACK CANARY", L"! You, BATMAN"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_o_Connecting");
+        g.text("looking.module.playerLevel.centerText.text", L"17");
+        g.text("looking.detailHeader2.Text", L"WIN ODDS");
+        g.text("looking.detailData2.Text", L"20%");
+        g.text("looking.detailHeader3.Text", L"PING");
+        g.text("looking.detailData3.pingTextWrapper.Text", L"89ms");
+        g.label("looking.linkType", "Wifi");
+        g.text("looking.matchTextBig.text", L"MATCH FOUND");
+        g.label("looking", "BuildTo_MatchFound");
+        g.wait(1000);
+        g.text("looking.matchTextBig.text", L"OPPONENT ACCEPTED");
+        g.wait(1000);
+        expect("match found: the opponent once", {L"MATCH FOUND, opponent level 17, WIN ODDS 20%, PING 89ms, Wi-Fi", L"OPPONENT ACCEPTED"});
+    }
     {   // 38 fighters, 17 rows: the cursor stays on the last row while the names move
         Game g;
         g.open(1, "ui_s_GearCharacterSelect");
