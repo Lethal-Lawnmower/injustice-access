@@ -83,11 +83,12 @@ const std::vector<TextGroup>& text_groups() {
         {G::Screen, "ui_s_EventResults", {"FrameTop.Pos.title.text", "msgBoxAnim.eventName.Text", "circleGraphics.header.Text", "circleGraphics.points.Text",
             "panel#.header.Text", "lineItem#.lineItemAnim.statText.Text", "lineItem#.lineItemAnim.LevelText.Text", "goalLineItem#.statText.Text",
             "goalLineItem#.LevelText.Text", "navigationGroup.Pos.Text"}},
-        {G::Screen, "ui_s_LootChestUnlock", {"chestUnlock.lockedChest.unlockText.Text", "lootDrops.minorRewards.cell#.reward.Text"}},
+        {G::Screen, "ui_s_LootChestUnlock", {"lootDrops.minorRewards.cell#.reward.Text"}},
         {G::Alert, "ui_s_LootChestUnlock", {"multiBuyPopUp.contributeText.Text", "multiBuyPopUp.amountSelect.amountText.Text",
             "multiBuyPopUp.payment.paymentAdjust.currencyText.Text", "multiBuyPopUp.buttonText.Text"}, 0, true},
         {G::Screen, "ui_s_LootChestUnlock", {"rerollPage.rerollResults.title.Text", "rerollPage.rerollResults.oldGear.Text", "rerollPage.rerollResults.newGear.Text",
             "rerollPage.rerollResults.details.Text", "transmogPage.transmogResults.title.Text"}},
+        {G::Detail, "ui_s_LootChestUnlock", {"chestUnlock.lockedChest.unlockText.Text"}},
         {G::Detail, "ui_s_LootChestUnlock", {"chestSelect.priceVis.price.priceColor.priceText"}},
         {G::Detail, "ui_s_LootChestUnlock", {"wallet.walletPos.entryCoins.addition.Text", "wallet.walletPos.entryPremium.addition.Text",
             "wallet.walletPos.entryRerollTokens.addition.Text", "wallet.walletPos.entryGuildCoins.addition.Text"}},
@@ -147,8 +148,8 @@ const std::vector<TextGroup>& text_groups() {
 
         // Gear and customizing.
         {G::Cursor, "ui_s_CAPCustomization", {"Dyes.dyeHeader.dyeName.Text", "Dyes.dyeHeader.levelText.Text"}},
+        {G::Detail, "ui_s_CAPCustomization", {"Dyes.priceVis.price.priceColor.priceText"}},
         {G::Detail, "ui_s_CAPCustomization", {"Dyes.genMsgVis.message.descText"}},
-        {G::Detail, "ui_s_CAPCustomization", {"Dyes.priceVis.price.descText", "Dyes.priceVis.price.priceColor.priceText"}, 0, true},
         {G::Screen, "ui_s_CAPCustomization", {"selectedCharacter.characterName.Text", "loadoutModule.loadoutTitle.Text"}},
         {G::Screen, "ui_s_CAPSummaryPage", {"selectedCharacter.characterName.Text"}},
         {G::Detail, "ui_s_CAPSummaryPage", {"setBonus.setTitle.titleText.Text", "setBonus.setTitle.gearSetName.Text", "setBonus.setEquipText.Text", "setBonus.setHeaderBar.setTitle.Text",

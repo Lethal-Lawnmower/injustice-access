@@ -2,6 +2,7 @@
 #include "reader.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cwctype>
 
@@ -297,6 +298,7 @@ std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& i
         const wchar_t* state = nullptr;
         if ((name == "lockedstate" || name == "lockstate" || name == "locked" || name == "focuselement" || name == "controlicon") && label == "locked") state = L"locked";
         else if (name == "slot") state = label == "openslot" ? L"open slot" : L"closed slot";
+        else if (name == "focuselement" && label == "empty") state = L"empty";
         else if (name == "focuselement" && label == "movie") state = L"movie";
         else if (name == "focuselement" && label == "fight") state = L"fight";
         else if (name == "checkmark" && leaf(parent(clip)) == "cellChecks" && label == "complete") state = L"complete";
@@ -430,7 +432,14 @@ std::wstring Reader::position_of(const Movie& m, const std::string& clip) const 
         for (auto it = m.labels.lower_bound(list); it != m.labels.end() && starts_with(it->first, list); ++it)
             if (numbered(it->first) >= 0 && !closed.count(numbered(it->first)) && it->first.find('.', digits) != std::string::npos) used.insert(numbered(it->first));
     if (used.size() < 2 || !used.count(own)) return {};
-    return std::to_wstring(std::distance(used.begin(), used.find(own)) + 1) + L" of " + std::to_wstring(used.size());
+    int place_in_list = static_cast<int>(std::distance(used.begin(), used.find(own))) + 1, count = static_cast<int>(used.size());
+    // Seventeen fighters of 38 fit on the screen. The scroll bar shows which part: its length gives the count, its start the first row.
+    if (const float part = m.scroll.second - m.scroll.first; m.name == "ui_s_GearCharacterSelect" && part > 0 && part < 100) {
+        const int whole = static_cast<int>(count * 100 / part + 0.5f);
+        place_in_list += static_cast<int>(m.scroll.first * whole / 100 + 0.5f);
+        count = whole;
+    }
+    return std::to_wstring(place_in_list) + L" of " + std::to_wstring(count);
 }
 
 void Reader::focus_changed(uintptr_t id, Movie& m, const std::string& clip, bool gained, uint32_t now) {
@@ -478,7 +487,7 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
         if (starts_with(path, item_of(m, clip) + ".")) {
             // Another player scrolled into the row: all of it is new, not one value.
             // The number of mother boxes left needs its box too.
-            if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName" || ends_with(path, ".count.countText")) pending_ = {true, false, id, now, now, {clip}, {}};
+            if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName" || ends_with(path, ".count.countText") || has_fragment(path, "charSelectVis.char#.charHighlight.info")) pending_ = {true, false, id, now, now, {clip}, {}};
             else pending_ = {true, true, id, now, now, {}, path};
             return;
         }
@@ -531,6 +540,12 @@ void Reader::function_called(uintptr_t id, const std::string& name, const std::s
     const std::string method = leaf(path), clip = parent(path);
     if (method == "gotoAndPlay" || method == "gotoAndStop" || method == "SetHighlightState") return label_played(id, name, clip, argument, now);
     Movie& m = movie(id, name);
+    if (m.name == "ui_s_GearCharacterSelect" && method == "TweenScrollBar") {
+        float from = 0, to = 0;
+        const size_t digits = argument.find_first_of("0123456789");
+        if (digits != std::string::npos && std::sscanf(argument.c_str() + digits, "%f , %f", &from, &to) == 2) m.scroll = {from, to};
+        return;
+    }
     if (m.name == "ui_i_HUD_Health" && (method == "SetHealth" || method == "SetShield")) { fighting_ = true; return; }
     if (method == "PlayBuildOnGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOn", now);
     if (method == "PlayBuildOffGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOff", now);
@@ -613,16 +628,21 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     if (!figures.count(figure)) fresh.push_back(figure);
                     continue;
                 }
-                if (m.name == "ui_s_LootChestUnlock") {
+                if (ends_with(path, "Dyes.genMsgVis.message.descText") && is_shown(m, "BaseScreen.customizeMain.Dyes.priceVis")) {  // "X GET MORE SOURCE CRYSTALS"
+                    if (m.hint == text.value) continue;
+                    m.hint = text.value;
+                }
+                if (m.name == "ui_s_LootChestUnlock" || m.name == "ui_s_CAPCustomization") {
                     if (has_fragment(path, "lootDropCells.cell#")) continue;  // the cursor reads these
                     std::wstring line_text;
                     if (ends_with(path, ".addition.Text")) {
                         const std::string entry = leaf(parent(parent(path)));
+                        if (const auto l = m.labels.find(parent(parent(path))); l == m.labels.end() || l->second != "buildonadd") continue;  // not on the screen yet
                         line_text = text.value + (entry == "entryCoins" ? L" CREDITS" : entry == "entryPremium" ? L" SOURCE CRYSTALS" : entry == "entryRerollTokens" ? L" REGEN TOKENS" : L" GUILD CREDITS");
                     } else if (ends_with(path, "priceColor.priceText")) {  // "26,916 / 25,000": what you have, what it costs
-                        const auto icon = m.labels.find("chestSelect.priceVis.price.currencyIcon");
-                        const std::wstring unit = icon == m.labels.end() ? L"" : icon->second == "credits" ? L" CREDITS" : icon->second == "guild" ? L" GUILD CREDITS" : L"";
-                        const auto head = m.texts.find("chestSelect.priceVis.price.descText");
+                        const auto icon = m.labels.find(parent(parent(path)) + ".currencyIcon");
+                        const std::wstring unit = icon == m.labels.end() ? L"" : icon->second == "credits" ? L" CREDITS" : icon->second == "guild" ? L" GUILD CREDITS" : icon->second == "premium" ? L" SOURCE CRYSTALS" : L"";
+                        const auto head = m.texts.find(parent(parent(path)) + ".descText");
                         const size_t slash = text.value.find(L" / ");
                         line_text = head != m.texts.end() && has_word(head->second.value) ? head->second.value + L" " : std::wstring();
                         line_text += slash == std::wstring::npos ? text.value + unit : text.value.substr(slash + 3) + unit + L", you have " + text.value.substr(0, slash);
@@ -737,7 +757,7 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         // Without a text there is only the place; which item it is comes from the card beside it, if any.
         const std::wstring position = position_of(m, item);
         const std::vector<std::wstring> states = states_of(m, item);
-        if (line.empty() && position.empty() && (states.empty() || text_of_cursor(m.name))) continue;
+        if (line.empty() && position.empty() && (states.empty() || (text_of_cursor(m.name) && states[0] != L"empty"))) continue;
         found = true;
         line.insert(line.end(), states.begin(), states.end());
         if (!position.empty()) line.push_back(position);

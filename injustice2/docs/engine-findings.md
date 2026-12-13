@@ -142,3 +142,8 @@ hooks see only labels played by the program, so such clips (`src/own_clips.inc`)
 `ui_s_Towers` plays `eventDetails.gotoAndStop (N)` and `rewardBox.bonusBox.gotoAndStop (N)`. In the movie, frame 1 of these clips is labelled
 `Req0` / `Bonus0`, frame 2 `Req1` / `Bonus1` and so on up to 11; frame 12 of `eventDetails` is `NoDetails`. So frame N shows N - 1 rows. The other rows keep
 the texts of the event before. Evidence: frame labels in the movie and the calls in the session log (FIRST TUTORIAL: frame 2, one requirement; SECOND: frame 3, two).
+
+## Length of a scrolling list (2026-12-12)
+
+`ui_s_GearCharacterSelect` calls `charSelectVis.scrollBar.meter.TweenScrollBar (from, to)`: the visible part in percent. Logged: (0, 44.7368) at the top, steps of 2.63158 per row,
+(55.2632, 100) at the end. 17 rows / 0.447368 = 38 fighters; from / 100 * 38 = first row on the screen. `ui_s_Inventory` calls the same function, but its rows hold several items, so it is not used there.

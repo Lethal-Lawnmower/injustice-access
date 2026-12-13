@@ -482,6 +482,35 @@ int main() {
         g.wait(2000);
         expect("gear fighters stay silent while closed", {});
     }
+    {   // 38 fighters, 17 rows: the cursor stays on the last row while the names move
+        Game g;
+        g.open(1, "ui_s_GearCharacterSelect");
+        g.text("charSelectVis.itemHeader.Text", L"GEAR");
+        const auto row = [&](int i, const wchar_t* name, const wchar_t* gear) {
+            const std::string info = "charSelectVis.char" + std::to_string(i) + ".charHighlight.info.";
+            g.text(info + "CharText", name);
+            g.text(info + "ItemCountText", gear);
+        };
+        for (int i = 0; i < 17; ++i) row(i, (L"FIGHTER " + std::to_wstring(i)).c_str(), L"0");
+        g.label("charSelectVis", "BuildOn");
+        g.reader.function_called(1, "ui_s_GearCharacterSelect", "charSelectVis.scrollBar.meter.TweenScrollBar", "(0 , 44.7368 )", g.now);
+        g.label("charSelectVis.char16", "GainFocus");
+        g.wait(2000);
+        g.reader.function_called(1, "ui_s_GearCharacterSelect", "charSelectVis.scrollBar.meter.TweenScrollBar", "(2.63158 , 47.3684 )", g.now);
+        row(16, L"ENCHANTRESS", L"3");
+        g.wait(2000);
+        expect("a long list that scrolls", {L"! FIGHTER 16, GEAR 0, 17 of 38", L"! ENCHANTRESS, GEAR 3, 18 of 38"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_CAPCustomization");
+        const std::string dyes = "BaseScreen.customizeMain.Dyes.";
+        for (const char* clip : {"", "BaseScreen", "BaseScreen.customizeMain", "BaseScreen.customizeMain.Dyes"}) g.label(clip, "BuildOn");
+        g.label(dyes + "DyeGrid.Pos.Cell_14.FocusElement", "Empty");
+        g.label(dyes + "DyeGrid.Pos.Cell_14", "GainFocus");
+        g.wait(2000);
+        expect("shader place without a shader", {L"! empty"});
+    }
     {
         Game g;
         g.open(1, "ui_o_Leaderboard");

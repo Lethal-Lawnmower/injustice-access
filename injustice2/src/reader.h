@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "power.h"
@@ -65,6 +66,8 @@ private:
         std::map<std::string, std::wstring> spoken;  // group fields: what was last spoken
         std::wstring title;                          // last title spoken
         Combo combo[2];
+        std::pair<float, float> scroll = {0, 0};     // the part of a long list that is on the screen, in percent
+        std::wstring hint;                           // button hint under a price, said once
         uint32_t opened = 0;                         // a page loaded earlier was opened, see page_of
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
         int side = 0;                                // super meter and power display: whose it is

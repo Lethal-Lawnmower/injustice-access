@@ -169,6 +169,22 @@ Fixed (replayed from the log, installed, not yet heard):
 
 Seen but not spoken: "Y EQUIP CURRENT GEAR PIECE", "A SHOW DETAILS", "Y BUY MOTHER BOX" in the button line. Not seen yet: abilities, augments, sets, full inventory, buying.
 
+## Vault and gear pages again, 2026-12-12 19:38 to 19:45 (user: "check the logs out."; build with the mother box fixes)
+
+All 21 boxes the user had left (4 silver, 17 bronze) were opened. Confirmed in the log: gear cards in order, augments with their text, abilities ("Depth Charge, BLACK MANTA ABILITY"), epic gear,
+details with A, credits, prices with the balance, "+1 REGEN TOKENS" (the balance went from 3 to 4), guild boxes. Also seen: regenerate and transform pages, shaders of Sub-Zero.
+
+Faults found and fixed (replayed from the log, installed, not yet heard):
+
+- The gear fighter list scrolls: 17 rows for 38 fighters. While scrolling only the changed field was said ("4", "1", "JOKER"), and the count was "of 17". Now "THE FLASH, GEAR 2, level 4, new, 20 of 38".
+  Length and start come from the game's own scroll bar, `TweenScrollBar (from, to)` in percent.
+- Credits of a box were said twice, before and after the first piece of gear. Now once, after it.
+- "HOLD TO DECODE" could come just before the name of the box and be cut off. Now always after it.
+- Shaders: "PRICE: 4,000 SOURCE CRYSTALS, you have 2,600" instead of "2,600 / 4,000"; "X GET MORE SOURCE CRYSTALS" once per visit.
+- Places without a shader were silent. The game labels them `Empty`; now "empty".
+
+Open: "Ability, 6 of 9" does not say that nothing is equipped there. `moveDesc` is empty then, but no label says so, and a slot with an ability has not been seen.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
