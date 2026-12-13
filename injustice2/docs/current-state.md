@@ -11,8 +11,8 @@
 
 ## Installed here
 
-`dinput8.dll` and `InjusticeAccess` are in `Binaries/Retail` (new files only). The Steam launch option is **not set yet**: Steam was running and
-overwrites the file on exit. Until it is set, Proton uses its own `dinput8.dll` and the game starts without the mod. Set it with Steam closed:
+`dinput8.dll` and `InjusticeAccess` are in `Binaries/Retail` (new files only). The Steam launch option is
+set (2026-12-12, with Steam closed at the user's word; a backup of the settings file lies beside it). It is:
 `sh "GAME FOLDER/Binaries/Retail/InjusticeAccess/injustice2-access-proton.sh" %command%`
 To remove: delete both and clear the launch option.
 
@@ -45,4 +45,4 @@ To remove: delete both and clear the launch option.
 
 ## Next
 
-Set the launch option, let the user start the game once, read the log, correct the table. Then skins, lobby, guilds, leaderboards.
+Let the user start the game once, read the log, correct the table. Then skins, lobby, guilds, leaderboards.
