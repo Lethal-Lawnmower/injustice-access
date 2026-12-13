@@ -36,7 +36,7 @@ No game files are included. This project isn't connected to the makers of the ga
 ## Injustice 2
 
 There is an early version for Injustice 2 as well: Injustice 2 Access, in the same places. Menus, fights, gear and the Multiverse
-have been played with it; tutorials, practice mode, story and the online lobby have not.
+have been played with it; combo lessons, practice mode, story and the online lobby have not.
 Details: [injustice2/README.md](injustice2/README.md).
 
 ## Licence

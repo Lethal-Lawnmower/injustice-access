@@ -5,8 +5,8 @@ On Windows, the speech part was checked with NVDA, but nobody has tried the mod 
 If something is silent or wrong, please say so: https://github.com/Lethal-Lawnmower/injustice-access/issues
 
 BEFORE YOU START
-The licence agreement, the tutorials, practice mode, the opened move list, story and the online lobby have not been
-tried in the game with this version. They are written from the game's files and may be wrong or silent in places.
+The licence agreement, combo lessons, practice mode, creating a guild, story and the online lobby have not been
+fully tried in the game with this version. They are written from the game's files and may be wrong or silent in places.
 The game closed once by itself during a fight. The cause is not known.
 Online fights work, but how the game's servers treat a modified game is not known. Playing online is at your own risk.
 

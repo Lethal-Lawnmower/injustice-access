@@ -12,6 +12,7 @@
 
 - User, 2026-12-13: "Publish a release and upload to the mod manager." Given for 0.1.0 of Injustice 2: GitHub release `injustice2-v0.1.0` and the beta channel of the catalog.
   Later releases need a new yes.
+- User, 2026-12-13: "Okay, put out an update and I'll install from the mod manager." Given for 0.1.1 (Away, guild pages, item counts), same places.
 
 ## Release 0.1.0, 2026-12-13
 
