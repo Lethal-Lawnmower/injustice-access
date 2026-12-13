@@ -326,3 +326,5 @@ finds ladders too long for now, so do not ask for a whole one.
 - Before that test: remove the hand-installed files (`tools/install_linux.py GAME_DIR --uninstall`, keeps changed settings) and
   the old launch option, with the game and Steam closed.
 - Corrected: the notes of 0.1.0 said the launcher window opens first on Windows. That was an assumption.
+- Published: GitHub release v0.1.1 and the catalog entry (catalog commit 7d27d87); public files match their hashes.
+  **Next**: user closes the game and Steam; then remove the hand install and launch option, and they install through the manager.

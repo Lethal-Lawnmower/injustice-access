@@ -26,4 +26,6 @@ The tool is `amm-author` (0.31.0 from the manager's release v2.0.14). It and the
 4. Add both to the GitHub release. `release publish` can only list one package, so write the release record by hand, with
    `linuxPackage` for the second one, and use `release add`, `index validate`, then `index publish`.
 
+After unpacking the tool, `chmod +x amm-author tools/gh`: without the second one it reports "Couldn't verify whether ... is public".
+
 Publishing needs the user's approval each time.
