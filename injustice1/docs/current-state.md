@@ -327,4 +327,14 @@ finds ladders too long for now, so do not ask for a whole one.
   the old launch option, with the game and Steam closed.
 - Corrected: the notes of 0.1.0 said the launcher window opens first on Windows. That was an assumption.
 - Published: GitHub release v0.1.1 and the catalog entry (catalog commit 7d27d87); public files match their hashes.
-  **Next**: user closes the game and Steam; then remove the hand install and launch option, and they install through the manager.
+
+### Paused, 2026-12-12 about 16:10
+
+- User: "close it. I can't test right now, so that's all I can do for now." The game and Steam were closed for them.
+- `private/run14.log`: "OPPONENT 1: LEX LUTHOR" was spoken, so both ladder fixes are confirmed in the game ("Towers looks good").
+  "Bet placed" is still unproven in a real clash.
+- The hand install and the old launch option are removed, so **the game has no mod until it is installed through the manager**. The
+  user's `injustice-access.ini` and the logs stay. Back to the hand install: `tools/install_linux.py GAME_DIR` plus the launch option.
+- **Next**: with Steam closed, the user installs 0.1.1 (beta) in the manager; then read `injustice-access.log`.
+- Open offer: X on the ladder list spins through about twelve ladders in a second; stay quiet and read only the last one.
+- To check: leaderboards speak the title and column names; whether there were rows to read is unknown.
