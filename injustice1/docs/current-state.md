@@ -286,7 +286,8 @@ Next, also requested by the user: a release. Needed first:
 - The same `prism.dll` passed the stand-in Orca test three times under Proton, so one package serves both systems.
   It is installed in the game folder with the tenth build.
 - The package is now one folder to copy; on Windows no launch option.
-- **Not established**: anything in the game on Windows; the launcher window there is not read; JAWS and Windows voices.
+- **Not established**: anything in the game on Windows; (corrected on 2026-12-12: Steam offers "Launch", the game itself, and
+  "Launcher"; the launcher window does not have to open first); JAWS and Windows voices.
 - Not published. Waiting for the user's test in the game.
 
 ## Release 0.1.0, 2026-12-12
@@ -314,3 +315,14 @@ finds ladders too long for now, so do not ask for a whole one.
   supers is now seen in a live log. Replay of the whole session: all seven opponents and all three clash bets are spoken.
 - Not checked: a locked ladder (all 20 are open here), ladder endings and their statistics.
 - The fixes are not in release 0.1.0; a 0.1.1 needs the user's test and approval.
+
+## Release 0.1.1 and the mod manager, 2026-12-12
+
+- User: "we can do the GitHub release, but I want to use the accessibility mod manager while I'm testing", pointing to the
+  Bejeweled 3 notes. Taken as approval for a 0.1.1 test release on GitHub and a `beta` entry in their catalog.
+- `private/run14.log`: positions in the ladder list are spoken in the game ("SURVIVOR, 5 of 20").
+- Packages and steps: [mod-manager.md](mod-manager.md). Both pass `amm-author package validate`; the manager's launcher
+  set the right variables on a pretend game folder. Installing through the manager is the user's test and still open.
+- Before that test: remove the hand-installed files (`tools/install_linux.py GAME_DIR --uninstall`, keeps changed settings) and
+  the old launch option, with the game and Steam closed.
+- Corrected: the notes of 0.1.0 said the launcher window opens first on Windows. That was an assumption.

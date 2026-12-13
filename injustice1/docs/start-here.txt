@@ -12,11 +12,11 @@ INSTALL
 
 WINDOWS
 4. Start NVDA or your usual screen reader, then the game. You should hear "Injustice Access loaded".
-   The game first opens a separate launcher window, which the mod does not read.
+   If Steam asks, choose "Launch", not "Launcher": the mod does not read the launcher window.
 
 LINUX
 4. In the game's Properties, under Compatibility, choose Proton Experimental.
-5. Under General, put this line in Launch Options, with your own game folder. It also skips the launcher window.
+5. Under General, put this line in Launch Options, with your own game folder.
      sh "GAME FOLDER/DiscContentPCG/InjusticeAccess/injustice-access-proton.sh" %command%
 6. Start Orca, then the game. You should hear "Injustice Access loaded".
 

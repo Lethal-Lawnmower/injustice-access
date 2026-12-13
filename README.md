@@ -23,7 +23,10 @@ checked with NVDA, but nobody has tried the mod in the game there yet. If you do
 
 ## Getting it
 
-Download the zip from the [releases page](https://github.com/Lethal-Lawnmower/injustice-access/releases) and follow
+The easiest way is the [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityModManager): under Sources, add
+`lethal-lawnmower`, then install Injustice Access. It is a beta release there for now.
+
+By hand: download the zip from the [releases page](https://github.com/Lethal-Lawnmower/injustice-access/releases) and follow
 "Start Here.txt" inside it. On Windows you copy some files into the game folder; on Linux you also set a launch option.
 
 Build steps and details: [injustice1/README.md](injustice1/README.md).
