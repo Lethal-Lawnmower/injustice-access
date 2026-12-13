@@ -482,6 +482,67 @@ int main() {
         g.wait(2000);
         expect("gear fighters stay silent while closed", {});
     }
+    {   // as logged after the second tutorial tower, 2026-12-12
+        Game g;
+        g.open(1, "ui_s_EventResults");
+        g.label("", "BuildOn");
+        g.text("panelPos.circleGraphics.header.Text", L"TOTAL POINTS");
+        g.text("panelPos.circleGraphics.points.Text", L"0");
+        const auto row = [&](const std::string& line, const wchar_t* name, const wchar_t* figure) {
+            g.label(line, "On");
+            const std::string inner = line.find("goal") == std::string::npos ? line + ".lineItemAnim" : line;
+            g.text(inner + ".statText.Text", name);
+            g.text(inner + ".LevelText.Text", figure);
+        };
+        row("panelPos.panel1.lineItem6", L"FINISHES", L"0 x 25,000 pts");
+        row("panelPos.panel1.lineItem7", L"PERFECT MATCH", L"0 x 25,000 pts");
+        row("panelPos.panel3.goalLineItem0", L"GOAL 140,000 pts", L"BRONZE MOTHER BOX");
+        row("panelPos.panel3.goalLineItem1", L"GOAL 150,000 pts", L"SILVER MOTHER BOX");
+        g.wait(1000);
+        for (int i = 1; i < 30; ++i) { g.text("panelPos.circleGraphics.points.Text", std::to_wstring(i * 5000).c_str()); g.wait(100); }
+        g.label("panelPos.panel3.goalLineItem0", "Activate");
+        g.label("panelPos.panel3", "Award1");
+        g.wait(2000);
+        expect("results: equal figures kept, only the total", {L"FINISHES: 0 x 25,000 pts, PERFECT MATCH: 0 x 25,000 pts, GOAL 140,000 pts: BRONZE MOTHER BOX, GOAL 150,000 pts: SILVER MOTHER BOX",
+            L"Goals reached: BRONZE MOTHER BOX", L"TOTAL POINTS 145000"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_EndRound");
+        g.label("", "BuildOn");
+        const std::string vis = "gearBaseLeft.gearVis0", card = vis + ".gearVis.gearCard.module";
+        g.text(vis + ".gearVis.gearAcquired.newGearText.Text", L"NEW GEAR ACQUIRED");
+        g.text(card + ".statsLine.strStat.titleText.Text", L"STRENGTH");
+        g.text(card + ".gearName.Text", L"Mask");
+        g.text(card + ".characterText.Text", L"BATMAN HEAD");
+        g.text(card + ".level.Text", L"6");
+        g.text(card + ".statsLine.strStat.statState.statText.Text", L"78 (+78)");
+        g.label(vis + ".gearVis", "BuildOn");
+        g.wait(1000);
+        g.label(vis, "GainFocus");
+        g.wait(2000);
+        expect("gear after a fight", {L"NEW GEAR ACQUIRED", L"! Mask, BATMAN HEAD, level 6, STRENGTH 78 (+78)"});
+        g.reader.token_learned(L"Y", L"vk57_INT");
+        g.reader.token_learned(L"Y", L"Y");
+        g.text("continueLeft.message.messageText", L"[Y] EQUIP");
+        g.label("continueLeft", "BuildOn");
+        g.wait(2000);
+        expect("a pad again after the keyboard", {L"Y EQUIP"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_movelist");
+        const std::string base = "MoveListBaseLayer.Elements.", cells = base + "GridSelectInterface.Cell_", tabs = base + "PageNavLayer.NavigationInterfaceLayer.Cell_";
+        for (const char* clip : {"", "MoveListBaseLayer", "MoveListBaseLayer.Elements"}) g.label(clip, "BuildOn");
+        for (int i = 0; i < 2; ++i) { g.label(tabs + std::to_string(i), "Show"); g.text(tabs + std::to_string(i) + ".FocusElement.FocusText0.Text", i ? L"COMBO ATTACKS" : L"BASIC ATTACKS"); }
+        g.reader.function_called(1, "ui_i_movelist", "_root." + base + "bar.Meter.SnapScrollBar", "(0 , 41.9355 )", g.now);
+        g.label(base + "bar", "On");
+        for (int i = 0; i < 13; ++i) { g.label(cells + std::to_string(i), "Show"); g.text(cells + std::to_string(i) + ".FocusElement.FocusText0.Text", (L"Move " + std::to_wstring(i + 1)).c_str()); }
+        g.label(cells + "0", "GainFocus");
+        g.label(tabs + "0", "GainFocus");
+        g.wait(2000);
+        expect("move list: kind first, whole length", {L"! BASIC ATTACKS, 1 of 2, Move 1, 1 of 31"});
+    }
     {   // 38 fighters, 17 rows: the cursor stays on the last row while the names move
         Game g;
         g.open(1, "ui_s_GearCharacterSelect");

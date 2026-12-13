@@ -17,6 +17,7 @@ constexpr uint32_t kGroupSettleMs = 200, kGroupMaxWaitMs = 1500;
 constexpr uint32_t kComboLostMs = 3000, kHealthSettleMs = 600, kMeterSettleMs = 300, kClashSettleMs = 120;
 constexpr const char* kFigure = "StatTextInterface.Cell_";
 constexpr uint32_t kRepeatMs = 1500, kHoldMs = 450, kHistoryMs = 1000;
+constexpr uint32_t kCountedMs = 700;      // a figure that counted up has stopped
 
 bool starts_with(const std::string& s, const std::string& prefix) { return s.compare(0, prefix.size(), prefix) == 0; }
 bool ends_with(const std::string& s, const std::string& end) { return s.size() >= end.size() && s.compare(s.size() - end.size(), end.size(), end) == 0; }
@@ -252,7 +253,15 @@ std::vector<std::wstring> Reader::gear_card(const Movie& m, const std::string& c
     return out;
 }
 
+// A clip with the texts of a whole card; plain items only have a name and a level.
+bool Reader::is_gear_card(const Movie& m, const std::string& card) const {
+    const auto stats = m.texts.lower_bound(card + ".statsLine.");
+    return m.texts.count(card + ".gearName.Text") && stats != m.texts.end() && starts_with(stats->first, card + ".statsLine.");
+}
+
 std::vector<std::wstring> Reader::texts_under(const Movie& m, const std::string& clip) const {
+    if (m.name == "ui_i_EndRound" && has_fragment(clip, "gearVis#"))
+        if (const std::string card = clip + ".gearVis.gearCard.module"; is_gear_card(m, card)) return gear_card(m, card);
     if (m.name == "ui_s_LootChestUnlock") {
         const std::string card = ends_with(clip, "gearModule") ? clip : clip + ".cellVis.items.gearModule";
         if (m.texts.count(card + ".gearName.Text")) return is_shown(m, card, clip) ? gear_card(m, card) : std::vector<std::wstring>();
@@ -434,7 +443,15 @@ std::wstring Reader::position_of(const Movie& m, const std::string& clip) const 
     if (used.size() < 2 || !used.count(own)) return {};
     int place_in_list = static_cast<int>(std::distance(used.begin(), used.find(own))) + 1, count = static_cast<int>(used.size());
     // Seventeen fighters of 38 fit on the screen. The scroll bar shows which part: its length gives the count, its start the first row.
-    if (const float part = m.scroll.second - m.scroll.first; m.name == "ui_s_GearCharacterSelect" && part > 0 && part < 100) {
+    const float part = m.scroll.second - m.scroll.first;
+    if (m.name == "ui_i_movelist" && has_fragment(place, "MoveListBaseLayer.Elements.GridSelectInterface.Cell_#") && part > 0 && part < 100) {
+        const auto bar = m.labels.find("MoveListBaseLayer.Elements.bar");
+        if (bar != m.labels.end() && is_shown_label(bar->second)) {  // headings count as rows there
+            const int whole = static_cast<int>((*used.rbegin() + 1) * 100 / part + 0.5f);
+            return std::to_wstring(own + 1 + static_cast<int>(m.scroll.first * whole / 100 + 0.5f)) + L" of " + std::to_wstring(whole);
+        }
+    }
+    if (m.name == "ui_s_GearCharacterSelect" && part > 0 && part < 100) {
         const int whole = static_cast<int>(count * 100 / part + 0.5f);
         place_in_list += static_cast<int>(m.scroll.first * whole / 100 + 0.5f);
         count = whole;
@@ -487,7 +504,8 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
         if (starts_with(path, item_of(m, clip) + ".")) {
             // Another player scrolled into the row: all of it is new, not one value.
             // The number of mother boxes left needs its box too.
-            if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName" || ends_with(path, ".count.countText") || has_fragment(path, "charSelectVis.char#.charHighlight.info")) pending_ = {true, false, id, now, now, {clip}, {}};
+            if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName" || ends_with(path, ".count.countText") || has_fragment(path, "charSelectVis.char#.charHighlight.info") ||
+                has_fragment(path, "MoveListBaseLayer.Elements.GridSelectInterface.Cell_#")) pending_ = {true, false, id, now, now, {clip}, {}};
             else pending_ = {true, true, id, now, now, {}, path};
             return;
         }
@@ -505,6 +523,16 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     else if (label == "base" || label == "unlocked" || label == "show") m.labels.erase(clip + ".locked");
     if (label == "openslot" || label == "closedslot") m.labels[clip + ".slot"] = label;
     if (m.name == "ui_k_KombatKard" && leaf(clip) == "CharacterListElements" && (label == "scrollup" || label == "scrolldown")) history_edge_ = {id, now, label == "scrollup" ? 0 : 8};
+    if (changed && m.name == "ui_s_EventResults" && clip == "panelPos.panel3" && starts_with(label, "award")) {  // the goals lit up one by one before
+        std::vector<std::wstring> reached;
+        for (int i = 0; i < 5; ++i) {
+            const std::string goal = "panelPos.panel3.goalLineItem" + std::to_string(i);
+            const auto lit = m.labels.find(goal);
+            const auto reward = m.texts.find(goal + ".LevelText.Text");
+            if (lit != m.labels.end() && lit->second == "activate" && reward != m.texts.end() && has_word(reward->second.value)) reached.push_back(reward->second.value);
+        }
+        if (!reached.empty()) say(L"Goals reached: " + joined(reached), false);
+    }
     if (m.name == "ui_s_EventResults" && has_fragment(clip, "panelPos.panel#.chest#")) {  // chests that were won: pictures
         const std::string place = leaf(clip) == "mbIcon" ? parent(clip) : clip;
         const auto icon = m.labels.find(place + ".mbIcon"), shown = m.labels.find(place);
@@ -540,7 +568,7 @@ void Reader::function_called(uintptr_t id, const std::string& name, const std::s
     const std::string method = leaf(path), clip = parent(path);
     if (method == "gotoAndPlay" || method == "gotoAndStop" || method == "SetHighlightState") return label_played(id, name, clip, argument, now);
     Movie& m = movie(id, name);
-    if (m.name == "ui_s_GearCharacterSelect" && method == "TweenScrollBar") {
+    if ((m.name == "ui_s_GearCharacterSelect" && method == "TweenScrollBar") || (starts_with(path, "MoveListBaseLayer.Elements.bar.") && (method == "TweenScrollBar" || method == "SnapScrollBar")) || (starts_with(path, "_root.MoveListBaseLayer.Elements.bar.") && (method == "TweenScrollBar" || method == "SnapScrollBar"))) {
         float from = 0, to = 0;
         const size_t digits = argument.find_first_of("0123456789");
         if (digits != std::string::npos && std::sscanf(argument.c_str() + digits, "%f , %f", &from, &to) == 2) m.scroll = {from, to};
@@ -568,6 +596,7 @@ void Reader::mark_groups(Movie& m, const std::string& path, bool whole_clip, uin
     for (size_t i = 0; i < groups.size(); ++i) {
         if (!movie_matches(groups[i].movie, m.name)) continue;
         bool marked = false;
+        if (whole_clip) m.spoken.erase(m.spoken.lower_bound("card:" + path), m.spoken.upper_bound("card:" + path + "/"));
         for (const char* fragment : groups[i].fields) {
             bool hit = !whole_clip && has_fragment(path, fragment);
             if (whole_clip)
@@ -592,6 +621,19 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         if (now - it->second.last < (cursor ? kSettleMs : kGroupSettleMs) && now - it->second.since < (cursor ? kMaxWaitMs : kGroupMaxWaitMs)) { ++it; continue; }
         // A description waits for its item.
         if (group.kind == TextGroup::Detail && pending_.active) { ++it; continue; }
+        if (std::string(group.fields[0]) == "circleGraphics.points.Text") {  // counts up for seconds; only the total matters
+            if (now - it->second.last < kCountedMs) { ++it; continue; }
+            it = m.due.erase(it);
+            const auto points = m.texts.find("panelPos.circleGraphics.points.Text"), head = m.texts.find("panelPos.circleGraphics.header.Text");
+            if (points == m.texts.end() || !has_word(points->second.value) || points->second.value == L"0") continue;
+            say((head != m.texts.end() ? head->second.value + L" " : L"") + points->second.value, false);
+            continue;
+        }
+        if (std::string(group.fields[0]) == "gearModule.gearName.Text") {
+            it = m.due.erase(it);
+            say_cards(m, now);
+            continue;
+        }
         it = m.due.erase(it);
 
         std::vector<std::wstring> all, fresh;
@@ -631,6 +673,16 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 if (ends_with(path, "Dyes.genMsgVis.message.descText") && is_shown(m, "BaseScreen.customizeMain.Dyes.priceVis")) {  // "X GET MORE SOURCE CRYSTALS"
                     if (m.hint == text.value) continue;
                     m.hint = text.value;
+                }
+                // Results: "WINS" and "4 x 10,000 pts" are one line; equal figures of other lines must not get lost.
+                if (m.name == "ui_s_EventResults" && (ends_with(path, ".statText.Text") || ends_with(path, ".LevelText.Text"))) {
+                    const std::string row = parent(parent(path));
+                    const auto head = m.texts.find(row + ".statText.Text"), figure = m.texts.find(row + ".LevelText.Text");
+                    std::wstring line_text = head != m.texts.end() ? head->second.value : L"";
+                    if (figure != m.texts.end() && has_word(figure->second.value)) line_text += (line_text.empty() ? L"" : L": ") + figure->second.value;
+                    if (m.spoken[row] != line_text) fresh.push_back(line_text);
+                    m.spoken[row] = line_text;
+                    continue;
                 }
                 if (m.name == "ui_s_LootChestUnlock" || m.name == "ui_s_CAPCustomization") {
                     if (has_fragment(path, "lootDropCells.cell#")) continue;  // the cursor reads these
@@ -697,6 +749,10 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 }
             }
         }
+        if (m.name == "ui_i_UniversalUnlock" && fresh.size() > 1)  // "10,000 CREDITS" under the heading "CREDITS"
+            fresh.erase(std::remove_if(fresh.begin(), fresh.end(), [&](const std::wstring& part) {
+                return std::any_of(fresh.begin(), fresh.end(), [&](const std::wstring& other) { return other.size() > part.size() && other.compare(other.size() - part.size(), part.size(), part) == 0; });
+            }), fresh.end());
         if (fresh.empty()) continue;
         // What is left once the item's own words are gone, a bare "1", says nothing.
         if (group.kind == TextGroup::Detail && now - item_spoken_ < kRepeatMs && std::none_of(fresh.begin(), fresh.end(), has_letter)) continue;
@@ -724,6 +780,27 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
     for (const std::string& clip : recheck) mark_groups(m, clip, true, now);
 }
 
+// The card with everything about a piece of gear, beside a list or in a message.
+void Reader::say_cards(Movie& m, uint32_t now) {
+    for (const auto& [path, text] : m.texts) {
+        if (!ends_with(path, ".gearName.Text") || (m.name == "ui_s_LootChestUnlock" && has_fragment(path, "lootDropCells.cell#")) || (m.name == "ui_i_EndRound" && has_fragment(path, "gearVis#"))) continue;  // the cursor reads those
+        const std::string card = parent(parent(path)), kind = leaf(card), key = "card:" + card;
+        if (kind != "gearModule" && kind != "module" && kind != "gearCard") continue;
+        if (!has_word(text.value) || !is_shown(m, path)) { m.spoken.erase(key); continue; }
+        std::vector<std::wstring> parts = gear_card(m, card);
+        const std::wstring line = joined(parts);
+        if (m.spoken[key] == line) continue;
+        m.spoken[key] = line;
+        if (now - item_spoken_ < kRepeatMs)  // the item has said its name and level
+            parts.erase(std::remove_if(parts.begin(), parts.end(), [&](const std::wstring& part) {
+                return std::any_of(item_parts_.begin(), item_parts_.end(), [&](const std::wstring& said) {
+                    return part.size() == said.size() && std::equal(part.begin(), part.end(), said.begin(), [](wchar_t a, wchar_t b) { return std::towlower(a) == std::towlower(b); });
+                });
+            }), parts.end());
+        if (!parts.empty()) say(joined(parts), false);
+    }
+}
+
 void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     std::vector<std::wstring> parts;
     if (pending_.value) {
@@ -745,6 +822,8 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         const auto label = m.labels.find(page);
         if (label == m.labels.end() || is_hidden_label(label->second)) return;
     }
+    if (m.name == "ui_i_movelist")  // the kind of moves before the move
+        std::stable_partition(pending_.clips.begin(), pending_.clips.end(), [](const std::string& clip) { return clip.find("PageNavLayer") != std::string::npos; });
     for (const std::string& clip : pending_.clips) {
         const std::string item = item_of(m, clip);
         const bool leaderboard = m.name == "ui_o_Leaderboard" && has_fragment(item, "leaderboard.cells.cell#");

@@ -80,6 +80,8 @@ private:
     bool is_shown(const Movie& movie, const std::string& path, const std::string& within = {}) const;
     std::string item_of(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> gear_card(const Movie& m, const std::string& card) const;
+    bool is_gear_card(const Movie& m, const std::string& card) const;
+    void say_cards(Movie& m, uint32_t now);
     std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;
     // Texts that belong to the item but stand elsewhere on the screen. `before`: spoken ahead of its own texts.

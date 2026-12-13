@@ -185,6 +185,21 @@ Faults found and fixed (replayed from the log, installed, not yet heard):
 
 Open: "Ability, 6 of 9" does not say that nothing is equipped there. `moveDesc` is empty then, but no label says so, and a slot with an ability has not been seen.
 
+## Second tutorial tower, 2026-12-12 19:49 to 20:02 (user: "Check the logs."; still the build with the mother box fixes)
+
+Won: four fights, 361,258 points, all three score goals. Confirmed in the log: event names and requirements, ladder ("AQUAMAN, OPPONENT 1, 1 of 4"), combos, powers, clash ready, winner, rewards; Wonder Woman's blessing once.
+
+Faults found and fixed (replayed from the log, installed, not yet heard):
+
+- Gear after a fight was as jumbled as the mother boxes had been, and said twice. Now "NEW GEAR ACQUIRED", then the card of the piece under the cursor. Gear cards on all other pages use the same order.
+- Event results: equal figures were dropped ("PERFECT MATCH" and "CHALLENGES COMPLETED" had none). Now "PERFECT MATCH: 0 x 25,000 pts". The total is said once, when it has stopped counting: "TOTAL POINTS 361,258".
+  New: "Goals reached: BRONZE MOTHER BOX, ...", from the goal lines that lit up (`Activate`).
+- "W EQUIP CURRENT GEAR PIECE" with a pad in hand. The game had put in keyboard keys once ([Y] became `vk57`), and the mod kept that after the pad was used again. It now forgets them.
+- Move list: the kind of moves comes before the move, and the count is that of the whole list ("1 of 31", headings included) instead of the rows on the screen. Rows that change while scrolling are read whole.
+- Unlocks: "10,000 CREDITS" without a second "CREDITS"; no stray "STRENGTH, ABILITY, DEFENSE, HEALTH".
+
+Not seen yet: scrolling in the move list, comparing gear with B, opening the card with X.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.

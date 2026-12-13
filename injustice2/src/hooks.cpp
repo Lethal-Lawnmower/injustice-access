@@ -391,7 +391,10 @@ uintptr_t h_replace_tokens(uintptr_t self, uintptr_t text) {
             return result;
         }
         for (size_t i = 0; i < raw.size(); ++i) {
-            if (raw[i] == shown[i]) continue;
+            if (raw[i] == shown[i]) {  // a pad again after the keyboard, where [Y] was the key W
+                g_reader.token_learned(raw[i], shown[i]);
+                continue;
+            }
             if (is_new(0, to_utf8(raw[i]), to_utf8(shown[i]))) log_write("button [%s] is [%s]", to_utf8(raw[i]).c_str(), to_utf8(shown[i]).c_str());
             g_reader.token_learned(raw[i], shown[i]);
         }
