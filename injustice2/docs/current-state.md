@@ -70,6 +70,21 @@ All three had an answer in the game's own data; none has been heard in the game 
 Reader test passes, 17 of 17 hook sites match, 354 fields with only the 15 of the attached gear card not found in the files. Installed; the game
 must be restarted to load it.
 
+## First session in the running game, 2026-12-12 evening (user, about a minute and a half)
+
+The build of the second pass loaded (17 hooks, Orca). Confirmed by the log: title, main menu with positions and descriptions, daily challenges with
+"not complete", options, display and graphics settings with changing values, message boxes with their buttons, single-player menu, fighter select.
+The log shows what was sent to the screen reader; the user has not yet commented on how it sounds.
+
+Faults found in that log and fixed (replayed offline, not yet heard):
+
+- The loadout picker on fighter select (X) was silent. It says "Loadout 2" now, and "locked".
+- The box "Returning to previous settings in 10 seconds" started over every second. It is spoken once now.
+- Graphics settings answered after 250 ms instead of 60, because the page plays the same labels in every frame. Repeated labels no longer count.
+- The help text of a setting ended with the name of the setting.
+
+Not reached: button settings, arena, fight, towers, results, gear, leaderboards, story, online.
+
 ## Second pass over towers, leaderboards and results, 2026-12-12 (asked for by the user before testing)
 
 Found by comparing layouts, code and reader; all fixed, none heard in the game:

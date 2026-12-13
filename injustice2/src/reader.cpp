@@ -86,6 +86,16 @@ std::wstring chest_name(const std::string& l) {
     return {};
 }
 
+// "in 9 seconds" after "in 10 seconds": the same message, counting down.
+bool differs_only_in_numbers(const std::wstring& a, const std::wstring& b) {
+    const auto without = [](const std::wstring& text) {
+        std::wstring out;
+        for (wchar_t c : text) if (c < L'0' || c > L'9') out += c;
+        return out;
+    };
+    return !a.empty() && without(a) == without(b);
+}
+
 // Puts "Cell_9" before "Cell_10".
 bool natural_less(const std::string& a, const std::string& b) {
     size_t i = 0, j = 0;
@@ -396,7 +406,8 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     }
     if (is_focus_label(raw_label)) return focus_changed(id, m, clip, true, now);
     if (is_unfocus_label(raw_label)) return focus_changed(id, m, clip, false, now);
-    if (pending_.active && pending_.movie == id) pending_.last = now;
+    // The graphics page plays some labels again in every frame; waiting for those would delay each line.
+    if (changed && pending_.active && pending_.movie == id) pending_.last = now;
 }
 
 void Reader::function_called(uintptr_t id, const std::string& name, const std::string& path, const std::string& argument, uint32_t now) {
@@ -476,9 +487,13 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 add(all);
                 std::wstring& before = m.spoken[path];
                 if (before == text.value && !cursor) continue;
+                if (m.name == "ui_c_MsgBox" && differs_only_in_numbers(before, text.value)) { before = text.value; continue; }
                 before = text.value;
                 add(fresh);
                 if (button) continue;
+                if (leaf(parent(parent(path))) == "panelHeader")  // a loadout
+                    if (const auto lock = m.labels.find(parent(parent(path)) + ".lockState"); lock != m.labels.end() && lock->second == "locked")
+                        for (auto* parts : {&all, &fresh}) parts->back() += L", locked";
                 // "Complete" is the frame of the line or of its parent.
                 for (std::string clip = parent(path), end = line_of(path); clip.size() >= end.size() && !line.empty() && state_said != end; clip = parent(clip)) {
                     const auto label = m.labels.find(clip);

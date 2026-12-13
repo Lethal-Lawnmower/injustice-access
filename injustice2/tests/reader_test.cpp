@@ -443,6 +443,40 @@ int main() {
         g.label("panelPos.panel1.chest0.mbIcon", "Guild_Gold");
         expect("chest won", {L"Guild gold chest"});
     }
+    {   // from the first session in the running game
+        Game g;
+        g.open(1, "ui_ps_CharGrid");
+        const std::string panel = "playerSelectPos.playerSelectGrid.P1module.CAPSelect";
+        g.text(panel + ".panelHeader.headerText.Text", L"<font color='#EDC741'>Loadout 1</font>");
+        for (const std::string& clip : {std::string("playerSelectPos"), std::string("playerSelectPos.playerSelectGrid"), panel}) g.label(clip, "BuildOn");
+        g.label(panel + ".panelHeader.lockState", "Unlocked");
+        g.wait(400);
+        expect("loadout picker", {L"! Loadout 1"});
+        g.label(panel + ".panelHeader.lockState", "Locked");
+        g.text(panel + ".panelHeader.headerText.Text", L"Loadout 4");
+        g.wait(400);
+        expect("locked loadout", {L"! Loadout 4, locked"});
+
+        g.open(2, "ui_c_MsgBox");
+        g.text("msgBoxAnim.mainText.messaging", L"Returning in 10 seconds.");
+        g.call("PlayBuildOnGeneric");
+        g.wait(400);
+        expect("countdown", {L"! Returning in 10 seconds."});
+        g.text("msgBoxAnim.mainText.messaging", L"Returning in 9 seconds.");
+        g.wait(400);
+        expect("countdown does not start over", {});
+
+        g.open(3, "ui_s_Options");
+        const std::string list = "BaseOptionsScreen.Elements.GridSelectInterface.";
+        for (const char* clip : {"BaseOptionsScreen", "BaseOptionsScreen.Elements.GridSelectInterface.Cell_7"}) g.label(clip, "BuildOn");
+        g.text(list + "Cell_3.FocusElement.TextLayer.Text", L"VSYNC");
+        g.label(list + "Cell_7", "Locked");
+        g.wait(1000);
+        said.clear();
+        g.label(list + "Cell_3", "GainFocus");
+        for (int i = 0; i < 6; ++i) { g.label(list + "Cell_7", "Locked"); g.wait(15); }
+        expect("a label repeated in every frame does not delay the line", {L"! VSYNC"});
+    }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});

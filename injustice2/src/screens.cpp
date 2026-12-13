@@ -27,13 +27,15 @@ const std::vector<TextGroup>& text_groups() {
         {G::Alert, "ui_s_ChapterSelect", {"popUp.FrameTop.Pos.title.text", "popUp.navigationGroup.Pos.optionLeft", "popUp.navigationGroup.Pos.optionLeftButton", "popUp.navigationGroup.Pos.optionRight", "popUp.navigationGroup.Pos.optionRightButton"}, 0, true},
         {G::Screen, "ui_s_MainMenu", {"pressStart.message.text"}},
         {G::Detail, "ui_s_MainMenu", {"bottomLeftMsg.message.text"}},
-        {G::Detail, "ui_s_Options", {"Tooltip"}},
+        {G::Detail, "ui_s_Options", {"Tooltip.tooltipStop.description.text"}},  // its title repeats the line
         {G::Screen, "ui_s_BetaBoot", {"betaMsg.Text"}},
 
         // Fighter select: the cursor has no text of its own; the name stands beside the picture.
         {G::Cursor, "ui_ps_CharGrid", {"P1module.charNameVis.nameText.Text"}, 1},
         {G::Cursor, "ui_ps_CharGrid", {"P2module.charNameVis.nameText.Text"}, 2},
         {G::Detail, "ui_ps_CharGrid", {"playerSelectGrid.lockInfo.lockMsg.Text"}},
+        {G::Alert, "ui_ps_CharGrid", {"P1module.CAPSelect.panelHeader.headerText.Text"}},  // left and right through the loadouts, without a cursor
+        {G::Alert, "ui_ps_CharGrid", {"P2module.CAPSelect.panelHeader.headerText.Text"}},
         {G::Cursor, "ui_ps_CharGrid", {"difficultySelect.titleBox.titleText", "difficultySelect.optionBox.optionText"}},
         {G::Detail, "ui_ps_CharGrid", {"AIFighterVis.leftBackingVis.helpText.Text"}},
         {G::Cursor, "ui_ps_ArenaSelect", {"p1ArenaName.arenaName.Text"}, 1},
