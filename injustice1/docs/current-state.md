@@ -344,3 +344,15 @@ finds ladders too long for now, so do not ask for a whole one.
 - User asked for a professional description in the manager, to see it first, then: "keep it a little more concise, but yes".
   The shortened text was published in the catalog; the release itself is unchanged.
 - User was surprised that 0.1.1 was already in the manager. Ask plainly before every publication, also of test builds.
+
+## Manager install confirmed, Windows package checked, 2026-12-12
+
+- User: "Installed perfectly. Looks great." The installed files equal the Proton package; 14 hooks, speech through Orca.
+- `.github/workflows/check-release.yml` (run 49045349341) installs the published 0.1.1 Windows package under
+  `C:\Program Files (x86)\Steam\...`, scans it and loads it: Microsoft Defender found no threats, the files equal the hand-install zip,
+  the real NVDA spoke both lines, and without any speech the stand-in still runs normally. Run it for every release.
+- Channels: the manager defaults to `stable`, but its source (v2.0.14) switches to beta when a game has nothing else, so the mod
+  is visible. Its update notice looks only at the default channel, so people on `stable` may not be told about beta updates.
+- Still open on Windows: the game itself, JAWS, Windows voices, and the manager's own install.
+- Known weakness: speech is chosen once, when the game starts. A screen reader started later is not picked up. Proposed for the
+  next version: keep looking until one is found.
