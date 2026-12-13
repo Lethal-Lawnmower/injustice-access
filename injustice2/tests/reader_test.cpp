@@ -48,6 +48,7 @@ int main() {
             g.text(menu + "menuShadow.menuLines.lineItem" + std::to_string(i) + ".menuItem.descText.Text", items[i]);
         }
         g.label(menu + "menuLines", "Lines3");
+        g.label(menu + "menuLines.parentText", "BuildOn");
         g.label(line + "0.menuItem", "GainFocus");
         g.label(line + "0.menuItem.leftFocus.posAlign", "GainFocus");
         g.text("bottomLeftMsg.message.text", L"Play the story.");
@@ -116,6 +117,8 @@ int main() {
         Game g;
         g.open(1, "ui_ps_CharGrid");
         const std::string cells = "playerSelectPos.playerSelectGrid.cells.Cell_";
+        for (const char* clip : {"playerSelectPos.playerSelectGrid", "playerSelectPos.playerSelectGrid.P1module", "playerSelectPos.playerSelectGrid.P2module",
+                                 "playerSelectPos.playerSelectGrid.P1module.charNameVis", "playerSelectPos.playerSelectGrid.P2module.charNameVis"}) g.label(clip, "BuildOn");
         g.label(cells + "4.Cell.highlightP1", "GainFocus");
         g.text("playerSelectPos.playerSelectGrid.P1module.charNameVis.nameText.Text", L"BATMAN");
         g.wait(300);
@@ -136,6 +139,8 @@ int main() {
         g.wait(300);
         expect("loadout", {L"! LOADOUT 1, 2 of 2"});
         g.open(2, "ui_ps_ArenaSelect");
+        g.label("", "BuildOn");
+        g.label("grid.p1ArenaName", "BuildOn");
         g.call("grid.cell3.SetHighlightState", "GainFocus");
         g.text("grid.p1ArenaName.arenaName.Text", L"GOTHAM CITY");
         g.wait(300);
@@ -144,8 +149,12 @@ int main() {
     {
         Game g;
         g.open(1, "ui_s_TowersProgression");
+        g.label("", "BuildOn");
+        g.label("baseScreen.infoVis", "BuildOn");
+        g.label("baseScreen.infoVis.info", "BuildOn");
         g.text("baseScreen.infoVis.info.iconBox.oppNum.Text.Text", L"1");
         g.text("baseScreen.infoVis.info.iconBox.oppName.Text", L"CYBORG");
+        for (int i = 0; i < 2; ++i) g.label("baseScreen.ladderCells.Cell_" + std::to_string(i), "BuildOn");
         for (int i = 0; i < 2; ++i) g.text("baseScreen.ladderCells.Cell_" + std::to_string(i) + ".playerCell.name.Text", i ? L"ROBIN" : L"CYBORG");
         g.label("baseScreen.ladderCells.Cell_0.playerCell", "SelectedTop");
         g.wait(300);
@@ -204,6 +213,38 @@ int main() {
         g.label("HUDBase.interactableLeft.transitionIconFlip.transitionIconVis", "On");
         g.wait(100);
         expect("interactive object", {L"Interact, Right Shoulder"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_HUD_General");
+        g.open(2, "ui_i_HUD_Health");
+        g.use(1, "ui_i_HUD_General");
+        g.label("attractLogo", "BuildOn");
+        g.text("rightNotification.notification.rightTitleText.text", L"FIRST HIT");
+        g.use(2, "ui_i_HUD_Health");
+        g.text("HUDBase.top.timerVis.timer.text", L"240");
+        g.text("HUDBase.top.timerVis.timer.text", L"239");
+        g.open(3, "ui_i_EndRound");
+        g.text("matchRewardsBase.rewardsVisLeft.rewardInfo.gearName.Text", L"MATCH REWARDS");
+        g.wait(2000);
+        expect("recorded: the fight behind the title screen is silent", {});
+        if (g.reader.is_fighting()) { ++failed; std::printf("FAIL demo counts as a fight\n"); }
+        g.label("matchRewardsBase.rewardsVisLeft", "BuildOn");
+        g.wait(400);
+        expect("rewards when they appear", {L"MATCH REWARDS"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_ps_SkinSelect");
+        for (int i = 0; i < 4; ++i) g.label("skinSelect_P1.Cell_" + std::to_string(i) + ".skin", i ? "LoseFocus" : "GainFocus");
+        g.wait(300);
+        expect("pictures only", {L"! 1 of 4"});
+        g.open(2, "ui_s_ThankYou");
+        g.label("", "BuildOn");
+        g.text("textVis.text", L"Thank you");
+        g.label("textVis", "On");
+        g.wait(400);
+        expect("root label shows the movie", {L"Thank you"});
     }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};

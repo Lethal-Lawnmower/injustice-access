@@ -38,12 +38,15 @@ public:
 
     // A short press reads the state of the fight, or repeats the last speech elsewhere; holding it always repeats.
     void speech_button(bool down, uint32_t now);
+    // Everything readable on the screen that had the focus last.
+    void read_screen();
     void cancel_speech_button() { button_used_ = true; }
     void set_position_source(std::function<std::wstring()> source) { position_ = std::move(source); }
     // Health from the game's memory: part of the fight's starting health, below 0 when unknown.
     void set_health(float player1, float player2) { health_[0] = player1; health_[1] = player2; }
 
-    bool is_fighting() const { return fighting_; }
+    bool is_fighting() const { return fighting_ && !demo_; }
+    bool demo() const { return demo_; }  // the fights behind the title screen
     uint32_t menus_over_fight() const { return menus_over_fight_; }
     bool in_scene() const { return clash_open_; }
 
@@ -66,7 +69,8 @@ private:
     struct Pending { bool active = false, value = false; uintptr_t movie = 0; uint32_t since = 0, last = 0; std::vector<std::string> clips; std::string path; };
 
     Movie& movie(uintptr_t id, const std::string& name);
-    bool is_shown(const Movie& movie, const std::string& path) const;
+    // Clips around `within` are taken as visible: the cursor is in there.
+    bool is_shown(const Movie& movie, const std::string& path, const std::string& within = {}) const;
     std::string item_of(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;
@@ -99,7 +103,7 @@ private:
     float health_[2] = {-1, -1};
     int quarter_[2] = {4, 4};
     uint32_t quarter_since_[2] = {};
-    bool fighting_ = false, clash_open_ = false;
+    bool demo_ = false, fighting_ = false, clash_open_ = false;
     uint32_t clash_due_ = 0;
     std::string clash_stage_;
     int bars_spoken_ = -1;

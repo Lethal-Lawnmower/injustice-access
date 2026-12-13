@@ -31,6 +31,8 @@ bool selected_is_focus(const std::string& movie, const std::string& clip);
 // Decoration, copies and private fields: never spoken. `is_private` fields are not logged either.
 bool is_ignored(const std::string& movie, const std::string& path);
 bool is_private(const std::string& movie, const std::string& path);
+// Clips that begin invisible, on their "Off" frame. The whole movie is "_root".
+bool starts_hidden(const std::string& movie, const std::string& clip);
 // Titles named once when their screen gets the focus.
 bool is_title(const std::string& movie, const std::string& path);
 // "Asset/ui_s_MainMenu.gfx" becomes "ui_s_MainMenu".

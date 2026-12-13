@@ -3,6 +3,7 @@
 
 #include <cwctype>
 #include <map>
+#include <set>
 
 namespace ija {
 namespace {
@@ -100,6 +101,103 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_i_PracticeOptions", {"recordOptions.HelpText"}},
         {G::Screen, "ui_o_Connecting", {"connecting.mainText.text", "connecting.buttons.nav.text"}},
         {G::Screen, "ui_s_ConnectionStatus", {"baseScreen.titleModule.title.Text", "baseScreen.buttonPrompt.buttonText.Text"}},
+
+        // Online.
+        {G::Screen, "ui_o_Connecting", {"looking.mainText.text", "looking.modeType.Text", "looking.matchType.Text", "looking.matchTextBig.text", "looking.matchTextSmall.text",
+            "looking.helpText.text", "looking.buttonText.text"}},
+        {G::Screen, "ui_o_ChatLobby", {"RoomListInterfaceElement.onlineTitle.text"}},
+        {G::Alert, "ui_o_ChatLobby", {"PlayerListContainerElement.backing.FrameTop.Pos.title.text", "backing.navigationGroup.Pos.optionLeft", "backing.navigationGroup.Pos.optionLeftButton",
+            "backing.navigationGroup.Pos.optionRight", "backing.navigationGroup.Pos.optionRightButton"}, 0, true},
+        {G::Screen, "ui_o_ChatLobbyTop", {"roomText.CurrentRoomNameTextElement", "playerCount.PlayerCountTextElement", "onlineSort.HeaderView.Text", "MultiSelectInterfaceElement.inviteHeader.text"}},
+        {G::Screen, "ui_o_Leaderboard", {"leaderboard.titles.titleText.title.text", "leaderboard.titles.subtitleText.mode.text"}},
+        {G::Detail, "ui_o_MainMenu", {"onlineMainMenu.panel.news.text"}},
+        {G::Screen, "ui_o_MainMenu", {"factionChallenges.challenge#.summary.color.Text", "factionChallenges.challenge#.type.challengeCounter.Text"}},
+        {G::Screen, "ui_o_Curtain", {"Player#CharacterNameElement.TextElement.Text", "PromptAnimElement.PromptElement.PromptTextElement.Text"}},
+        {G::Screen, "ui_o_Theater", {"topText.pos.centerText.text", "topText.pos.leftDetailTitle.text", "topText.pos.leftDetailDesc.text", "topText.pos.rightDetailTitle.text",
+            "topText.pos.rightDetailDesc.text", "topText.pos.leftDetailTitleVert.text", "topText.pos.leftDetailDescVert.text", "topText.pos.rightDetailTitleVert.text",
+            "topText.pos.rightDetailDescVert.text"}},
+        {G::Alert, "ui_o_Theater", {"matchResultsBetPopup.title.Text"}},
+        {G::Detail, "ui_k_KombatKard", {"progressChallenge#.challengeTitle.text", "progressChallenge#.challengeDesc.text", "progressChallenge#.progNum.text", "progressChallenge#.rewardDesc.text"}},
+        {G::Detail, "ui_k_KombatKard", {"CharacterHistory_#.character.CharacterNameText", "CharacterHistory_#.wins.WinsText", "CharacterHistory_#.losses.LossesText",
+            "CharacterHistory_#.winPercent.WinPercentText"}},
+        {G::Screen, "ui_k_KombatKard", {"ProgressPageElementsInterface.TitleTextElement.Text",
+            "PlayersPageElementsInterface.TitleTextElement.Text", "HistoryPageElementsInterface.TitleTextElement.Text"}},
+
+        // Guilds.
+        {G::Screen, "ui_s_Guilds", {"pendingRequests.titleText.Text", "editGuild.titleText.Text", "joinGuildPage.titleText.Text", "joinGuild.titleText.Text", "createGuild.titleText.Text",
+            "editBanner.titleText.Text", "joinGuildPage.infoBox.infoText.Text"}},
+        {G::Screen, "ui_s_Guilds", {"trophies.topBanner.guildTrophies", "trophies.topBanner.trophyCount", "trophies.topBanner.nextStageText"}},
+        {G::Detail, "ui_s_Guilds", {"challengeBox#.challengeTitle", "challengeBox#.challengeDescription", "challengeBox#.numberAchieved", "challengeBox#.challengeTimeRemaining"}},
+        {G::Detail, "ui_s_Guilds", {"playerInfoPage.module.activityText", "playerInfoPage.module.dailyText", "playerInfoPage.module.weeklyText", "playerInfoPage.module.lifetimeText"}},
+        {G::Screen, "ui_s_Guilds", {"EditGuildHeader.guildName", "EditGuildHeader.rankHeaderText", "EditGuildHeader.rankText", "EditGuildHeader.guildPointsHeader", "EditGuildHeader.pointsText"}},
+        {G::Screen, "ui_s_GuildPortalInvite", {"baseScreen.Title.text"}},
+
+        // Gear and customizing.
+        {G::Cursor, "ui_s_CAPCustomization", {"Dyes.dyeHeader.dyeName.Text", "Dyes.dyeHeader.levelText.Text"}},
+        {G::Detail, "ui_s_CAPCustomization", {"Dyes.genMsgVis.message.descText", "Dyes.priceVis.price.descText", "Dyes.priceVis.price.priceColor.priceText"}},
+        {G::Screen, "ui_s_CAPCustomization", {"selectedCharacter.characterName.Text", "loadoutModule.loadoutTitle.Text"}},
+        {G::Screen, "ui_s_CAPSummaryPage", {"selectedCharacter.characterName.Text"}},
+        {G::Detail, "ui_s_CAPSummaryPage", {"setBonus.setTitle.titleText.Text", "setBonus.setTitle.gearSetName.Text", "setBonus.setEquipText.Text", "setBonus.setHeaderBar.setTitle.Text",
+            "setBonus.setHeaderBar.setTitleRight.Text", "setBonus.setBonuses.setBonus#.completionText.Text"}},
+        {G::Alert, "ui_s_Inventory", {"inventoryPopup.popUp.FrameTop.Pos.title.text", "inventoryPopup.popUp.navigationGroup.Pos.optionLeft", "inventoryPopup.popUp.navigationGroup.Pos.optionLeftButton",
+            "inventoryPopup.popUp.navigationGroup.Pos.optionRight", "inventoryPopup.popUp.navigationGroup.Pos.optionRightButton"}, 0, true},
+        {G::Screen, "ui_s_Inventory", {"gearGrid.warningMessage.msg.Text", "gearGrid.AwarenessText.Container.Text", "gearGrid.itemCountVis.itemCount.Text"}},
+        {G::Detail, "ui_s_Inventory", {"gearGrid.priceVis.price.descText", "gearGrid.priceVis.price.priceColor.priceText"}},
+        {G::Screen, "ui_s_GearCardPopup", {"buttonCallouts.prompt.Text"}},
+        {G::Screen, "ui_s_GearCharacterSelect", {"charSelectVis.itemHeader.Text", "charSelectVis.levelText.Text"}},
+        {G::Detail, "ui_s_GearCharacterSelect", {"charSelectVis.priceVis.price.descText", "charSelectVis.priceVis.price.priceColor.priceText"}},
+        {G::Screen, "ui_s_GearFilter", {"gearFilter.filterHeaderText.Text", "gearFilter.headerDescText.Text"}},
+        {G::Screen, "ui_s_LootChestUnlock", {"rerollPage.topHelp.helpText.Text", "transmogPage.topHelp.helpText.Text", "buyChestWait.unlockText.Text"}},
+        {G::Screen, "ui_s_LootChestUnlock", {"chestSelect.charHeader.Text"}},
+
+        // AI battles.
+        {G::Screen, "ui_s_AIF_BattleLog", {"BaseGridSelect.TextVis.MainText", "DefendingGrid.Defending_NoMatchesVis.Defending_NoMatches.Text", "AttackingGrid.Attacking_NoMatchesVis.Attacking_NoMatches.Text"}},
+        {G::Screen, "ui_s_AIF_EndMatch", {"EndScreenVis.Team_#.WinnerTextVis.WinnerText.Text", "EndScreenVis.PromptTextVis.Text"}},
+        {G::Screen, "ui_s_AIF_SelectOpponent", {"BaseGridSelect.backingAnim.FrameTop.Pos.title.text", "BaseGridSelect.titleText.Text"}},
+
+        // Story.
+        {G::Screen, "ui_s_ChapterTitles", {"ChapterTitle.num.text", "ChapterTitle.title.text"}},
+        {G::Screen, "ui_s_ChapterTitles", {"TitleCardPos.TitleCard_Center.title.text", "TitleCardPos.TitleCard_Left.title.text", "TitleCardPos.TitleCard_Right.title.text",
+            "TitleCardPos.TitleCard_CenterBig.title.text", "TitleCardPos.TitleCard_Subtitle.title.text"}},
+        {G::Screen, "ui_s_ChapterTitles", {"rewards.rewardText.Text"}},
+        {G::Cursor, "ui_s_ChapterSelect", {"title.nameText.Text", "title.sceneText.Text"}},
+        {G::Detail, "ui_s_ChapterSelect", {"completionModule.completionTotal.Text", "completionModule.charCompletion#.completionText.Text"}},
+        {G::Alert, "ui_s_ChapterSelect", {"warningState.warningText.Text"}},
+        {G::Alert, "ui_s_StoryQTE", {"baseScreen.messageVis.messageText.Text"}},
+
+        // Settings and the rest.
+        {G::Screen, "ui_s_Brightness", {"BaseBrightnessInterface.Title.Text", "BaseBrightnessInterface.brightness.helpText.text", "BaseBrightnessInterface.brightness.HDRSupportMsg.message.Text",
+            "HDRCalibrationVis.page.helpText"}},
+        {G::Detail, "ui_s_Brightness", {"HDRCalibrationVis.page.currentValue"}},
+        {G::Screen, "ui_s_ControllerConfig", {"BaseScreen.Elements.Title.Text"}},
+        {G::Detail, "ui_s_ControllerConfig", {"Elements.Types.Help_Cell_#.text"}},
+        {G::Alert, "ui_s_ControllerConfig", {"savePrompt.msg.text", "savePrompt.prompt.text", "savePromptLarge.msg.text", "savePromptLarge.prompt.text"}, 0, true},
+        {G::Screen, "ui_s_DailyChallengesPopup", {"dailyChallenges.noChallenges.message.msgText", "challenge#.challengeInfo.titleText", "challenge#.challengeInfo.descText",
+            "challenge#.challengeInfo.progressText"}},
+        {G::Screen, "ui_s_MainMenuBanners", {"challengeInfo.challengeHeader.Text", "challengeInfo.challenge#.summary.color.Text", "challengeInfo.challenge#.type.challengeCounter.Text"}},
+        {G::Screen, "ui_s_InGameStore", {"BaseStoreScreen.titles.titleText.title.text", "BaseStoreScreen.Title.Text"}},
+        {G::Detail, "ui_s_InGameStore", {"DetailsView.TitleText", "DetailsView.ProductName.ProductNameText.Text", "DetailsView.ProductQuantityText", "DetailsView.PriceText.PriceText",
+            "DetailsView.ScrollingTextInterface.ScrollingText.Text", "DetailsView.ButtonText.BuyButton"}},
+        {G::Screen, "ui_s_LegalDocumentViewer", {"LegalDocViewer.Header.TitleTextElement.statsTitle.Text", "LegalDocViewer.TextWindow.InstructionsText.Text", "LegalDocViewer.TextWindow.AgreementText.Text"}},
+        {G::Screen, "ui_s_ThankYou", {"textVis.text"}},
+        {G::Screen, "ui_s_TutorialHub", {"Screen.header.Text", "Screen.topDesc.Text"}},
+        {G::Screen, "ui_s_ArenaFilter", {"arenaFilter.headerText.Text", "arenaFilter.instructionalText.Text"}},
+        {G::Screen, "ui_s_MatchReplay", {"BaseScreen.Elements.Header.titles.MainHeader.Text", "BaseScreen.Elements.HelpText.text"}},
+        {G::Screen, "ui_s_Upsell_InGameCom", {"InGameComs.TextLayer.HeaderText.Text", "InGameComs.TextLayer.MainText.Text", "OfferLayer.TextBoxes.TitleText", "OfferLayer.TextBoxes.DescriptionText",
+            "OfferLayer.TextBoxes.PriceText", "OfferLayer.TextBoxes.DiscountedPriceText", "InGameComs.SurveyLayer.HeaderText.Text", "specialOffer.title.text", "specialOffer.mainText.text", "specialOffer.prompt.text"}},
+        {G::Screen, "ui_s_Upsell", {"messageScreen.header", "messageScreen.message", "messageScreen.callToAction.text", "messageScreen.prompt.text", "banner.prompt.text", "bigVideoScreen.prompt.text"}},
+        {G::Screen, "ui_c_LoadScreen", {"textOnlyTip.tipVis.FrameTop.Pos.title.text", "textOnlyTip.tipVis.tipText.Text", "clashTip.tipVis.title.Text", "clashTip.tipVis.tipText.Text", "controllerTip.tipVis.title.Text"}},
+        {G::Screen, "ui_c_LoadScreen", {"towerModule.nextOppText.textVis.Text", "towerModule.challengeBox.desc.text", "towerModule.modifiers.modifier#.itemVis.nameText", "towerModule.modifiers.modifier#.itemVis.descText"}},
+        {G::Screen, "ui_i_MatchPlayback", {"BaseScreen.Elements.BottomMessage.text"}},
+        {G::Screen, "ui_i_movelist", {"MoveListBaseLayer.Elements.CharText.Text"}},
+
+        // Multiverse, the rest of an event and a portal.
+        {G::Detail, "ui_s_Towers", {"eventDetails.eventLine#.event.Text", "eventDetails.eventLine#.rewardCount.Text", "rewardBox.chestReward#.chestText.Text",
+            "rewardBox.chestReward#.scoreText.Text", "rewardBox.chestReward#.scoreTextCenter.Text", "bonusBox.eventLine#.event.Text", "bonusBox.eventLine#.nameText.Text", "bonusBox.eventLine#.rewardCount.Text"}},
+        {G::Detail, "ui_s_Towers", {"goalVis.goalText.Text", "goalVis.goalPercent.goalPercentText.Text", "goalVis.goal#.goalText.towerRewardHeader.Text", "goalVis.goal#.goalText.towerReward.Text",
+            "goalVis.goal#.goalText.towerGoalText.Text", "legendaryReward.nameText.Text", "legendaryReward.rewardCount.Text", "guildBanner.FocusElement.missionText.Text",
+            "guildBanner.FocusElement.stageText.Text"}},
+        {G::Screen, "ui_s_Towers", {"groupSelect.typeModule.type#.typeColor.TextItem.Text", "groupSelect.timerModule.timer#.objectiveTextAnim.TextItem.Text"}},
     };
     return kGroups;
 }
@@ -110,6 +208,19 @@ bool selected_is_focus(const std::string& movie, const std::string& clip) {
             if (has_fragment(clip, cell)) return true;
     return (movie == "ui_s_TowersProgression" && has_fragment(clip, "ladderCells.Cell_#.playerCell")) ||
            (movie == "ui_s_ControllerConfig" && !contains(clip, "button"));
+}
+
+bool starts_hidden(const std::string& movie, const std::string& clip) {
+    static const std::set<std::string> kClips = {
+#include "hidden_clips.inc"
+    };
+    std::string key = movie + ":";
+    for (size_t i = 0; i < clip.size(); ++i) {
+        const bool digit = clip[i] >= '0' && clip[i] <= '9';
+        if (digit && key.back() == '#') continue;
+        key += digit ? '#' : clip[i];
+    }
+    return kClips.count(key) != 0;
 }
 
 bool is_private(const std::string& movie, const std::string& path) {

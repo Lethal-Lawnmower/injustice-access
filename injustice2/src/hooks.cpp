@@ -458,8 +458,9 @@ LRESULT WINAPI h_window_proc(HWND window, UINT message, WPARAM wide, LPARAM data
         if (!up) {
             if (was_open) menu_key(wide, repeated);
             else if (wide == VK_F2 && !repeated) may_open() ? open_menu() : refuse_menu();
+            else if (wide == VK_F3 && !repeated) g_reader.read_screen();
         }
-        if (!g_keys.pass(static_cast<unsigned>(wide), up, was_open || wide == VK_F2)) return 0;
+        if (!g_keys.pass(static_cast<unsigned>(wide), up, was_open || wide == VK_F2 || wide == VK_F3)) return 0;
     }
     return o_window_proc(window, message, wide, data);
 }
@@ -534,7 +535,7 @@ DWORD WINAPI tick_thread(void*) {
         log_fight(now);
         g_reader.set_health(g_fight.health[0], g_fight.health[1]);
         g_fight.view.scene = g_reader.in_scene();
-        if (!g_reader.is_fighting()) g_fight.view.live = false;
+        if (!g_reader.is_fighting()) g_fight.view.live = false;  // also in the fights behind the title screen
         static bool was_paused = false, was_scene = false;
         static uint32_t menus = 0;
         if (menus != g_reader.menus_over_fight() || !g_in_front) g_cues.pause(now);

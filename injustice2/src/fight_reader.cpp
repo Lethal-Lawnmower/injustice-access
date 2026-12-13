@@ -15,7 +15,7 @@ constexpr uintptr_t kInfoFighter = 0x20, kInfoIndex = 0x28, kInfoSerial = 0x2C, 
 constexpr uintptr_t kSerials = 0x43EC270;
 constexpr uint32_t kSerialCount = 0x1770;
 constexpr uintptr_t kFighterActor = 0x20, kFighterHealth = 0xA44, kActorLocation = 0xF8;
-constexpr uintptr_t kArenaSet = 0x418B7E0, kArenaLeftEnd = 0x418B7E8, kArenaAxis = 0x418B810;
+constexpr uintptr_t kArenaLeftEnd = 0x418B7E8, kArenaAxis = 0x418B810;
 constexpr uintptr_t kLeftLimit = 0x418B830, kRightLimit = 0x418B834;
 constexpr uint32_t kStatePlay = 7;  // GS_PLAY
 
@@ -44,9 +44,8 @@ FightRead read_fight() {
         if (read_bytes(info + kInfoMeter, &value, sizeof value) && std::isfinite(value)) out.meter[i] = value;
     }
 
-    uint8_t arena_set = 0;
     float origin[3], axis[3];
-    if (!read_bytes(slide + kArenaSet, &arena_set, 1) || !arena_set || !read_bytes(slide + kArenaLeftEnd, origin, sizeof origin) ||
+    if (!read_bytes(slide + kArenaLeftEnd, origin, sizeof origin) ||
         !read_bytes(slide + kArenaAxis, axis, sizeof axis) || !read_bytes(slide + kLeftLimit, &out.view.left, 4) ||
         !read_bytes(slide + kRightLimit, &out.view.right, 4))
         return out;

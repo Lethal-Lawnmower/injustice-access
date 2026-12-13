@@ -40,13 +40,31 @@ To remove: delete both and clear the launch option.
 Proton Experimental. The game accepts the stand-in `dinput8.dll`; Prism found Orca; all 17 hooks went in. Movies, texts and labels arrived with the
 expected names and paths, from the legal screen to the title. "PRESS ANY BUTTON" was sent to Orca. Game state 12, 0, then 2 while starting.
 
+## From the recorded demo fights, 2026-12-12 17:10 to 17:20
+
+The title screen starts fights of its own; the log holds seven. Learned and changed:
+
+- All label calls arrive; the 3220 calls through a handle (0xB2C570) end in `GotoAndPlay`. The demo fills texts without ever showing them.
+  The first build therefore said "MATCH REWARDS" and "FIRST HIT" there. Clips that begin on their `Off` frame now count as invisible until a label
+  shows them (`src/hidden_clips.inc`, made by `tools/hidden_clips.py`). `attractLogo` marks the demo: no fight speech or sounds in it.
+- State 7 is a fight. Round state stayed 0. Positions work: fighters start 250 apart as in Injustice 1, arena 0 to 3350. Health 1.0 is full.
+- In some arenas the "set" flag is 0, so it is no longer asked for; whether the limits are right there is open.
+- No health change, combo or damage call came in a demo, so those are still unproven.
+- `tests/replay_log.cpp` plays a log through the current reader. On this log it now says only "PRESS ANY BUTTON".
+
+## Screens
+
+79 movies, 68 with text or a cursor. The table grew from 142 to 349 fields, so every screen with text has its titles, messages or descriptions
+covered besides the items under the cursor. Not spoken by itself: column headers, button hints, currencies, frame data
+(`tools/coverage.py` lists them). **F3** reads everything readable on the current screen, these included. Not proven in the game.
+
 ## Only the running game can tell
 
 1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
 2. The round state of a running fight, the health and meter scales, the game state number (logged as `fight ...`).
 3. Whether blocked attacks reach the damage function, and distances for "close" and "far" (they are Injustice 1's).
 4. Whether `SetHealth` is called while paused. If so, F2 wrongly says "Pause the fight first" there.
-5. Whether Select and F2 do something in the game already.
+5. Whether Select, F2 and F3 do something in the game already.
 6. How it behaves in online play; not looked at.
 
 ## Next
