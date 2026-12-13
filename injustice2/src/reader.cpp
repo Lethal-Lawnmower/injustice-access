@@ -15,7 +15,7 @@ namespace {
 // The game sends several calls for one focus change; wait until they stop, but not for ever.
 constexpr uint32_t kSettleMs = 60, kMaxWaitMs = 250;
 constexpr uint32_t kGroupSettleMs = 200, kGroupMaxWaitMs = 1500;
-constexpr uint32_t kComboLostMs = 3000, kHealthSettleMs = 600, kMeterSettleMs = 300, kClashSettleMs = 120;
+constexpr uint32_t kComboLostMs = 3000, kHealthSettleMs = 600, kMeterSettleMs = 300, kClashSettleMs = 120, kPowerHeldMs = 1000;
 constexpr const char* kFigure = "StatTextInterface.Cell_";
 constexpr uint32_t kRepeatMs = 1500, kHoldMs = 450, kHistoryMs = 1000, kBoxClosedMs = 700;
 constexpr uint32_t kCountedMs = 700;      // a figure that counted up has stopped
@@ -481,7 +481,8 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
     if (is_ignored(m.name, path)) return;
     document_text(m, path, raw, now);
     Text& text = m.texts[path];
-    const std::wstring value = clean_text(raw);
+    // "@[Down][Away]" in some fighters' move highlights: the sign is not part of the move.
+    const std::wstring value = clean_text(raw.compare(0, 2, L"@[") == 0 ? raw.substr(1) : raw);
     if (starts_with(m.name, "ui_i_HUD_")) fight_text(m, path, value, now);  // also when nothing changed: two combos can be equal
     if (text.order && text.value == value) return;
     const bool existed = text.order != 0;
@@ -552,7 +553,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
             if (const auto text = m.texts.find(std::string("msgBoxAnim.navigationGroup.Pos.") + option); label == "genericbuildoff" && text != m.texts.end() && has_word(text->second.value)) box_closed_ = now;
     }
     if (starts_with(m.name, "ui_i_HUD_")) return fight_label(m, clip, label, now);
-    if (starts_with(m.name, "ui_i_GM_")) return power_label(m, clip, label);
+    if (starts_with(m.name, "ui_i_GM_")) return power_label(m, clip, label, now);
     if (changed && (is_shown_label(label) || starts_with(label, "genericbuildon"))) mark_groups(m, clip, true, now);
 
     if (changed && m.name == "ui_s_LootChestUnlock" && leaf(clip) == "gearModule") {  // details opened and closed
@@ -986,7 +987,7 @@ void Reader::fight_label(Movie& m, const std::string& clip, const std::string& l
     }
     if (m.name == "ui_i_HUD_Health" && leaf(clip) == "flawlessIndicator" && label == "redon") {  // the first of two life bars is gone
         const int side = clip.find("rightPlayer") != std::string::npos;
-        m.last_bar[side] = true;
+        m.last_bar[side] = bar_empty_[side] = true;
         if (options_.fight_messages && !in_lesson()) say(side == me() ? L"Your last life bar" : L"Opponent's last life bar", false);
         return;
     }
@@ -1008,10 +1009,15 @@ void Reader::fight_label(Movie& m, const std::string& clip, const std::string& l
     if (is_shown_label(label)) mark_groups(m, clip, true, now);
 }
 
-void Reader::power_label(Movie& m, const std::string& clip, const std::string& label) {
+void Reader::power_label(Movie& m, const std::string& clip, const std::string& label, uint32_t now) {
     if (clip == "_root" || clip.empty()) { m.side = label == "right" ? 2 : 1; return; }
     const std::wstring line = m.power.own(m.name, clip, label);  // also when silent: it keeps the state
     if (line.empty() || !is_fighting() || !options_.meter) return;
+    // Red Hood's power is a quick move: on and over again within half a second, up to thirty times in a match.
+    if (m.name == "ui_i_GM_RedHood" && m.side != options_.player) {
+        if (line == L"Power on") { m.power_since = now; return; }
+        if (line == L"Power over" && m.power_since) { m.power_since = 0; return; }
+    }
     if (m.side == options_.player) say(line, false);
     else if (m.power.switched()) say(L"Opponent: " + line, false);
 }
@@ -1086,7 +1092,8 @@ std::wstring Reader::fight_status() const {
         const std::wstring value = health_[side] >= 0 ? percent(health_[side]) : shown[side];
         if (value.empty()) continue;
         line.push_back((side == me() ? L"You " : L"Opponent ") + value);
-        if (hud && hud->last_bar[side]) line.back() += L" of the last bar";
+        if (hud && hud->last_bar[side] && bar_empty_[side] && health_[side] >= 0 && health_[side] < 0.005f) line.back() = side == me() ? L"Your first bar is empty" : L"Opponent's first bar is empty";
+        else if (hud && hud->last_bar[side]) line.back() += L" of the last bar";
     }
     if (const int bars = meter_bars(options_.player); bars >= 0) line.push_back(L"Meter " + std::to_wstring(bars) + (bars == 1 ? L" bar" : L" bars"));
     if (const int bars = meter_bars(3 - options_.player); bars >= 0) line.push_back(L"Opponent " + std::to_wstring(bars));
@@ -1108,6 +1115,7 @@ void Reader::tick(uint32_t now) {
         pending_ = {};
     }
     for (auto& [id, m] : movies_) {
+        if (m.power_since && now - m.power_since >= kPowerHeldMs) { m.power_since = 0; if (is_fighting()) say(L"Opponent: Power on", false); }
         if (m.opened && !pending_.active && now - m.opened >= kGroupSettleMs) {  // the cursor of a page that has just opened
             m.opened = 0;
             if (last_focus_movie_ != id) {

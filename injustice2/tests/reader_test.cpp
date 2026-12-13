@@ -184,6 +184,15 @@ int main() {
         g.reader.set_position_source([] { return std::wstring(L"Opponent right, close"); });
         g.reader.speech_button(true, g.now); g.wait(60); g.reader.speech_button(false, g.now);
         expect("speech button in a fight", {L"! Opponent right, close. You 75 percent, Opponent 50 percent, Meter 2 bars, Opponent 1, Time 89"});
+        g.use(3, "ui_i_HUD_Health");
+        g.label("HUDBase.top.leftPlayer.flawlessIndicator", "RedOn");
+        g.reader.set_health(0, 0.5f); said.clear();
+        g.reader.speech_button(true, g.now); g.wait(60); g.reader.speech_button(false, g.now);
+        expect("between the two life bars", {L"! Opponent right, close. Your first bar is empty, Opponent 50 percent, Meter 2 bars, Opponent 1, Time 89"});
+        g.reader.set_health(1, 0.5f); g.reader.set_health(0, 0.5f);
+        g.reader.speech_button(true, g.now); g.wait(60); g.reader.speech_button(false, g.now);
+        expect("the second life bar is empty", {L"! Opponent right, close. You 0 percent of the last bar, Opponent 50 percent, Meter 2 bars, Opponent 1, Time 89"});
+        g.reader.set_health(0.75f, 0.5f); g.wait(30);
         g.open(4, "ui_i_HUD_General");
         g.text("rightComboCounter.hitAmount.rightText.Text", L"2");
         g.text("rightComboCounter.damageAmount.rightText.Text", L"8.50%");
@@ -319,6 +328,12 @@ int main() {
         g.label(gimmick + "iconShake.iconGuts", "ActiveToFilling");
         g.label(gimmick + "meter", "TriggerFillReady");
         expect("opponent's power: on and over only", {L"Opponent: Power on", L"Opponent: Power over"});
+        fight("ui_i_GM_Superman", "ui_i_GM_RedHood");
+        g.use(3, "ui_i_GM_RedHood");
+        g.label(gimmick + "icon", "ReadyToActive"); g.wait(400); g.label(gimmick + "icon", "ActiveToReady"); g.wait(1200);
+        expect("Red Hood's power as a quick move is silent", {});
+        g.label(gimmick + "icon", "ReadyToActive"); g.wait(1200); g.label(gimmick + "icon", "ActiveToReady"); g.wait(100);
+        expect("Red Hood's power held", {L"Opponent: Power on", L"Opponent: Power over"});
         fight("ui_i_GM_BlackCanary", "ui_i_GM_WonderWoman");
         g.use(2, "ui_i_GM_BlackCanary");
         g.label(gimmick + "visualiserMaster", "UnavailableToLow");

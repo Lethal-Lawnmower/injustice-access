@@ -39,6 +39,21 @@ tries the guild page.
 `injustice2-v0.1.2` on GitHub and in the beta channel: guild cards, tutorial checklists, hero card positions, quieter tutorials, the Default button. Downloads checked against the catalog's
 checksums. Next: the user updates through the manager; what happens when typing a guild name is still to be found out.
 
+## Online matches as player 2, 2026-12-13 11:38 to 12:05 (user, 0.1.2: "Got multiple good matches.")
+
+Eight player matches against one opponent, after two fights against Black Adam. No crash. For the first time the user was player 2 online ("slots 8 9, here 0 1, own side 2"), with the
+side on Automatic: own fighter, hits, health, rewards and "You" were on the right side all the time. Search, match found, accept, rematch, rewards, new gear and "Your opponent has left
+the game" were all read.
+
+Fixed after 0.1.2, in the source only (reader tests, replay, build and 17 hook sites pass; not heard in the game, not released):
+
+- Red Hood's power is a quick move (median 0.4 s) and gave 160 times "Opponent: Power on", "Opponent: Power over". An opponent's is now said only when it lasts a second; 22 are left in the replay.
+- The speech button between the two life bars said "You 0 percent of the last bar", as if the fight was lost. Now "Your first bar is empty".
+- Move highlights of some fighters said "@" before the buttons ("@[Down][Away][FP]" in the game's text).
+- `tests/replay_log.cpp` now takes the player's side from the log.
+
+The typing test below was not made yet; Steam was still in Big Picture.
+
 ## Typing a guild name, 2026-12-13 11:26 (user, 0.1.2: "I can't type in the thing.")
 
 Steam runs in Big Picture here (`-uimode=4`), so the game hands the typing to Steam's overlay instead of opening its own box (see "Text entry" in engine-findings.md). The log has no

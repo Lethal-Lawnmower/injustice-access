@@ -30,6 +30,7 @@ public:
     using Options = SpeechOptions;
     explicit Reader(Say say) : sink_(std::move(say)) {}
     void set_options(const Options& options) { options_ = options; }
+    const Options& options() const { return options_; }
     // known: it is certain which fighter is the player's; online: the other one is moved by somebody else.
     void set_sides(bool known, bool online) { side_known_ = known; online_ = online; }
 
@@ -52,7 +53,10 @@ public:
     void cancel_speech_button() { button_used_ = true; }
     void set_position_source(std::function<std::wstring()> source) { position_ = std::move(source); }
     // Health from the game's memory: part of the fight's starting health, below 0 when unknown.
-    void set_health(float player1, float player2) { health_[0] = player1; health_[1] = player2; }
+    void set_health(float player1, float player2) {
+        health_[0] = player1; health_[1] = player2;
+        for (int side = 0; side < 2; ++side) if (health_[side] > 0.5f) bar_empty_[side] = false;  // the second bar is in place
+    }
 
     bool is_fighting() const { return fighting_ && !demo_; }
     bool demo() const { return demo_; }  // the fights behind the title screen
@@ -76,6 +80,7 @@ private:
         std::pair<float, float> scroll = {0, 0};     // the part of a long list that is on the screen, in percent
         std::wstring hint;                           // button hint under a price, said once
         uint32_t opened = 0;                         // a page loaded earlier was opened, see page_of
+        uint32_t power_since = 0;                    // an opponent's power that came on, not said yet
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
         int side = 0;                                // super meter and power display: whose it is
         PowerDisplay power;
@@ -103,7 +108,7 @@ private:
     void tick_groups(uintptr_t id, Movie& movie, uint32_t now);
     void fight_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
     void fight_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
-    void power_label(Movie& movie, const std::string& clip, const std::string& label);
+    void power_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
     void tick_fight(Movie& movie, uint32_t now);
     void say_combo(Combo& combo, int side);
     std::wstring clash_buttons(const Movie& movie) const;
@@ -160,6 +165,7 @@ private:
     std::vector<std::wstring> history_;  // the last interrupting speech and what followed it
     std::function<std::wstring()> position_;
     float health_[2] = {-1, -1};
+    bool bar_empty_[2] = {};  // the first bar is gone and the second has not been filled in yet
     int quarter_[2] = {4, 4};
     uint32_t quarter_since_[2] = {};
     bool demo_ = false, fighting_ = false, clash_open_ = false;

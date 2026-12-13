@@ -45,6 +45,15 @@ int main(int, char** argv) {
             if (raw != std::string::npos) reader.token_learned(wide(rest.substr(8, raw - 8)), wide(rest.substr(raw + 6, rest.size() - raw - 7)));
             continue;
         }
+        if (rest.compare(0, 6, "sides:") == 0) {  // "sides: slots 8 9, here 0 1, online 1, own side 2"
+            const size_t own = rest.find("own side "), online = rest.find("online ");
+            if (own == std::string::npos || online == std::string::npos) continue;
+            auto options = reader.options();
+            options.player = rest[own + 9] == '2' ? 2 : 1;
+            reader.set_options(options);
+            reader.set_sides(true, rest[online + 7] == '1');
+            continue;
+        }
         if (rest.size() < 7 || rest[5] != ' ') continue;
         const size_t bar = rest.find(" | ");
         const std::string name = rest.substr(6, bar == std::string::npos ? bar : bar - 6);
