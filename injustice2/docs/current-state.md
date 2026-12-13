@@ -2,6 +2,17 @@
 
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
+
+## Report from a Windows tester, 2026-12-13 (passed on by the user; mod version and screen reader not known yet)
+
+1. "it says the slot, but not what you already have in there" (customize). It can mean the loadouts or the places for gear; both changed:
+   a loadout is followed by "Equipped: ..." with the names the page shows; an ability slot with nothing in it says "Ability, empty".
+   Gear places emptied by the game also say "empty"; that case is not in any log. Tests and replay of all session logs pass:
+   only these lines are new. **Not heard in the game, not released.**
+2. "the menu items are being interrupted by 6 of 10, 7 of 10". **Not reproduced, not fixed.** In all our logs (Linux) item, description and
+   position are one line of speech ("GUILDS, ..., 7 of 10"), and Prism 0.18.4 gives NVDA and JAWS each line whole. Needed:
+   the tester's `injustice-access.log`, screen reader and mod version.
+
 ## Approvals
 
 - User, 2026-12-12: do the same early research and development as for Injustice 1 and carry over as much as possible.

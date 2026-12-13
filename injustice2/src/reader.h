@@ -94,6 +94,8 @@ private:
     bool is_gear_card(const Movie& m, const std::string& card) const;
     void say_cards(Movie& m, uint32_t now);
     std::wstring opponent_found(Movie& m) const;
+    bool gear_slot_empty(const Movie& m, const std::string& item) const;
+    void say_loadout(const Movie& m);
     std::wstring gear_slot(const Movie& m, const std::string& item) const;
     std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;

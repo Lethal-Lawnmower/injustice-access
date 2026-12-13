@@ -828,6 +828,35 @@ std::wstring Reader::gear_slot(const Movie& m, const std::string& item) const {
     return text != m.texts.end() && has_word(text->second.value) ? text->second.value : std::wstring();
 }
 
+// Nothing is worn there. Seen in logs: an ability slot called just "Ability", with its description emptied by the game.
+// For the other places: a name the game emptied, or only the name of the place and an emptied level. No log has that yet.
+bool Reader::gear_slot_empty(const Movie& m, const std::string& item) const {
+    const std::wstring slot = gear_slot(m, item);
+    const std::string cell = item + ".FocusElement.";
+    const bool ability = item.back() == '5' || item.back() == '6';
+    if (slot.empty() && !(ability && m.name == "ui_s_CAPCustomization" && starts_with(item, "BaseScreen.customizeMain.Sections.grid.Cell_"))) return false;
+    const auto same = [](const std::wstring& a, const std::wstring& b) {
+        return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](wchar_t x, wchar_t y) { return std::towlower(x) == std::towlower(y); });
+    };
+    const auto name = m.texts.find(cell + "gearName.Text"), rest = m.texts.find(cell + (ability ? "moveDesc.Text" : "rarityIcon.levelText"));
+    if (name == m.texts.end()) return false;
+    if (!has_word(name->second.value)) return true;
+    return rest != m.texts.end() && rest->second.value.empty() && same(name->second.value, ability ? L"Ability" : slot);
+}
+
+// Choosing a loadout: what is in it, which the page shows beside the list.
+void Reader::say_loadout(const Movie& m) {
+    const std::string grid = "BaseScreen.customizeMain.Sections.grid.Cell_";
+    if (m.name != "ui_s_CAPCustomization" || pending_.clips.empty() || !has_fragment(pending_.clips[0], "BaseScreen.loadoutModule.loadout#")) return;
+    std::vector<std::wstring> worn;
+    for (int i = 0; i < 8; ++i) {  // the ninth is the augment, which says only when it unlocks
+        const std::string cell = grid + std::to_string(i);
+        const auto name = m.texts.find(cell + ".FocusElement.gearName.Text");
+        if (name != m.texts.end() && has_word(name->second.value) && !gear_slot_empty(m, cell) && is_shown(m, name->first, cell)) worn.push_back(name->second.value);
+    }
+    if (!worn.empty()) say(L"Equipped: " + joined(worn), false);
+}
+
 // "MATCH FOUND": who it is, as far as the page tells. Once for each opponent.
 std::wstring Reader::opponent_found(Movie& m) const {
     const auto value = [&](const char* path) { const auto text = m.texts.find(path); return text != m.texts.end() && has_word(text->second.value) ? text->second.value : std::wstring(); };
@@ -924,7 +953,9 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         const auto entry = m.texts.find(item + ".FocusElement.inputField.fieldText");
         const auto kind = m.labels.find(item + ".FocusElement");
         if (entry != m.texts.end() && kind != m.labels.end() && kind->second == "inputon" && !line.empty() && !has_word(entry->second.value)) line.push_back(L"empty");
-        if (const std::wstring slot = gear_slot(m, item); !slot.empty() && !line.empty()) line.insert(line.begin(), slot);
+        const bool nothing_worn = gear_slot_empty(m, item);
+        if (const std::wstring slot = gear_slot(m, item); !slot.empty() && (nothing_worn || !line.empty())) line.insert(line.begin(), slot);
+        if (nothing_worn) line.push_back(L"empty");
         // Without a text there is only the place; which item it is comes from the card beside it, if any.
         const std::wstring position = position_of(m, item);
         const std::vector<std::wstring> states = states_of(m, item);
@@ -944,6 +975,7 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     if (m.name == "ui_s_Towers")  // conditions and rewards belong to this event, also when the last one had the same
         mark_groups(m, has_fragment(pending_.clips[0], "towerSelect.menuNav") ? "baseScreen.towerSelect.eventDetailsLocation.eventDetails" : "baseScreen.portalDetails", true, now);
     say(joined(parts), interrupt);
+    say_loadout(m);
 }
 
 // ---- fight ------------------------------------------------------------------

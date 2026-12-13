@@ -569,6 +569,23 @@ int main() {
         for (const char* cell : {"4", "7"}) { g.label(grid + cell + ".FocusElement", "BuildOn"); g.label(grid + cell, "GainFocus"); g.wait(1000); g.label(grid + cell, "LoseFocus"); }
         expect("gear: the part of the body first", {L"! Utility Belt, Gotham Defender's Belt, 1 of 2", L"! Shader, The Gotham Knight, 2 of 2"});
     }
+    {
+        Game g;  // reported from Windows, 2026-12-13: the place was said, but not what is in it
+        g.open(1, "ui_s_CAPCustomization");
+        const std::string grid = "BaseScreen.customizeMain.Sections.grid.Cell_", loadout = "BaseScreen.loadoutModule.loadout";
+        for (const char* clip : {"BaseScreen", "BaseScreen.customizeMain.Sections", "BaseScreen.loadoutModule"}) g.label(clip, "BuildOn");
+        for (int i = 1; i < 4; ++i) g.text(loadout + std::to_string(i) + ".loadoutText.Text", (L"Loadout " + std::to_wstring(i)).c_str());
+        const auto gear = [&](int cell, const wchar_t* name) { g.text(grid + std::to_string(cell) + ".FocusElement.gearName.Text", name); };
+        gear(0, L"Cowl"); gear(1, L""); gear(5, L"Ability"); gear(6, L"Depth Charge"); gear(7, L"The Gotham Knight"); gear(8, L"Augments unlocks at LVL 30");
+        for (const char* cell : {"5", "6"}) g.text(grid + cell + ".FocusElement.moveDesc.Text", L"");
+        g.label(loadout + "1", "GainFocus");
+        g.wait(1000);
+        expect("loadout: what is in it", {L"! Loadout 1, 1 of 3", L"Equipped: Cowl, Depth Charge, The Gotham Knight"});
+        g.label(loadout + "1", "LoseFocus");
+        g.text("calloutVis.callouts.callout_1.calloutText.Text", L"Torso");
+        for (const char* cell : {"1", "5", "6"}) { g.label(grid + cell, "GainFocus"); g.wait(500); g.label(grid + cell, "LoseFocus"); }
+        expect("gear places with nothing in them", {L"! Torso, empty", L"! Ability, empty, 2 of 5", L"! Depth Charge, 3 of 5"});
+    }
     // Tutorials: written from the program and the movies, not from a log.
     {
         Game g;
