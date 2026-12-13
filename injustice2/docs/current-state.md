@@ -34,6 +34,11 @@ notes, the benchmark question and result. No crash. Combo lessons, practice and 
 `injustice2-v0.1.1` on GitHub and in the beta channel: `[Away]`, guild pages, item counts. Downloads checked against the catalog's checksums. Next: the user updates through the manager and
 tries the guild page.
 
+## Release 0.1.2, 2026-12-13
+
+`injustice2-v0.1.2` on GitHub and in the beta channel: guild cards, tutorial checklists, hero card positions, quieter tutorials, the Default button. Downloads checked against the catalog's
+checksums. Next: the user updates through the manager; what happens when typing a guild name is still to be found out.
+
 ## Guild pages, 2026-12-13 (user: "Found a screen that doesn't read. The guild creation screen."; 0.1.0 from the mod manager)
 
 The installation through the manager worked: files in place, mod loaded, a whole session logged. Two causes, both fixed after 0.1.0, replayed, not yet heard:
