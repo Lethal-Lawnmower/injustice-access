@@ -32,3 +32,5 @@ The tool is `amm-author` (0.31.0 from the manager's release v2.0.14). It and the
 After unpacking the tool, `chmod +x amm-author tools/gh`: without the second one it reports "Couldn't verify whether ... is public".
 
 Publishing needs the user's approval each time.
+
+When `index publish` says the remote refused the push, the commit exists locally: check it, then `git -c credential.helper='!gh auth git-credential' push origin main` in the catalog checkout.
