@@ -27,6 +27,17 @@ notes, the benchmark question and result. No crash. Combo lessons, practice and 
 - Wrong in 0.1.0: `[Away]` was spoken as "Left". The game turns it into `[TowardsRight]` (left side) or `[TowardsLeft]` (right side), not into an `Away...` token as assumed. Fixed after
   the release: always "Away". The log confirms the arrows: on the left side `[Towards]` is TowardsLeft, drawn to the right.
 
+## Guild pages, 2026-12-13 (user: "Found a screen that doesn't read. The guild creation screen."; 0.1.0 from the mod manager)
+
+The installation through the manager worked: files in place, mod loaded, a whole session logged. Two causes, both fixed after 0.1.0, replayed, not yet heard:
+
+- The first three boxes of `createGuild.grid` (`InputOn`) were dropped whole as typed text. Now title and content are spoken, "empty" when nothing is in them. The content is still not
+  logged (`is_guild_entry`), chat neither spoken nor logged. What the three titles say is unknown, because 0.1.0 did not log them.
+- `ui_s_Guilds` and `ui_s_Inventory` count as closed until their root gets a label, and the game never plays one there. All titles and info texts of both were silent. Now "JOIN GUILD, YOU ARE
+  CURRENTLY NOT IN A GUILD...", "CREATE GUILD", and in the gear pages "75 ITEMS", "7 / 60 ITEMS". Other pages with such a root do get their label in the logs, or were never opened.
+
+Not seen: typing into a box, the banner editor, the page of one's own guild.
+
 ## Installed here
 
 **Removed on 2026-12-13** (user: "Yeah, remove the mod so I can test it from the manager."): files deleted, launch option cleared with Steam closed. Only

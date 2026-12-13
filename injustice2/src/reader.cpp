@@ -908,6 +908,9 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         }
         const std::vector<std::wstring> context = move_context(m, item);
         line.insert(line.begin(), context.begin(), context.end());
+        const auto entry = m.texts.find(item + ".FocusElement.inputField.fieldText");
+        const auto kind = m.labels.find(item + ".FocusElement");
+        if (entry != m.texts.end() && kind != m.labels.end() && kind->second == "inputon" && !line.empty() && !has_word(entry->second.value)) line.push_back(L"empty");
         if (const std::wstring slot = gear_slot(m, item); !slot.empty() && !line.empty()) line.insert(line.begin(), slot);
         // Without a text there is only the place; which item it is comes from the card beside it, if any.
         const std::wstring position = position_of(m, item);

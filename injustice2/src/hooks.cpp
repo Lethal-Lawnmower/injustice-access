@@ -237,10 +237,11 @@ void on_text(uintptr_t element, const wchar_t* value) {
     const bool paused_by = g_fight.state == 7 && at.path.find("bottomLeftMsg.message") != std::string::npos;
     // One of the profile figures is the name of another player.
     const bool figure = at.path.find("StatTextInterface.Cell_") != std::string::npos && at.path.find("value.ValueText") != std::string::npos;
-    const bool account_name = paused_by || figure || is_account_name(at.path);
+    const bool guild_entry = is_guild_entry(at.path);
+    const bool account_name = paused_by || figure || is_account_name(at.path) || guild_entry;
     if (account_name) {
         const std::string value = to_utf8(clean_text(text));
-        if (!value.empty() && !g_public.count(value)) speech::hide_in_log(figure ? ": " + value : value);
+        if (value.size() > (guild_entry ? 2 : 0) && !g_public.count(value)) speech::hide_in_log(figure ? ": " + value : value);
     }
     else if (g_public.size() < 20000) g_public.insert(to_utf8(clean_text(text)));  // fighters stand in fields for names too
     if (!account_name && is_new(at.movie, at.path, to_utf8(text))) log_write("text  %s | %s = \"%s\"", movie.c_str(), at.path.c_str(), to_utf8(text).c_str());

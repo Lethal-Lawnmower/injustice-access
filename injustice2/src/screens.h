@@ -32,6 +32,7 @@ bool selected_is_focus(const std::string& movie, const std::string& clip);
 bool is_ignored(const std::string& movie, const std::string& path);
 // What the player types, and chat: neither spoken nor logged.
 bool is_typed(const std::string& path);
+bool is_guild_entry(const std::string& path);
 // Names of accounts: spoken where the cursor is, as the game shows them, but never logged.
 bool is_account_name(const std::string& path);
 // Clips that begin invisible, on their "Off" frame. The whole movie is "_root".

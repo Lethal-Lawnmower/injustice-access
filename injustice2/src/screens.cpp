@@ -267,7 +267,11 @@ bool waits_for_parent(const std::string& movie, const std::string& clip) {
     return kParts.count(list_key(movie, clip)) != 0;
 }
 
+// Boxes of the guild pages: name, tag and so on. Spoken, because the player has to check them, but not logged.
+bool is_guild_entry(const std::string& path) { return contains(path, "Guild.grid.Cell_") && contains(path, ".inputField.fieldText"); }
+
 bool is_typed(const std::string& path) {
+    if (contains(path, "Guild.grid.Cell_") && contains(path, ".inputField.")) return false;
     for (const char* part : {"chatEntry", "ChatInterfaceElement.", "chatText", "setChatText", "inputText", "inputField", "assword", "mail"})
         if (contains(path, part)) return true;
     return false;

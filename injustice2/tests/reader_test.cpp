@@ -780,6 +780,26 @@ int main() {
         g.label("msgBoxAnim", "genericBuildOff"); g.wait(1500);
         expect("box closed: back on the line", {L"! QUIT, 2 of 2", L"! Quit? NO", L"QUIT, 2 of 2"});
     }
+    {
+        Game g;
+        g.open(1, "ui_s_Guilds");
+        const std::string cell = "baseScreen.createGuild.grid.Cell_";
+        for (int i = 0; i < 2; ++i) {
+            const std::string own = cell + std::to_string(i) + ".FocusElement";
+            g.label(own, "InputOn");
+            g.text(own + ".inputField.titleText", i ? L"GUILD TAG" : L"GUILD NAME");
+            g.text(own + ".inputField.fieldText", L"");
+        }
+        g.label("", "On");
+        g.label("baseScreen.createGuild", "BuildOn");
+        g.label(cell + "0", "GainFocus");
+        g.wait(600);
+        g.text(cell + "0.FocusElement.inputField.fieldText", L"Night Owls");
+        g.wait(600);
+        g.label(cell + "0", "LoseFocus"); g.label(cell + "1", "GainFocus"); g.wait(600);
+        expect("guild: boxes to fill in", {L"! GUILD NAME, empty, 1 of 2", L"! Night Owls", L"! GUILD TAG, empty, 2 of 2"});
+        if (is_typed("_root." + cell + "0.FocusElement.inputField.titleText") || !is_typed("chat.FocusElement.inputBox.inputText") || !is_guild_entry("_root." + cell + "0.FocusElement.inputField.fieldText")) { ++failed; std::puts("FAIL guild: what is private"); }
+    }
     {   // online as player 2; as logged 2026-12-13
         Game g;
         Reader::Options second;
