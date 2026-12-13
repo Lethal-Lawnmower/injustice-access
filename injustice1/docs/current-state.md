@@ -338,3 +338,9 @@ finds ladders too long for now, so do not ask for a whole one.
 - **Next**: with Steam closed, the user installs 0.1.1 (beta) in the manager; then read `injustice-access.log`.
 - Open offer: X on the ladder list spins through about twelve ladders in a second; stay quiet and read only the last one.
 - To check: leaderboards speak the title and column names; whether there were rows to read is unknown.
+
+### Manager description, 2026-12-12
+
+- User asked for a professional description in the manager, to see it first, then: "keep it a little more concise, but yes".
+  The shortened text was published in the catalog; the release itself is unchanged.
+- User was surprised that 0.1.1 was already in the manager. Ask plainly before every publication, also of test builds.
