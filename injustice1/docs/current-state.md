@@ -2,6 +2,14 @@
 
 Updated 2026-12-13.
 
+## Coverage sweep, 2026-12-13 (user: "do a heavy sweep like we did with Injustice 2")
+
+Every text field of every interface movie compared with the mod: [coverage.md](coverage.md). New: legal lines, account pages and
+terms, pop-up titles, counters, clock, lives and prompts of the tutorial and S.T.A.R. Labs, hits in practice, boosts, most online texts.
+New files: `src/widgets.cpp`, `src/labels.h`, and `src/paged_document.*`, which Injustice 2 now uses too for its licence text. Model tests
+of both games, replay of 14 logs (only wanted additions), both builds, load test and Injustice 2 site test pass.
+**Not heard in the game, not released.** Next: the user's yes for a release, then the list "To check in the game" there.
+
 ## Story minigames, 2026-12-13 (user: "Do a heavy pass on story mode QTE events")
 
 All seven worked out from the files: `story-minigames.md`. Fixed in the source: silent first minigame, repeated buttons,
@@ -120,7 +128,8 @@ not seen in the game.
 | Archives | category, item, cost, position | Log for Extras, else Built |
 | Store | item, description, price | Built |
 | Online lists, rooms, pop-ups, WB ID | row, columns, labels | Built |
-| Practice damage numbers, mission counters, subtitles, credits | - | not spoken |
+| Legal lines, terms, practice damage, mission counters, clock and lives, online popups and King of the Hill | see `coverage.md` | Built |
+| Subtitles, credits | - | not spoken |
 
 ## User decision, 2026-12-12: speech button
 

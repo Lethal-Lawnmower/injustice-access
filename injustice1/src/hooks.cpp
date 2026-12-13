@@ -66,7 +66,7 @@ FightRead g_fight;  // what the last tick saw
 
 template <typename Char>
 bool read_string(uintptr_t address, std::basic_string<Char>& out) {
-    constexpr size_t kMax = 4096;
+    constexpr size_t kMax = 1 << 20;  // the terms of the Warner Bros. account come as one text
     out.clear();
     while (out.size() < kMax) {
         // Stay inside one page per read so a string at the end of a mapping works.

@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "paged_document.h"
 #include "power.h"
 #include "speech_options.h"
 
@@ -21,8 +22,6 @@ namespace ija {
 
 // Whether a field of a move list row belongs to what the row is now.
 bool move_field_shown(const std::map<std::string, std::string>& labels, const std::string& path);
-// A long text in parts of a few sentences.
-std::vector<std::wstring> document_parts(const std::wstring& raw);
 
 class Reader {
 public:
@@ -138,7 +137,6 @@ private:
     void document_label(const Movie& movie, const std::string& clip, const std::string& label, bool changed, uint32_t now);
     bool document_scrolled(const Movie& movie, const std::string& method, uint32_t now);
     void tick_document(const Movie& movie, uint32_t now);
-    std::wstring document_part() const;
     bool read_document();
     void repeat();
     int me() const { return options_.player - 1; }
@@ -153,7 +151,8 @@ private:
     bool side_known_ = false, online_ = false;
     static constexpr int kLessonSteps = 5;
     struct { uint32_t steps_due = 0; std::wstring steps_said, result_text; int result = -1; } lesson_;
-    struct { std::wstring raw; std::vector<std::wstring> parts; size_t at = 0; uint32_t due = 0, scrolled = 0, moved = 0; } document_;
+    PagedDocument document_;
+    uint32_t document_due_ = 0;
     struct { uint32_t recorder_due = 0, frames_due = 0; bool recording = false; } practice_;
     bool moves_due_ = false;
     std::vector<std::string> last_clips_;  // what was last said to have the cursor

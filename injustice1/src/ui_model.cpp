@@ -6,6 +6,7 @@
 #include <cwctype>
 #include <set>
 
+#include "labels.h"
 #include "screens.h"
 
 namespace ija {
@@ -27,13 +28,6 @@ constexpr uint32_t kComboSettleMs = 1000;
 constexpr uint32_t kDetailFollowsMs = 700;
 // A screen that opens right after a message must not cut that message off.
 constexpr uint32_t kMessageGraceMs = 4000;
-
-std::string normalized(const std::string& label) {
-    std::string out;
-    for (char c : label)
-        if (c != '_') out += (c >= 'A' && c <= 'Z') ? char(c + 32) : c;
-    return out;
-}
 
 std::string lower(std::string s) {
     for (char& c : s) if (c >= 'A' && c <= 'Z') c += 32;
@@ -93,16 +87,6 @@ std::string leaf(const std::string& path) { return path.substr(path.rfind('.') +
 std::string parent(const std::string& path) {
     const size_t dot = path.rfind('.');
     return dot == std::string::npos ? std::string() : path.substr(0, dot);
-}
-
-// Frame labels after which a clip no longer shows its contents.
-bool is_hidden_label(const std::string& label) {
-    const std::string n = normalized(label);
-    return n == "off" || n == "snapoff" || n == "fadeaway" || starts_with(n, "buildoff");
-}
-bool is_shown_label(const std::string& label) {
-    const std::string n = normalized(label);
-    return starts_with(n, "buildon") || n == "on" || n == "trigger" || n == "show";
 }
 
 // Frames where "built on" is how this clip shows focus, not a screen opening.
@@ -443,6 +427,7 @@ void UiModel::text_set(uintptr_t id, const std::string& raw_path, const std::wst
     const std::string path = canonical(raw_path);
     if (is_duplicate_field(path)) return;
     Movie& movie = movies_[id];
+    terms_text(movie, path, raw, now);
     Text& text = movie.texts[path];
     const std::wstring value = clean_text(raw);
     // Before the check for changes: two combos can have the same numbers.
@@ -458,10 +443,12 @@ void UiModel::text_set(uintptr_t id, const std::string& raw_path, const std::wst
     if (ends_with(path, ".percent")) text.order |= 0x80000000;  // after the name of the option
 
     if (is_screen_message(movie.name, path)) {
-        if (has_letter_or_digit(value)) say_(value, false);
+        // The save warning replaces the legal text before it, which takes a minute to read.
+        if (has_letter_or_digit(value)) say_(value, movie.name == "ui_s_legal");
         return;
     }
 
+    widget_text(movie, path, value);
     group_text_changed(movie, path, now);
 
     if (pending_.movie == id && pending_.kind != Pending::Kind::None) {
@@ -541,6 +528,7 @@ void UiModel::label_played(uintptr_t id, const std::string& raw_clip, const std:
             if (after != before && !after.empty()) say_(joined(after), true);
         }
         sequence_label(movie, clip, label);
+        widget_label(movie, clip, label, now);
         group_label_played(movie, clip, label, changed, now);
     }
     if (clip == movie.panel && is_shown_label(label)) movie.panel.clear();  // opened again
@@ -608,7 +596,9 @@ void UiModel::label_played(uintptr_t id, const std::string& raw_clip, const std:
 
 void UiModel::function_called(uintptr_t id, const std::string& path, uint32_t now) {
     const size_t dot = path.rfind('.');
-    if (path.substr(dot == std::string::npos ? 0 : dot + 1) == "PlayBuildOnGeneric")
+    const std::string method = path.substr(dot == std::string::npos ? 0 : dot + 1);
+    if (const auto movie = movies_.find(id); movie != movies_.end() && terms_scrolled(movie->second, method, now)) return;
+    if (method == "PlayBuildOnGeneric")
         pending_ = {Pending::Kind::Popup, id, now, now, {}};
 }
 
@@ -744,8 +734,14 @@ void UiModel::announce_popup(Movie& movie, const std::string& part) {
         if (starts_with(entry.first, part) && !is_button_glyph(entry.first) &&
             has_letter_or_digit(entry.second.value))
             texts.push_back(&entry);
-    // Message first, then the answers.
-    auto rank = [](const std::string& path) { return lower(path).find("option") != std::string::npos ? 1 : 0; };
+    // A box without a title keeps the field for it.
+    for (const auto& [clip, label] : movie.labels)
+        if (ends_with(clip, "FrameTop.Pos") && normalized(label) == "titleoff")
+            std::erase_if(texts, [&](auto* entry) { return starts_with(entry->first, clip + "."); });
+    // Title, message, then the answers.
+    auto rank = [](const std::string& path) {
+        return lower(path).find("option") != std::string::npos ? 1 : path.find("FrameTop.Pos.title") != std::string::npos ? -1 : 0;
+    };
     std::sort(texts.begin(), texts.end(), [&](auto* a, auto* b) {
         const int ra = rank(a->first), rb = rank(b->first);
         return ra != rb ? ra < rb : a->second.order < b->second.order;
@@ -799,15 +795,19 @@ void UiModel::group_label_played(Movie& movie, const std::string& clip, const st
 std::vector<std::wstring> UiModel::take_group(Movie& movie, size_t index, bool new_item) {
     const TextGroup& group = text_groups()[index];
     if (*group.gate) {
-        const auto gate = std::find_if(movie.labels.begin(), movie.labels.end(), [&](const auto& entry) { return is_gate(entry.first, group); });
-        if (gate == movie.labels.end() || is_hidden_label(gate->second) || !starts_with(normalized(gate->second), group.gate_state)) return {};
+        const bool open = std::any_of(movie.labels.begin(), movie.labels.end(), [&](const auto& entry) {
+            return is_gate(entry.first, group) && !is_hidden_label(entry.second) && starts_with(normalized(entry.second), group.gate_state); });
+        if (!open) return {};
     }
     const auto visible = [&](const std::string& path) {
+        bool built = !group.built;
         for (std::string clip = parent(path); !clip.empty(); clip = parent(clip)) {
             const auto label = movie.labels.find(clip);
-            if (label != movie.labels.end() && is_hidden_label(label->second)) return false;
+            if (label == movie.labels.end()) continue;
+            if (is_hidden_label(label->second)) return false;
+            built = built || is_shown_label(label->second);
         }
-        return true;
+        return built;
     };
     if (*group.needs && std::none_of(movie.texts.begin(), movie.texts.end(), [&](const auto& entry) {
             return find_fragment(entry.first, group.needs) != std::string::npos && has_letter_or_digit(entry.second.value); }))
@@ -883,6 +883,11 @@ std::vector<std::wstring> UiModel::take_group(Movie& movie, size_t index, bool n
             if (starts_with(state, "completed") || state == "taskcomplete") { value += L", completed"; break; }
         }
         out.push_back(value);
+    }
+    if (*group.between && !out.empty()) {
+        std::wstring line = out[0];
+        for (size_t i = 1; i < out.size(); ++i) line += group.between + out[i];
+        out = {line};
     }
     if (*group.lead && !out.empty())
         for (const auto& [path, text] : movie.texts)
@@ -1190,6 +1195,7 @@ void UiModel::speech_button(bool down, uint32_t now) {
     if (button_used_ || (!released && !(down && held))) return;
     button_used_ = true;
     const std::wstring status = fighting_ && !held ? fight_status() : std::wstring();
+    if (status.empty() && read_terms()) return;
     if (status.empty()) repeat();
     else sink_(status, true);
 }
@@ -1198,6 +1204,7 @@ void UiModel::tick(uint32_t now) {
     tick_health(now);
     for (auto& [id, movie] : movies_) {
         tick_groups(id, movie, now);
+        tick_widgets(movie, now);
         tick_clash(movie, now);
         tick_combos(movie, now);
     }

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "paged_document.h"
 #include "speech_options.h"
 #include "text.h"
 
@@ -53,8 +54,17 @@ private:
     // ends the betting with the same labels as a bet.
     struct Clash { bool open = false, ask = false, own_bet = false, other_bet = false, own_hit = false, other_hit = false; uint32_t last = 0; };
     struct Combo { std::wstring hits, damage; uint32_t last = 0; };
+    // widgets.cpp. "due" is when something changed, 0 for nothing to say.
+    struct Widgets {
+        int seconds = -1;        // last value of the mission clock
+        int lives[2] = {-1, -1};  // last spoken
+        uint32_t timer_due = 0, lives_due = 0, result_due = 0, hits_due = 0, terms_due = 0;
+        std::vector<std::wstring> hits;  // practice mode: "MID 5%"
+        PagedDocument terms;
+    };
     struct Movie {
         std::string name;
+        Widgets widgets;
         std::map<std::string, Text> texts;
         std::map<std::string, std::string> labels;   // last frame label per clip
         std::map<std::string, std::wstring> spoken;  // group fields: what was last spoken
@@ -94,6 +104,13 @@ private:
     std::vector<std::wstring> take_group(Movie& movie, size_t index, bool new_item = false);
     void tick_groups(uintptr_t id, Movie& movie, uint32_t now);
     void sequence_label(Movie& movie, const std::string& clip, const std::string& label);
+    void widget_text(Movie& movie, const std::string& path, const std::wstring& value);
+    void widget_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
+    void tick_widgets(Movie& movie, uint32_t now);
+    void tick_lives(Movie& movie);
+    void terms_text(Movie& movie, const std::string& path, const std::wstring& raw, uint32_t now);
+    bool terms_scrolled(Movie& movie, const std::string& method, uint32_t now);
+    bool read_terms();
     bool card_label(Movie& movie, const std::string& clip, const std::string& label);
     static std::vector<std::wstring> card_row(const Movie& movie, int first);
     void combo_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);

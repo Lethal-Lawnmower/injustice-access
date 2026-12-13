@@ -149,6 +149,7 @@ that are not obvious there:
 - Online lists share one cursor (`focusGroup.focusN`) for the list that is built on.
 - `ui_c_text_entry_box` shows typed text in `dynamic_text.messaging`, which can be a
   password: never logged or spoken.
+- Legal pages, tutorial and mission displays, online screens: `coverage.md`.
 - Story minigames, the Joker's card game included: `story-minigames.md`.
 - Runtime, third build: fighter select lists play `single_on` on used places and `off` on
   unused ones; archive cells get a `lockState` each; gameplay options put their value in

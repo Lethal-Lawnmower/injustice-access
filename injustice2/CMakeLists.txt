@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Everything that does not depend on the game is shared with Injustice 1.
 set(FIRST ${CMAKE_CURRENT_SOURCE_DIR}/../injustice1)
 file(GLOB MINHOOK ${FIRST}/third_party/minhook/src/*.c ${FIRST}/third_party/minhook/src/hde/hde64.c)
-set(SHARED_SOURCES main log speech text fight_cues tones audio settings settings_menu)
+set(SHARED_SOURCES main log speech text paged_document fight_cues tones audio settings settings_menu)
 list(TRANSFORM SHARED_SOURCES REPLACE "(.+)" "${FIRST}/src/\\1.cpp")
 add_library(dinput8 SHARED src/hooks.cpp src/crash_log.cpp src/reader.cpp src/lessons.cpp src/document.cpp src/move_list.cpp src/practice.cpp src/screens.cpp src/power.cpp src/fight_reader.cpp src/dinput8.def ${SHARED_SOURCES} ${MINHOOK})
 # This game's own headers come first; "screens.h" and "fight_reader.h" exist twice.

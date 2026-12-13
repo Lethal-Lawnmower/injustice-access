@@ -95,7 +95,7 @@ int main() {
     expect({L"YES, 1 of 2"}, "moving between the answers");
     // Screens found by reverse engineering; paths and labels as in the game's scripts.
     const auto label = [&](int id, const std::string& c, const char* l, uint32_t t) { m.label_played(id, c, l, t); };
-    const auto text = [&](int id, const std::string& c, const wchar_t* v, uint32_t t) { m.text_set(id, c, v, t); };
+    const auto text = [&](int id, const std::string& c, const std::wstring& v, uint32_t t) { m.text_set(id, c, v, t); };
     m.movie_opened(8, "ui_s_MainMenu");
     const std::string after = "_root.RematchBars.MenuVisiblity.MenuBar.MenuItemNav";
     text(8, after + "1.Spacer.MenuItem.Text", L"RETRY", 12000); text(8, after + "2.Spacer.MenuItem.Text", L"SELECT A NEW FIGHTER", 12000);
@@ -273,7 +273,7 @@ int main() {
     // As logged on 2026-12-12 (run 9): both mission results are filled in at the start.
     m.movie_opened(30, "ui_i_ScenarioWidgets"); text(30, "_root.results.failure.text", L"MISSION UNSUCCESSFUL", 130000); m.tick(130400); expect({}, "mission start does not announce failure");
     label(30, "_root.results", "Success_BuildOn", 131000); text(30, "_root.leftMessage.messageContainer.message.text", L"Challenge Complete", 131000); label(30, "_root.leftMessage.messageContainer", "BuildOn", 131000); m.tick(131400);
-    expect({L"Challenge Complete"}, "mission won");
+    expect({L"Challenge Complete"}, "a challenge of the mission"); label(30, "_root.results.success.Star_Rating", "Stars2", 131500); m.tick(131950); expect({L"Mission successful, 2 stars"}, "mission won"); m.tick(133000); expect({}, "result once");
     m.movie_opened(31, "ui_i_ScenarioWidgets"); text(31, "_root.results.failure.text", L"MISSION UNSUCCESSFUL", 132000); label(31, "_root.results", "Failure_BuildOn", 133000); m.tick(133400); expect({L"MISSION UNSUCCESSFUL"}, "mission lost");
     m.movie_opened(32, "ui_i_HealthHUD"); text(32, "_root.rightClashResults.title.text", L"CLASH TIED", 134000); text(32, "_root.rightClashResults.desc.text", L"", 134000); label(32, "_root.rightClashResults", "BuildOn", 134000); m.tick(134400);
     expect({L"CLASH TIED"}, "a tied clash has no winner");
@@ -305,5 +305,53 @@ int main() {
     m.movie_opened(51, "ui_ps_LadderSelect");
     for (int i = 0; i < 3; ++i) text(51, "_root.ListSelect.LadderLines.LineItem_" + std::to_string(i) + ".LeftText.Text", i ? L"HEROES ONLY" : L"CLASSIC", 141000);
     label(51, "_root.ListSelect.LadderLines.LineItem_1", "GainFocus", 141000); m.tick(141400); expect({L"HEROES ONLY, 2 of 3"}, "place in the ladder list");
+    // Sweep of 2026-12-13, shapes from the scripts and, where a log had them, from the logs.
+    const std::string sw = "_root.";
+    m.movie_opened(60, "ui_s_legal"); text(60, "legal.varLine1", L"Game \u00A9 2013.", 150000); text(60, "legal.varLine2", L"DC LOGO.", 150000); m.tick(150300); expect({L"Game \u00A9 2013. DC LOGO."}, "copyright lines");
+    text(60, sw + "saveWarning.message.text", L"This game saves.", 155000); expect({L"This game saves."}, "save warning");
+    m.movie_opened(61, "ui_s_WBID");
+    text(61, sw + "mainMenu.titleText.text", L"WBID", 156000); text(61, sw + "mainMenu.bodyText.text", L"About it.", 156000); text(61, sw + "legal.nav.text", L"[A] ACCEPT  [B] DECLINE", 156000);
+    text(61, sw + "create.nav.text", L"[A] EDIT FIELD  [B] CANCEL  [Start] CREATE ACCOUNT", 156000); text(61, sw + "create.titleText.text", L"CREATE", 156000); m.tick(156400); expect({}, "account pages are silent while they load");
+    label(61, sw + "mainMenu", "BuildOn", 157000); m.tick(157300); expect({L"WBID, About it."}, "account page when it opens"); label(61, sw + "mainMenu", "BuildOff", 157500);
+    const std::wstring first(600, L'a'), second(600, L'b');
+    text(61, sw + "legal.mainText.text", first + L"\n" + second, 158000); m.tick(158600); expect({}, "terms wait for their page");
+    label(61, sw + "legal", "BuildOn", 159000); m.tick(159250); expect({L"[A] ACCEPT [B] DECLINE"}, "terms: buttons first"); m.tick(159500); expect({L"Part 1 of 2. " + first}, "terms: first part");
+    for (uint32_t t = 160000; t < 160500; t += 100) m.function_called(61, sw + "legal.ScrollLegalDown", t);
+    expect({L"Part 2 of 2. " + second}, "terms: one push, one part");
+    m.function_called(61, sw + "legal.ScrollLegalDown", 162000); expect({L"End of the document"}, "terms: end"); m.function_called(61, sw + "legal.ScrollLegalUp", 163000); said.clear();
+    press(164000, 90); expect({L"Part 1 of 2. " + first, second}, "terms: speech button reads on");
+    label(61, sw + "legal", "BuildOff", 165000); label(61, sw + "create", "BuildOn", 165100); m.tick(165400); expect({L"CREATE", L"[Start] CREATE ACCOUNT"}, "create page with its own button"); m.movie_closed(61);
+    m.movie_opened(62, "ui_c_msg_box_med"); text(62, sw + "msgBoxAnim.mainText.message", L"Connection lost.", 166000); label(62, sw + "msgBoxAnim.FrameTop.Pos", "TitleOn", 166000); text(62, sw + "msgBoxAnim.FrameTop.Pos.title.text", L"ERROR", 166000);
+    m.function_called(62, sw + "msgBoxAnim.PlayBuildOnGeneric", 166010); m.tick(166100); expect({L"ERROR. Connection lost."}, "pop-up title first");
+    text(62, sw + "msgBoxAnim.mainText.message", L"Connection lost. 9", 167000); m.tick(167400); expect({}, "counting down in a pop-up is silent"); m.movie_closed(62);
+    // Tutorial and S.T.A.R. Labs displays
+    m.movie_opened(63, "ui_i_ScenarioWidgets"); const std::string range = sw + "rangeCounter.rangeCounterAnim";
+    text(63, range + ".counter.score.text", L"0", 170000); text(63, range + ".counter.total.text", L"3", 170000); m.tick(170300); expect({}, "counter before it is shown");
+    label(63, range, "BuildOn", 171000); m.tick(171300); expect({L"0 of 3"}, "counter appears"); text(63, range + ".counter.score.text", L"1", 172000); label(63, range + ".counter", "Update", 172000); m.tick(172300); expect({L"1 of 3"}, "counter goes up");
+    label(63, range, "BuildOff", 172500); text(63, range + ".counter.score.text", L"2", 172600); m.tick(172900); expect({}, "counter gone");
+    label(63, sw + "moveHelper", "Success", 173000); expect({L"Correct"}, "tutorial move done");
+    const std::string clock = sw + "Timer.TimerAnim"; text(63, clock + ".TimeGroup.Time.text", L"32", 174000); label(63, clock, "BuildOn", 174000); m.tick(174300); expect({L"Time 32"}, "mission clock appears");
+    for (int i = 31; i >= 0; --i) text(63, clock + ".TimeGroup.Time.text", std::to_wstring(i), 175000 + (31 - i) * 1000);
+    expect({L"30 seconds", L"10 seconds", L"5 seconds"}, "mission clock runs out");
+    const std::string dots = sw + "LifeDots_1"; label(63, dots + ".Lives", "3_Dots", 210000); for (int i = 0; i < 3; ++i) label(63, dots + ".Lives.Dot_" + std::to_string(i), "BuildOn", 210000);
+    text(63, dots + ".Lives.Text.txt", L"LIVES", 210000); m.tick(210300); expect({}, "lives before they are shown"); label(63, dots, "BuildOn", 211000); m.tick(211300); expect({L"LIVES, 3 lives left"}, "lives");
+    label(63, dots + ".Lives.Dot_2", "LoseDot", 212000); label(63, dots + ".Lives.Dot_1", "LoseDot", 212010); m.tick(212300); expect({L"LIVES, 1 life left"}, "lives lost"); label(63, dots + ".Lives.Dot_0", "LoseDot", 213000); m.tick(213300); expect({L"LIVES, no lives left"}, "last life");
+    text(63, sw + "WiggleKeys.Stick.Text_Key_L.KeyText", L"[Key_A]", 214000); text(63, sw + "WiggleKeys.Stick.Text_Key_R.KeyText", L"[Key_D]", 214000); label(63, sw + "WiggleKeys.Stick", "BuildOn", 214000); expect({L"Press in turn: [Key_A], [Key_D]"}, "keys to break free");
+    label(63, sw + "WiggleStick.Stick", "BuildOn", 214500); expect({L"Move the stick left and right"}, "stick to break free");
+    const std::string zone = sw + "ButtonZones.Zone_01"; text(63, zone + ".Button.DimButton.Btn.text", L"[X]", 215000); m.tick(215300); expect({}, "zone before it is shown");
+    label(63, zone, "BuildOn", 216000); m.tick(216300); expect({L"[X]"}, "zone button"); label(63, zone + ".Button", "Activate", 217000); expect({L"[X]"}, "zone flashes");
+    const std::string bar = sw + "MeterVertical_2.Orientation.MeterVerticalAnim.Buttons"; label(63, sw + "MeterVertical_1.Orientation.MeterVerticalAnim.Buttons", "Off", 218000); label(63, bar, "Show_1", 218000);
+    for (const char* b : {"TopBtn", "BotBtn", "LeftBtn", "RightBtn"}) text(63, bar + "." + b + ".Btn.text", b[0] == 'T' ? L"[Y]" : L"[A]", 218000); 
+    m.tick(218100); expect({L"[Y]"}, "meter with one button");
+    text(63, sw + "textContainer2D.TextAnim.Text.Text.text", L"Press [A] to Continue", 219000); m.tick(219300); expect({}, "flat text before it is shown"); label(63, sw + "textContainer2D.TextAnim", "BuildOn", 220000); m.tick(220300); expect({L"Press [A] to Continue"}, "flat text"); m.movie_closed(63);
+    m.movie_opened(64, "ui_i_practiceHUD"); const std::string hit = sw + "damageText.damageText.damageText"; const auto strike = [&](int n, const wchar_t* kind, const wchar_t* part, uint32_t t) {
+        text(64, hit + std::to_string(n) + ".percent.text", part, t); text(64, hit + std::to_string(n) + ".description.text", kind, t); label(64, hit + std::to_string(n), "Trigger", t); };
+    strike(0, L"HIGH", L"2.00%", 221000); strike(1, L"MID", L"6.32%", 221400); m.tick(221600); expect({}, "hits wait for the end of the combo"); m.tick(222500); expect({L"HIGH 2%, MID 6.32%"}, "height and damage of hits in practice"); m.movie_closed(64);
+    // Online
+    m.movie_opened(65, "ui_o_onlinePopups"); text(65, sw + "slotSelectionAnim.slotSelectionDesc.Text", L"Number of players", 223000); text(65, sw + "slotSelectionAnim.slotSelection.NumberText.Text", L"4", 223000); m.tick(223300); expect({}, "player count before it is shown");
+    label(65, sw + "slotSelectionAnim", "BuildOn", 224000); m.tick(224300); expect({L"Number of players, 4"}, "player count"); text(65, sw + "slotSelectionAnim.slotSelection.NumberText.Text", L"5", 225000); m.tick(225100); expect({L"5"}, "player count changed");
+    m.movie_opened(66, "ui_o_mainmenu"); const std::string news = sw + "bkgdWindow.ticker.tickerText.text"; text(66, news, L"News one", 226000); m.tick(226300); text(66, news, L"News two", 227000); m.tick(227300); text(66, news, L"News one", 228000); m.tick(228300); expect({L"News one", L"News two"}, "every news message once");
+    m.movie_opened(67, "ui_o_koth"); text(67, sw + "screenWrapper.survivor.survivalText_1.txt_challengeTitle.text", L"Win a clash", 229000); m.tick(229300); label(67, sw + "screenWrapper.survivor.check_1", "on", 230000); expect({L"Win a clash", L"Win a clash, completed"}, "survivor line");
+    m.movie_opened(68, "ui_ps_ArenaSelect"); text(68, sw + "screen.labels.P1VotePrompt.Option.voteText", L"PRESS [A] TO VOTE", 231000); label(68, sw + "screen.labels", "BuildOn", 231000); m.tick(231300); expect({}, "no vote offline"); label(68, sw + "screen.labels.P1VotePrompt", "BuildOn", 232000); m.tick(232300); expect({L"PRESS [A] TO VOTE"}, "vote online");
     std::puts("all passed");
 }

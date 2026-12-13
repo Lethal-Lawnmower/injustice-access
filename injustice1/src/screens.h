@@ -28,6 +28,8 @@ struct TextGroup {
     bool legend = false;               // button help: only what is not plain accept or back
     bool rows = false;                 // numbered rows; scrolling speaks only rows not heard yet
     const char* gate_state = "";       // the gate's frame label must begin with this, in small letters
+    bool built = false;                // filled in before it is shown: only below a clip that was built on
+    const wchar_t* between = L"";      // joins the texts, " of " for "3 of 8"
 };
 
 const std::vector<TextGroup>& text_groups();

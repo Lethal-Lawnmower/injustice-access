@@ -328,7 +328,7 @@ Four agents read the files and the program, one area each; their main claims wer
 where no log has the screen**: the licence, tutorials, practice mode and an opened move list have never been seen running with this build. Reader tests pass, the 17 hook sites
 match, installed 2026-12-13. Saved sessions replayed: the only changes are those listed here.
 
-- **Licence** (`src/document.cpp`): texts were cut at 8192 letters without a word; the limit is now a million, logged when reached. The document is read in parts of a few
+- **Licence** (`src/document.cpp`, since 2026-12-13 with the shared `injustice1/src/paged_document.cpp`): texts were cut at 8192 letters without a word; the limit is now a million, logged when reached. The document is read in parts of a few
   sentences, "Part 1 of 40". A push of the right stick goes to the next or previous part, F3 reads on to the end. A document sent as a picture is named as such.
 - **Tutorials and combo lessons** (`src/lessons.cpp`): the steps with their buttons ("3 steps: 1, X. 2, X. 3, Down, Toward, X"), each result with its step, "Correct" on every
   success, tasks with "complete, 1 of 3", the extra hint, arrows to parts of the display, the same instruction again in full. Holding Select repeats the instruction that stands.

@@ -19,7 +19,7 @@ Needs CMake, MinGW-w64 i686, Python 3 and a Proton with 32-bit Unix libraries.
 ```sh
 cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-i686.cmake" -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-g++ -std=c++20 -o /tmp/ui_model_test tests/ui_model_test.cpp src/ui_model.cpp src/screens.cpp src/text.cpp && /tmp/ui_model_test
+g++ -std=c++20 -o /tmp/ui_model_test tests/ui_model_test.cpp src/ui_model.cpp src/widgets.cpp src/screens.cpp src/text.cpp src/paged_document.cpp && /tmp/ui_model_test
 tests/run_load_test.sh build PROTON_DIR     # silent
 tests/run_speech_test.sh build PROTON_DIR   # speech up to a stand-in for Orca; needs python-dbus and python-gobject
 python3 tests/check_sites.py Injustice.exe  # needs pefile
@@ -40,14 +40,14 @@ Log: `InjusticeAccess/injustice-access.log` in the game folder. Settings: `injus
 ## Layout
 
 `src/main.cpp` DirectInput stand-in and start-up; `hooks.cpp` game hooks; `ui_model.cpp`
-decides what to say (no game or Windows code); `screens.cpp` per-screen data; `speech.cpp` Prism. `tools/` has the
+decides what to say (no game or Windows code); `widgets.cpp` counters, clocks and other displays; `screens.cpp` per-screen data; `speech.cpp` Prism. `tools/` has the
 package, movie and executable analysis scripts. `private/` is local only.
 
 Licence: GPL version 3, see `../LICENSE` and `../LICENSE-EXCEPTION.md`. Third-party parts: `third_party/PROVENANCE.md`.
 
 ## Research
 
-Story minigames (button prompts): `docs/story-minigames.md`; `tools/mko_disasm.py MODULE_DIR MODULE [FUNCTION]` lists the game's scripts. Fight audio in other games: `docs/research-fight-audio.md`. buu420's fighting-game mods: `docs/research-buu420-fighting-mods.md`.
+What is read and what is not: `docs/coverage.md`. Story minigames (button prompts): `docs/story-minigames.md`; `tools/mko_disasm.py MODULE_DIR MODULE [FUNCTION]` lists the game's scripts. Fight audio in other games: `docs/research-fight-audio.md`. buu420's fighting-game mods: `docs/research-buu420-fighting-mods.md`.
 
 ## Speech button
 
