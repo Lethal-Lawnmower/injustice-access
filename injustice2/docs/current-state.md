@@ -6,7 +6,15 @@
 
 - User, 2026-12-12: do the same early research and development as for Injustice 1 and carry over as much as possible.
   Reading the game's files, building and offline tests are allowed.
-- Not allowed without asking: starting the game, installing into its folder, changing Steam options, any publication.
+- User, later on 2026-12-12: yes to installing the build into the game folder and setting the launch option. The user cannot test yet, so the
+  first run stays open. Still not allowed without asking: starting the game, any publication.
+
+## Installed here
+
+`dinput8.dll` and `InjusticeAccess` are in `Binaries/Retail` (new files only). The Steam launch option is **not set yet**: Steam was running and
+overwrites the file on exit. Until it is set, Proton uses its own `dinput8.dll` and the game starts without the mod. Set it with Steam closed:
+`sh "GAME FOLDER/Binaries/Retail/InjusticeAccess/injustice2-access-proton.sh" %command%`
+To remove: delete both and clear the launch option.
 
 ## What carried over from Injustice 1
 
@@ -37,4 +45,4 @@
 
 ## Next
 
-Ask the user for a first run with the build installed, read the log, correct the table. Then skins, lobby, guilds, leaderboards.
+Set the launch option, let the user start the game once, read the log, correct the table. Then skins, lobby, guilds, leaderboards.
