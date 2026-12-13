@@ -1,6 +1,6 @@
 # Injustice Access for Injustice 2
 
-**Not ready to use.** A first build loads in the game. By its log it speaks menus, fighter select, fights, results, gear pages and leaderboards and the first tower fights; story, lobby and opening chests have not been tried. There is no download.
+**Not ready to use.** A first build loads in the game. By its log it speaks menus, fighter select, fights, results, gear pages and leaderboards and the first tower fights; story and lobby have not been tried. There is no download.
 
 State: [docs/current-state.md](docs/current-state.md). How the game works: [docs/engine-findings.md](docs/engine-findings.md),
 [docs/screens.md](docs/screens.md).

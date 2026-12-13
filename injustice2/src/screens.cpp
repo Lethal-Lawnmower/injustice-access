@@ -88,7 +88,9 @@ const std::vector<TextGroup>& text_groups() {
             "multiBuyPopUp.payment.paymentAdjust.currencyText.Text", "multiBuyPopUp.buttonText.Text"}, 0, true},
         {G::Screen, "ui_s_LootChestUnlock", {"rerollPage.rerollResults.title.Text", "rerollPage.rerollResults.oldGear.Text", "rerollPage.rerollResults.newGear.Text",
             "rerollPage.rerollResults.details.Text", "transmogPage.transmogResults.title.Text"}},
-        {G::Detail, "ui_s_LootChestUnlock", {"chestSelect.priceVis.price.descText", "chestSelect.priceVis.price.priceColor.priceText"}},
+        {G::Detail, "ui_s_LootChestUnlock", {"chestSelect.priceVis.price.priceColor.priceText"}},
+        {G::Detail, "ui_s_LootChestUnlock", {"wallet.walletPos.entryCoins.addition.Text", "wallet.walletPos.entryPremium.addition.Text",
+            "wallet.walletPos.entryRerollTokens.addition.Text", "wallet.walletPos.entryGuildCoins.addition.Text"}},
 
         // The card with everything about a piece of gear. It is attached to several screens.
         {G::Detail, "*", {"gearModule.gearName.Text", "module.gearName.Text", "gearCard.gearName.Text", "gearModule.level.Text", "module.level.Text",
@@ -159,7 +161,6 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_s_GearCharacterSelect", {"charSelectVis.priceVis.price.descText", "charSelectVis.priceVis.price.priceColor.priceText"}},
         {G::Screen, "ui_s_GearFilter", {"gearFilter.filterHeaderText.Text", "gearFilter.headerDescText.Text"}},
         {G::Screen, "ui_s_LootChestUnlock", {"rerollPage.topHelp.helpText.Text", "transmogPage.topHelp.helpText.Text", "buyChestWait.unlockText.Text"}},
-        {G::Screen, "ui_s_LootChestUnlock", {"chestSelect.charHeader.Text"}},
 
         // AI battles.
         {G::Screen, "ui_s_AIF_BattleLog", {"BaseGridSelect.TextVis.MainText", "DefendingGrid.Defending_NoMatchesVis.Defending_NoMatches.Text", "AttackingGrid.Attacking_NoMatchesVis.Attacking_NoMatches.Text"}},

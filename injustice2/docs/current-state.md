@@ -1,6 +1,6 @@
 # Injustice 2: current state
 
-2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby, opening chests and the rest of the towers have not been tried.
+2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 ## Approvals
 
@@ -155,6 +155,19 @@ Faults found and fixed (replayed from the log, 17 hook sites pass, installed, **
 - Wonder Woman: a blessing that stands on two icons was said twice (third fight); now once.
 
 Not certain: whether the details of an event are too long now that they are complete.
+
+## First mother box, 2026-12-12 19:30 (user: "I opened up a loot box."; build with the tower fixes)
+
+A gold box with three pieces of gear. Everything was sent to speech, but headings came first and the figures bare ("AUGMENT, SET BONUS, STRENGTH, ... 13 (+13), 9 (+9), 0, 0").
+Fixed (replayed from the log, installed, not yet heard):
+
+- "Destructive Rawhide Puttees, CHEETAH LEGS, level 2, COMMON, STRENGTH 13 (+13), ABILITY 9 (+9), SELL PRICE: 44, 1 of 3". Figures of 0 and empty headings (augment, set bonus) are left out.
+- The credits from the box are said: "+1,898 CREDITS". Credits are seen in the log; the names for the other three currencies are inferred from their field names.
+- A opens the details: the card is read again, and once more when they close. All cards at once, column by column, no longer follow.
+- Vault: "GOLD MOTHER BOX, 0" and "GOLD GUILD MOTHER BOX, 0" instead of the same "GOLD" twice. "locked" is gone there: the frame `Locked` came when the last box was used.
+- The price comes with every box: "PRICE: 25,000 CREDITS, you have 26,916".
+
+Seen but not spoken: "Y EQUIP CURRENT GEAR PIECE", "A SHOW DETAILS", "Y BUY MOTHER BOX" in the button line. Not seen yet: abilities, augments, sets, full inventory, buying.
 
 ## Only the running game can tell
 

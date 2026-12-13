@@ -221,7 +221,49 @@ bool Reader::is_shown(const Movie& m, const std::string& path, const std::string
     return true;
 }
 
+// The card of a piece of gear: its headings and figures are separate texts, set in another order.
+std::vector<std::wstring> Reader::gear_card(const Movie& m, const std::string& card) const {
+    std::vector<std::wstring> out;
+    const auto value = [&](const std::string& path) {
+        const auto text = m.texts.find(card + "." + path);
+        return text != m.texts.end() && has_word(text->second.value) && is_shown(m, text->first, card) ? text->second.value : std::wstring();
+    };
+    const auto add = [&](const std::string& path) { if (const std::wstring text = value(path); !text.empty()) add_part(out, text); };
+    const auto off = [&](const char* clip) { const auto l = m.labels.find(card + "." + clip); return l != m.labels.end() && l->second == "disabled"; };
+    add("gearName.Text");
+    add("characterText.Text");
+    if (const std::wstring level = value("level.Text"); !level.empty()) out.push_back(has_letter(level) ? level : L"level " + level);
+    add("rarityState.rarityText.Text");
+    for (const char* stat : {"strStat", "ablStat", "defStat", "hrtStat"}) {
+        const std::string line = std::string("statsLine.") + stat;
+        const std::wstring title = value(line + ".titleText.Text"), figure = value(line + ".statState.statText.Text");
+        if (!figure.empty() && figure != L"0") out.push_back(title.empty() ? figure : title + L" " + figure);
+    }
+    if (!off("xStatTitle") && !value("xStatText.Text").empty()) { add("xStatTitle.titleText.Text"); add("xStatText.Text"); }
+    add("abilityDetailsAll.Text");
+    if (!off("setTitle") && !value("setTitle.gearSetName.Text").empty()) {
+        add("setTitle.titleText.Text");
+        add("setTitle.gearSetName.Text");
+        for (int i = 0; i < 6; ++i) add("setBonuses.setBonus" + std::to_string(i) + ".detailText.Text");
+    }
+    add("overflow.Text.Text");
+    add("sellPrice.Text");
+    return out;
+}
+
 std::vector<std::wstring> Reader::texts_under(const Movie& m, const std::string& clip) const {
+    if (m.name == "ui_s_LootChestUnlock") {
+        const std::string card = ends_with(clip, "gearModule") ? clip : clip + ".cellVis.items.gearModule";
+        if (m.texts.count(card + ".gearName.Text")) return is_shown(m, card, clip) ? gear_card(m, card) : std::vector<std::wstring>();
+        // "BRONZE" stands twice in the Vault: under "MOTHER BOX" and under "GUILD MOTHER BOX".
+        const auto name = m.texts.find(clip + ".details.title.titleText"), count = m.texts.find(clip + ".details.count.countText");
+        if (starts_with(clip, "chestSelect.cell") && name != m.texts.end() && has_word(name->second.value)) {
+            const auto head = m.texts.find(std::atoi(clip.c_str() + 16) < 5 ? "chestSelect.charHeader.Text" : "chestSelect.charHeader2.Text");
+            std::vector<std::wstring> out = {name->second.value + (head != m.texts.end() && has_word(head->second.value) ? L" " + head->second.value : L"")};
+            if (count != m.texts.end() && has_word(count->second.value)) out.push_back(count->second.value);
+            return out;
+        }
+    }
     std::vector<std::pair<uint32_t, std::wstring>> found;
     const std::string inside = clip + ".";
     for (auto it = m.texts.lower_bound(inside); it != m.texts.end() && starts_with(it->first, inside); ++it)
@@ -248,7 +290,9 @@ std::string Reader::item_of(const Movie& m, const std::string& clip) const {
 std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& item) const {
     std::vector<std::wstring> out;
     const std::string inside = item + ".";
+    const bool mother_box = m.name == "ui_s_LootChestUnlock" && starts_with(item, "chestSelect.cell");  // "Locked" there only means none left
     const auto look = [&](const std::string& clip, const std::string& label) {
+        if (mother_box && label == "locked") return;
         const std::string name = small(leaf(clip));
         const wchar_t* state = nullptr;
         if ((name == "lockedstate" || name == "lockstate" || name == "locked" || name == "focuselement" || name == "controlicon") && label == "locked") state = L"locked";
@@ -433,7 +477,8 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
     for (const std::string& clip : m.focus)
         if (starts_with(path, item_of(m, clip) + ".")) {
             // Another player scrolled into the row: all of it is new, not one value.
-            if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName") pending_ = {true, false, id, now, now, {clip}, {}};
+            // The number of mother boxes left needs its box too.
+            if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName" || ends_with(path, ".count.countText")) pending_ = {true, false, id, now, now, {clip}, {}};
             else pending_ = {true, true, id, now, now, {}, path};
             return;
         }
@@ -460,6 +505,12 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     if (starts_with(m.name, "ui_i_GM_")) return power_label(m, clip, label);
     if (changed && (is_shown_label(label) || starts_with(label, "genericbuildon"))) mark_groups(m, clip, true, now);
 
+    if (changed && m.name == "ui_s_LootChestUnlock" && leaf(clip) == "gearModule") {  // details opened and closed
+        if (label == "expand") say(joined(texts_under(m, clip)), true);
+        if (label == "collapse")
+            for (const std::string& focused : m.focus)  // not the mother box, which keeps its cursor behind this page
+                if (starts_with(clip, focused + ".")) pending_ = {true, false, id, now, now, {focused}, {}};
+    }
     if (changed && is_shown_label(label) && !page_of(m.name).empty() && clip == page_of(m.name)) m.opened = now;
     // A box closed over the fighters: the cursor is on the fighter again, so say and repeat that one.
     if (changed && m.name == "ui_ps_CharGrid" && label == "buildoff" && (leaf(clip) == "optionBox" || leaf(clip) == "CAPSelect") && parent(clip).find("module") != std::string::npos)
@@ -497,6 +548,7 @@ void Reader::visible_set(uintptr_t id, const std::string& name, const std::strin
 
 // Notes that a group has something new. A clip that appears brings all its fields.
 void Reader::mark_groups(Movie& m, const std::string& path, bool whole_clip, uint32_t now) {
+    if (whole_clip && m.name == "ui_s_LootChestUnlock" && path == "wallet") return;  // comes back after the details; what was added is not new
     const auto& groups = text_groups();
     for (size_t i = 0; i < groups.size(); ++i) {
         if (!movie_matches(groups[i].movie, m.name)) continue;
@@ -560,6 +612,27 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     all.push_back(figure);
                     if (!figures.count(figure)) fresh.push_back(figure);
                     continue;
+                }
+                if (m.name == "ui_s_LootChestUnlock") {
+                    if (has_fragment(path, "lootDropCells.cell#")) continue;  // the cursor reads these
+                    std::wstring line_text;
+                    if (ends_with(path, ".addition.Text")) {
+                        const std::string entry = leaf(parent(parent(path)));
+                        line_text = text.value + (entry == "entryCoins" ? L" CREDITS" : entry == "entryPremium" ? L" SOURCE CRYSTALS" : entry == "entryRerollTokens" ? L" REGEN TOKENS" : L" GUILD CREDITS");
+                    } else if (ends_with(path, "priceColor.priceText")) {  // "26,916 / 25,000": what you have, what it costs
+                        const auto icon = m.labels.find("chestSelect.priceVis.price.currencyIcon");
+                        const std::wstring unit = icon == m.labels.end() ? L"" : icon->second == "credits" ? L" CREDITS" : icon->second == "guild" ? L" GUILD CREDITS" : L"";
+                        const auto head = m.texts.find("chestSelect.priceVis.price.descText");
+                        const size_t slash = text.value.find(L" / ");
+                        line_text = head != m.texts.end() && has_word(head->second.value) ? head->second.value + L" " : std::wstring();
+                        line_text += slash == std::wstring::npos ? text.value + unit : text.value.substr(slash + 3) + unit + L", you have " + text.value.substr(0, slash);
+                    }
+                    if (!line_text.empty()) {
+                        all.push_back(line_text);
+                        if (m.spoken[path] != line_text) fresh.push_back(line_text);
+                        m.spoken[path] = line_text;
+                        continue;
+                    }
                 }
                 // "Yes" and its button, which is a text of its own.
                 const bool button = ends_with(path, "Button");
@@ -675,6 +748,7 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     // A step of the ladder without its opponent is only the animation after a fight.
     if (!found || (m.name == "ui_s_TowersProgression" && std::none_of(parts.begin(), parts.end(), [](const std::wstring& p) { return has_letter(p) && p.find(L" of ") == std::wstring::npos; }))) return;
     item_spoken_ = now;
+    if (m.name == "ui_s_LootChestUnlock" && starts_with(pending_.clips[0], "chestSelect.cell")) mark_groups(m, "chestSelect.priceVis", true, now);
     if (m.name == "ui_s_Towers")  // conditions and rewards belong to this event, also when the last one had the same
         mark_groups(m, has_fragment(pending_.clips[0], "towerSelect.menuNav") ? "baseScreen.towerSelect.eventDetailsLocation.eventDetails" : "baseScreen.portalDetails", true, now);
     say(joined(parts), interrupt);

@@ -420,6 +420,60 @@ int main() {
         event(0, 1, L"SECOND", L"FIRST MUST BE COMPLETED", "2");
         expect("tower events: name first, rows by frame number", {L"! FIRST, 1 of 3", L"ONCE, LEVEL 5, BRONZE, 140,000 pts, complete", L"! SECOND, 2 of 3", L"FIRST MUST BE COMPLETED, BRONZE, 140,000 pts, complete"});
     }
+    {   // as logged when the first mother box was opened, 2026-12-12
+        Game g;
+        g.open(1, "ui_s_LootChestUnlock");
+        g.label("", "BuildOn");
+        g.label("chestSelect", "BuildOn");
+        g.text("chestSelect.charHeader.Text", L"MOTHER BOX");
+        g.text("chestSelect.charHeader2.Text", L"GUILD MOTHER BOX");
+        g.text("chestSelect.priceVis.price.descText", L"PRICE:");
+        for (const char* n : {"1", "2", "6"}) {
+            const std::string cell = std::string("chestSelect.cell") + n + ".details";
+            g.text(cell + ".title.titleText", *n == '2' ? L"GOLD" : L"SILVER");
+            g.text(cell + ".count.countText", *n == '1' ? L"4" : L"0");
+            g.label(cell, *n == '1' ? "Unlocked" : "Locked");
+        }
+        g.label("chestSelect.priceVis.price.currencyIcon", "Guild");
+        g.text("chestSelect.priceVis.price.priceColor.priceText", L"0 / 2,500");
+        g.label("chestSelect.priceVis", "BuildOn");
+        g.label("chestSelect.cell6", "GainFocus");
+        g.wait(2000);
+        expect("guild mother box with its price", {L"! SILVER GUILD MOTHER BOX, 0, 3 of 3", L"PRICE: 2,500 GUILD CREDITS, you have 0"});
+        g.label("chestSelect.priceVis", "BuildOff");
+        g.label("chestSelect.cell6", "LoseFocus");
+        g.label("chestSelect.cell1", "GainFocus");
+        g.wait(2000);
+        said.clear();
+        const std::string cell = "lootDrops.lootDropCells.cell0", card = cell + ".cellVis.items.gearModule";
+        g.text(card + ".xStatTitle.titleText.Text", L"AUGMENT");
+        g.text(card + ".statsLine.strStat.titleText.Text", L"STRENGTH");
+        g.text(card + ".statsLine.defStat.titleText.Text", L"DEFENSE");
+        g.text(card + ".gearName.Text", L"Puttees");
+        g.text(card + ".characterText.Text", L"CHEETAH LEGS");
+        g.text(card + ".level.Text", L"2");
+        g.text(card + ".sellPrice.Text", L"SELL PRICE: 44");
+        g.text(card + ".rarityState.rarityText.Text", L"COMMON");
+        g.text(card + ".statsLine.strStat.statState.statText.Text", L"13 (+13)");
+        g.text(card + ".statsLine.defStat.statState.statText.Text", L"0");
+        g.label(card + ".xStatTitle", "Disabled");
+        g.label(cell + ".cellVis", "On");
+        g.label(cell + ".cellVis.items", "ShowGear");
+        g.label("wallet", "BuildOn");
+        g.text("wallet.walletPos.entryCoins.addition.Text", L"+1,898");
+        g.label("wallet.walletPos.entryCoins", "BuildOnAdd");
+        g.label(cell, "GainFocus");
+        g.wait(2000);
+        const wchar_t* line = L"! Puttees, CHEETAH LEGS, level 2, COMMON, STRENGTH 13 (+13), SELL PRICE: 44";
+        expect("gear from a mother box", {line, L"+1,898 CREDITS"});
+        g.label(card, "Expand");
+        g.wait(1000);
+        g.label("wallet", "BuildOff");
+        g.label(card, "Collapse");
+        g.label("wallet", "BuildOn");
+        g.wait(2000);
+        expect("its details opened and closed", {line, line});
+    }
     {
         Game g;
         g.open(1, "ui_s_GearCharacterSelect");
