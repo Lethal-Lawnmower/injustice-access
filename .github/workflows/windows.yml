@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Builds 32-bit Prism with Microsoft's tools, with every screen reader it supports,
+# Builds Prism (32-bit for the first game, 64-bit for the second) with Microsoft's tools, with every screen reader it supports,
 # and checks on real Windows that the mod loads and finds a voice.
 name: Windows
 on:
@@ -13,6 +13,11 @@ env:
 jobs:
   prism:
     runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - { name: prism-windows-x86, compiler: amd64_x86 }
+          - { name: prism-windows-x64, compiler: amd64 }
     steps:
       - name: Get the Prism source
         shell: bash
@@ -23,14 +28,14 @@ jobs:
         shell: cmd
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VS=%%i
-          call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" amd64_x86 || exit /b 1
+          call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" ${{ matrix.compiler }} || exit /b 1
           cmake -G Ninja -S prism -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON "-DPRISM_MIDL_COMPILER=%WindowsSdkVerBinPath%x64\midl.exe" || exit /b 1
           cmake --build build || exit /b 1
           mkdir out
           copy build\prism.dll out\ || exit /b 1
           dumpbin /headers /dependents out\prism.dll | findstr /i "machine .dll"
       - uses: actions/upload-artifact@v4
-        with: { name: prism-windows-x86, path: out/prism.dll, if-no-files-found: error }
+        with: { name: "${{ matrix.name }}", path: out/prism.dll, if-no-files-found: error }
   mod:
     runs-on: ubuntu-latest
     steps:
@@ -63,14 +68,21 @@ jobs:
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-x86_64.cmake" -DCMAKE_BUILD_TYPE=Release
           cmake --build build
           g++ -std=c++20 -Isrc -I../injustice1/src -o reader tests/reader_test.cpp src/reader.cpp src/lessons.cpp src/document.cpp src/move_list.cpp src/practice.cpp src/screens.cpp src/power.cpp ../injustice1/src/text.cpp && ./reader
+      - uses: actions/upload-artifact@v4
+        with: { name: mod2, path: "injustice2/build/dinput8.dll\ninjustice2/build/load_test.exe", if-no-files-found: error }
   load:
-    needs: [prism, mod]
+    needs: [prism, mod, injustice2]
     runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - { mod: mod, prism: prism-windows-x86 }
+          - { mod: mod2, prism: prism-windows-x64 }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: mod, path: game }
+        with: { name: "${{ matrix.mod }}", path: game }
       - uses: actions/download-artifact@v4
-        with: { name: prism-windows-x86, path: game/InjusticeAccess }
+        with: { name: "${{ matrix.prism }}", path: game/InjusticeAccess }
       - name: Start NVDA
         shell: pwsh
         run: |

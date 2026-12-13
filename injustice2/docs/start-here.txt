@@ -1,0 +1,46 @@
+Injustice 2 Access: a screen-reader mod for Injustice 2 (Steam)
+
+This is an early version and mostly a personal project. I play on Linux, with Proton Experimental and Orca.
+On Windows, the speech part was checked with NVDA, but nobody has tried the mod in the game there yet.
+If something is silent or wrong, please say so: https://github.com/Lethal-Lawnmower/injustice-access/issues
+
+BEFORE YOU START
+The licence agreement, the tutorials, practice mode, the opened move list, story and the online lobby have not been
+tried in the game with this version. They are written from the game's files and may be wrong or silent in places.
+The game closed once by itself during a fight. The cause is not known.
+Online fights work, but how the game's servers treat a modified game is not known. Playing online is at your own risk.
+
+INSTALL
+1. Close the game.
+2. In Steam, open the game's Properties, then Installed Files, then Browse. Open the folder Binaries, then Retail.
+   It is the one that holds Injustice2.exe.
+3. Copy everything inside "Copy into game folder" there. If dinput8.dll already exists, another mod uses it: stop.
+
+WINDOWS
+4. Start NVDA or your usual screen reader, then the game. You should hear "Injustice Access loaded".
+
+LINUX
+4. In the game's Properties, under Compatibility, choose Proton Experimental.
+5. Under General, put this line in Launch Options, with your own game folder.
+     sh "GAME FOLDER/Binaries/Retail/InjusticeAccess/injustice2-access-proton.sh" %command%
+6. Start Orca, then the game. You should hear "Injustice Access loaded".
+
+KEYS
+Select in a fight: health, super meter and time. Hold it, or press it in menus: repeats the last speech.
+F3: reads the whole screen. In the licence agreement it reads on to the end; the right stick goes part by part.
+Hold Select and press Start, or press F2: accessibility settings, in any menu or on the pause menu.
+There you can change or turn off each fight sound.
+
+UPDATE
+Copy the new files over the old ones. Your settings are kept.
+
+REMOVE
+Delete dinput8.dll and the InjusticeAccess folder from that folder. On Linux, clear the launch option too.
+
+PROBLEMS
+The log is InjusticeAccess/injustice-access.log, and after a crash also injustice-access.crash.txt. Read the log before
+you share it: names of players are left out on purpose, but one could still be in there.
+
+LICENCE
+GPL version 3, see InjusticeAccess/licenses. The source is at https://github.com/Lethal-Lawnmower/injustice-access
+Prism (MPL 2.0) source: https://github.com/ethindp/prism, tag v0.18.4.
