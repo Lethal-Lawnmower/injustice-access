@@ -44,6 +44,9 @@ The installation through the manager worked: files in place, mod loaded, a whole
 
 Not seen: typing into a box, the banner editor, the page of one's own guild.
 
+Confirmed the same day with 0.1.1, updated through the manager (user: "Looks like it works."; log): "JOIN GUILD, YOU ARE CURRENTLY NOT IN A GUILD...", "CREATE GUILD",
+"ENTER GUILD NAME, empty, 1 of 7", "GUILD TAG, empty, 2 of 7", "GUILD MOTTO, empty, 3 of 7". Typing into a box is still not seen.
+
 ## Installed here
 
 **Removed on 2026-12-13** (user: "Yeah, remove the mod so I can test it from the manager."): files deleted, launch option cleared with Steam closed. Only
