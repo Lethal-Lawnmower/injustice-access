@@ -11,6 +11,9 @@ The rule (item, description and position in one speech call, position last; from
 everything already was one call, but a description followed the position. Now "MYSTERY, Each match grants a mystery buff..., 7 of 20"
 (`UiModel::announce_focus`). Replay of 14 logs: only this order changed. Released with it: the coverage sweep and the story minigames below. None of it was heard in the game.
 
+Published: `v0.1.2` on GitHub and in the beta channel; downloads match the catalog's checksums. 126 model checks, load test, 14 hook sites and the Windows
+workflow pass. Next: the user updates through the manager and plays; then read the log with the list "To check in the game" in coverage.md.
+
 ## Coverage sweep, 2026-12-13 (user: "do a heavy sweep like we did with Injustice 2")
 
 Every text field of every interface movie compared with the mod: [coverage.md](coverage.md). New: legal lines, account pages and
