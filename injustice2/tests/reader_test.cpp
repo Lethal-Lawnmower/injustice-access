@@ -54,13 +54,13 @@ int main() {
         g.label("bottomLeftMsg", "BuildOn");
         g.text("bottomLeftMsg.message.text", L"Play the story.");
         g.wait(600);
-        expect("menu opens", {L"! MAIN MENU, STORY, 1 of 3", L"Play the story."});
+        expect("menu opens", {L"! MAIN MENU, STORY, Play the story. 1 of 3"});
         g.label(line + "0.menuItem", "LoseFocus");
         g.label(line + "1.menuItem", "GainFocus");
         g.label(line + "1.menuItem.newIndicator", "On");
         g.text("bottomLeftMsg.message.text", L"Fight for gear.");
         g.wait(600);
-        expect("next item, new", {L"! MULTIVERSE, new, 2 of 3", L"Fight for gear."});
+        expect("next item, new", {L"! MULTIVERSE, new, Fight for gear. 2 of 3"});
         g.label(line + "1.menuItem", "LoseFocus");
         g.label(line + "2.menuItem", "GainFocus");
         g.label(line + "2.menuItem.lockedState", "Locked");
@@ -406,7 +406,7 @@ int main() {
         g.text(mod + "0.modName.Text", L"Meteors"); g.text(mod + "1.modName.Text", L"Ice");
         g.text(mod + "0.modDesc.Text", L"Rocks fall."); g.text(mod + "1.modDesc.Text", L"It is cold.");
         g.wait(2000);
-        expect("tower opponent", {L"! Bane, defeated", L"Meteors, Rocks fall. Ice, It is cold."});
+        expect("tower opponent", {L"! Bane, defeated, Meteors, Rocks fall. Ice, It is cold."});
     }
     {   // as logged in the first Multiverse session, 2026-12-12
         Game g;
@@ -433,7 +433,7 @@ int main() {
         g.label(details + ".rewardBox.chestReward0.chestType.checkMark", "On");
         event(0, 0, L"FIRST", L"ONCE", "3");
         event(0, 1, L"SECOND", L"FIRST MUST BE COMPLETED", "2");
-        expect("tower events: name first, rows by frame number", {L"! FIRST, 1 of 3", L"ONCE, LEVEL 5, BRONZE, 140,000 pts, complete", L"! SECOND, 2 of 3", L"FIRST MUST BE COMPLETED, BRONZE, 140,000 pts, complete"});
+        expect("tower events: name first, rows by frame number", {L"! FIRST, ONCE, LEVEL 5, BRONZE, 140,000 pts, complete, 1 of 3", L"! SECOND, FIRST MUST BE COMPLETED, BRONZE, 140,000 pts, complete, 2 of 3"});
     }
     {   // as logged when the first mother box was opened, 2026-12-12
         Game g;
@@ -454,7 +454,7 @@ int main() {
         g.label("chestSelect.priceVis", "BuildOn");
         g.label("chestSelect.cell6", "GainFocus");
         g.wait(2000);
-        expect("guild mother box with its price", {L"! SILVER GUILD MOTHER BOX, 0, 3 of 3", L"PRICE: 2,500 GUILD CREDITS, you have 0"});
+        expect("guild mother box with its price", {L"! SILVER GUILD MOTHER BOX, 0, PRICE: 2,500 GUILD CREDITS, you have 0, 3 of 3"});
         g.label("chestSelect.priceVis", "BuildOff");
         g.label("chestSelect.cell6", "LoseFocus");
         g.label("chestSelect.cell1", "GainFocus");
@@ -480,7 +480,7 @@ int main() {
         g.label(cell, "GainFocus");
         g.wait(2000);
         const wchar_t* line = L"! Puttees, CHEETAH LEGS, level 2, COMMON, STRENGTH 13 (+13), SELL PRICE: 44";
-        expect("gear from a mother box", {line, L"+1,898 CREDITS"});
+        expect("gear from a mother box", {std::wstring(line) + L", +1,898 CREDITS"});
         g.label(card, "Expand");
         g.wait(1000);
         g.label("wallet", "BuildOff");
@@ -580,7 +580,7 @@ int main() {
         for (const char* cell : {"5", "6"}) g.text(grid + cell + ".FocusElement.moveDesc.Text", L"");
         g.label(loadout + "1", "GainFocus");
         g.wait(1000);
-        expect("loadout: what is in it", {L"! Loadout 1, 1 of 3", L"Equipped: Cowl, Depth Charge, The Gotham Knight"});
+        expect("loadout: what is in it", {L"! Loadout 1, Equipped: Cowl, Depth Charge, The Gotham Knight, 1 of 3"});
         g.label(loadout + "1", "LoseFocus");
         g.text("calloutVis.callouts.callout_1.calloutText.Text", L"Torso");
         for (const char* cell : {"1", "5", "6"}) { g.label(grid + cell, "GainFocus"); g.wait(500); g.label(grid + cell, "LoseFocus"); }

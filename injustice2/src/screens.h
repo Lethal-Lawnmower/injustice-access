@@ -14,7 +14,7 @@ struct TextGroup {
         Screen,    // messages and headings; heard after what is being said
         Alert,     // questions and prompts; interrupts
         Cursor,    // the game shows the item under the cursor here; works like focus
-        Detail,    // describes the focused item, heard after it
+        Detail,    // describes the focused item, in the same line before its position; later changes on their own
         Fight      // only with "Fight messages" on
     } kind;
     const char* movie;                // a trailing "*" matches any ending

@@ -96,6 +96,8 @@ private:
     std::wstring opponent_found(Movie& m) const;
     bool gear_slot_empty(const Movie& m, const std::string& item) const;
     void say_loadout(const Movie& m);
+    void add_details(uintptr_t id, Movie& m, std::vector<std::wstring>& parts, size_t place, uint32_t now);
+    std::vector<std::wstring>* collect_ = nullptr;  // while set, say() puts its lines here instead of speaking them
     std::wstring gear_slot(const Movie& m, const std::string& item) const;
     std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;

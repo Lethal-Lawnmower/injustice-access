@@ -185,8 +185,9 @@ const std::vector<TextGroup>& text_groups() {
         {G::Alert, "ui_s_StoryQTE", {"leftPlayerNameTransitions.leftPlayerName.Text", "rightPlayerNameTransitions.rightPlayerName.Text", "baseScreen.messageVis.messageText.Text"}},
 
         // Settings and the rest.
-        {G::Screen, "ui_s_Brightness", {"BaseBrightnessInterface.Title.Text", "BaseBrightnessInterface.brightness.helpText.text", "BaseBrightnessInterface.brightness.HDRSupportMsg.message.Text",
+        {G::Screen, "ui_s_Brightness", {"BaseBrightnessInterface.Title.Text", "BaseBrightnessInterface.brightness.HDRSupportMsg.message.Text",
             "HDRCalibrationVis.page.helpText"}},
+        {G::Detail, "ui_s_Brightness", {"BaseBrightnessInterface.brightness.helpText.text"}},
         {G::Detail, "ui_s_Brightness", {"HDRCalibrationVis.page.currentValue"}},
         {G::Screen, "ui_s_ControllerConfig", {"BaseScreen.Elements.Title.Text"}},
         {G::Alert, "ui_s_ControllerConfig", {"savePrompt.msg.text", "savePrompt.prompt.text", "savePromptLarge.msg.text", "savePromptLarge.prompt.text"}, 0, true},
@@ -198,7 +199,8 @@ const std::vector<TextGroup>& text_groups() {
             "DetailsView.ScrollingTextInterface.ScrollingText.Text", "DetailsView.ButtonText.BuyButton"}},
         {G::Screen, "ui_s_LegalDocumentViewer", {"LegalDocViewer.Header.TitleTextElement.statsTitle.Text", "LegalDocViewer.TextWindow.InstructionsText.Text", "LegalDocViewer.NavButtonsElement.ButtonText.Text"}},
         {G::Screen, "ui_s_ThankYou", {"textVis.text"}},
-        {G::Screen, "ui_s_TutorialHub", {"Screen.header.Text", "Screen.topDesc.Text", "Screen.completionBar.completion.title.Text"}},
+        {G::Screen, "ui_s_TutorialHub", {"Screen.header.Text", "Screen.completionBar.completion.title.Text"}},
+        {G::Detail, "ui_s_TutorialHub", {"Screen.topDesc.Text"}},
         {G::Detail, "ui_s_TutorialHub", {"details.rewardBox.rewardText.Text"}},
         {G::Screen, "ui_s_ArenaFilter", {"arenaFilter.headerText.Text", "arenaFilter.instructionalText.Text"}},
         {G::Screen, "ui_s_MatchReplay", {"BaseScreen.Elements.Header.titles.MainHeader.Text", "BaseScreen.Elements.HelpText.text"}},

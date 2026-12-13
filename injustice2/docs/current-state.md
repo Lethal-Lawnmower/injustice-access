@@ -9,9 +9,12 @@
    a loadout is followed by "Equipped: ..." with the names the page shows; an ability slot with nothing in it says "Ability, empty".
    Gear places emptied by the game also say "empty"; that case is not in any log. Tests and replay of all session logs pass:
    only these lines are new. **Not heard in the game, not released.**
-2. "the menu items are being interrupted by 6 of 10, 7 of 10". **Not reproduced, not fixed.** In all our logs (Linux) item, description and
-   position are one line of speech ("GUILDS, ..., 7 of 10"), and Prism 0.18.4 gives NVDA and JAWS each line whole. Needed:
-   the tester's `injustice-access.log`, screen reader and mod version.
+2. "the menu items are being interrupted by 6 of 10, 7 of 10". Not reproduced: in our logs the main menu was already one line. But many pages
+   spoke item and position first and the description as a second line. Advice of another developer, passed on by the user the same day:
+   item, description and position always in one call. Now the rule for every page (`Reader::add_details`): "OPTIONS, Adjust Game Settings, 4 of 10",
+   "BLOOM, HIGH, Feature explanation: ..., 4 of 13". Replay of all session logs: no word lost, only order and joining changed.
+   Still lines of their own: page headings, button hints, daily challenges, frame data (waits on purpose), and text the game writes late.
+   **Not heard in the game, not released; whether it cures the tester's problem is open.** Still wanted: their log, screen reader, mod version.
 
 ## Approvals
 

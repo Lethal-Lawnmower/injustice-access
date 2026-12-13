@@ -633,9 +633,11 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
     for (auto it = m.due.begin(); it != m.due.end();) {
         const TextGroup& group = groups[it->first];
         const bool cursor = group.kind == TextGroup::Cursor;
-        if (now - it->second.last < (cursor ? kSettleMs : kGroupSettleMs) && now - it->second.since < (cursor ? kMaxWaitMs : kGroupMaxWaitMs)) { ++it; continue; }
+        if (collect_) {
+            if (group.kind != TextGroup::Detail) { ++it; continue; }
+        } else if (now - it->second.last < (cursor ? kSettleMs : kGroupSettleMs) && now - it->second.since < (cursor ? kMaxWaitMs : kGroupMaxWaitMs)) { ++it; continue; }
         // A description waits for its item.
-        if (group.kind == TextGroup::Detail && pending_.active) { ++it; continue; }
+        if (!collect_ && group.kind == TextGroup::Detail && pending_.active) { ++it; continue; }
         // Online both players choose at once. The other one's cursor waits until it rests.
         if (group.kind == TextGroup::Cursor && online_ && group.side && group.side - 1 != me() && now - it->second.last < kCountedMs) { ++it; continue; }
         if (std::string(group.fields[0]) == "circleGraphics.points.Text") {  // counts up for seconds; only the total matters
@@ -897,6 +899,17 @@ void Reader::say_cards(Movie& m, uint32_t now) {
     }
 }
 
+// Item, description and position are one line of speech: the description goes in at `place`, before the position.
+// What the game writes later than that still follows as a line of its own.
+void Reader::add_details(uintptr_t id, Movie& m, std::vector<std::wstring>& parts, size_t place, uint32_t now) {
+    std::vector<std::wstring> details;
+    collect_ = &details;
+    tick_groups(id, m, now);
+    say_loadout(m);
+    collect_ = nullptr;
+    parts.insert(parts.begin() + static_cast<std::ptrdiff_t>(place), details.begin(), details.end());
+}
+
 void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     std::vector<std::wstring> parts;
     if (pending_.value) {
@@ -933,6 +946,7 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         mark_groups(m, "BaseElements.StatsPageInterface", true, now);
     }
     bool found = false;
+    size_t place = 0;  // of the description
     if (const std::string page = page_of(m.name); !page.empty()) {  // loaded with other pages, cursor and all, but closed
         const auto label = m.labels.find(page);
         if (label == m.labels.end() || is_hidden_label(label->second)) return;
@@ -962,8 +976,9 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         if (line.empty() && position.empty() && (states.empty() || (text_of_cursor(m.name) && states[0] != L"empty"))) continue;
         found = true;
         line.insert(line.end(), states.begin(), states.end());
-        if (!position.empty()) line.push_back(position);
         for (const std::wstring& part : line) add_part(parts, part);
+        place = parts.size();
+        if (!position.empty()) add_part(parts, position);
     }
     item_parts_ = parts;
     last_clips_ = pending_.clips;
@@ -974,8 +989,8 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     if (m.name == "ui_s_LootChestUnlock" && starts_with(pending_.clips[0], "chestSelect.cell")) mark_groups(m, "chestSelect.priceVis", true, now);
     if (m.name == "ui_s_Towers")  // conditions and rewards belong to this event, also when the last one had the same
         mark_groups(m, has_fragment(pending_.clips[0], "towerSelect.menuNav") ? "baseScreen.towerSelect.eventDetailsLocation.eventDetails" : "baseScreen.portalDetails", true, now);
+    add_details(pending_.movie, m, parts, place, now);
     say(joined(parts), interrupt);
-    say_loadout(m);
 }
 
 // ---- fight ------------------------------------------------------------------
@@ -1246,6 +1261,7 @@ std::wstring Reader::spoken_tokens(const std::wstring& raw) const {
 }
 
 void Reader::say(const std::wstring& raw, bool interrupt) {
+    if (collect_) { if (has_word(raw)) collect_->push_back(raw); return; }
     const std::wstring text = spoken_tokens(raw);
     if (!has_word(text)) return;
     if (interrupt) history_.clear();
