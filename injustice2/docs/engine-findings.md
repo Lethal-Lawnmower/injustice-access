@@ -54,3 +54,50 @@ Found through the class names of the queued versions (`ScaleformSetTextAsyncWork
 0x32A8108). No other code calls the label and frame functions of the display interface. Three small
 functions set text on a value without an element (0x700380, 0xDAB7C0, 0x120B870); nothing refers to them.
 `tools/binary.py` does these lookups (functions, class names, references, disassembly).
+
+`SetText` also takes the text of 0x120B1C0 and 0x120B390 (screen, child path, text), which make a child for the call.
+
+## Button pictures in texts
+
+Texts name actions: `[Confirm]`, `[Cancel]`, `[!1Confirm]` (for player 1), `[FP]`, `[Interact]`, `[Towards]`. 0x5687C0(self,
+`std::wstring*`) replaces them by the button of the device in use, just before the text reaches the movie (called by the value-level
+SetText 0x1209260): `[A]`, `[LSH]`, `[RTRIG]`, `[PS4_L2]`, `[X360_Start]`, or a key as `[vk0D_INT]` (Windows key code in hexadecimal,
+then the keyboard language). `[Qsmall]`, `[Qlarge]`, `[Qadjust1]` only make space. The mod compares the text before and after and so learns
+which button an action has; the names are in `src/screens.cpp`. The string is Microsoft's: 16 bytes or a pointer, size at +0x10, capacity at
++0x18 (pointer from 8 on). Message boxes put the button in a text of its own, `optionLeftButton` beside `optionLeft`.
+
+## Pad, keyboard, window
+
+| RVA | Meaning |
+|---|---|
+| 0x2CBBB2C | jump to `XInputGetState` (called from 0xFA77B6, 0xFA7D79); 0x2CBBB32 is `XInputSetState` |
+| 0x24322EA | jump to `DirectInput8Create` (0x7E4CFF, 0x7E88BC) |
+| 0x2322FB0 | window procedure, registered at 0x230C060. No raw input: keys come as WM_KEYDOWN, so returning 0 keeps one from the game |
+| 0x30B87C0, 0x30B8850 | imports `D3D11CreateDevice`, `CreateDXGIFactory` |
+
+## Fight
+
+The game object is at `*0x4186538`:
+
+| Offset | Meaning |
+|---|---|
+| +0x1010 + 8 i | player info, 0 to 3 (getter 0x596C20, 397 callers) |
+| +0x1034 | game state. Names in 0x597060: INIT, LOADING_FIGHT, ATTRACT, MAINMENU, ONLINE, PROFILES, PSELECT, PLAY, ... The numbers 0, 1, 2, ... are assumed to follow that order, so 7 = PLAY |
+| +0x1038 | round state (getter 0x596F00). Compared with 0, 2, 3, 4, 5, 7, 10, 12; which one is a running round is **not known** |
+| +0x103C | match mode (0x596F20) |
+
+Player info: +0x20 fighter, +0x28 index and +0x2C serial of that handle (0xADC110, same table as the UI), +0x2D8 super meter (float,
+0xAE0280, scale not known).
+Fighter: +0x20 actor, actor +0xF8 position (three floats, 0x172CB30), +0xA20 player info, +0xA44 health (float, taken as 0 to 1), +0xA50 and
++0xA54 earlier health.
+Arena: 0x418B7E0 set, 0x418B7E8 left end, 0x418B7F4 right end, 0x418B810 direction, 0x418B830 and 0x418B834 the limits the game compares with.
+Place along the arena = (position - left end) · direction, as in Injustice 1.
+
+`ApplyHealthChange(fighter, float change, kind, flag)` is 0x92C310; damage is negative (callers 0x92C210, 0x92C650, 0x92C760, 0x941A00).
+
+**Attack kind**, from the practice display (0x7AE7B0): 0 high; 1, 6, 7 high or low (mid); 2, 4, 5 low; 3 "medium" (overhead); 8 to 13 no block;
+14 to 21 throw; 22 none. Whether blocked attacks reach this function is not known.
+
+Display: 0x6B8920 invokes `SetShield(0, a)` and `SetHealth(a, b)` on `shieldBar.meterFill` and `healthBar.meterFill` (parts of 1), 0x6B7940
+`SetDecay`. HUD built in 0x70C000, health 0x6DF930, super meter 0x6E17D0 (`vis.meterFill.overlayNN` with `Fill` or `Off`), interactive objects
+0x6E0550.

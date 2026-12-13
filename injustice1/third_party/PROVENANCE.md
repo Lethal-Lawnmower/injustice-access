@@ -7,6 +7,8 @@
 | `prism_orca_bridge.dll` and `.dll.so`, 32-bit | the same | MPL-2.0 | the same, unmodified; built on 2026-12-12 with `tools/build_prism_linux.sh` (GCC 16.2, Wine 10 build tools) |
 | Prism headers, NOTICE, LICENSES | the same | MPL-2.0 and bundled | the same |
 
+With `64` as second argument the script builds the 64-bit files for Injustice 2 (tested locally on 2026-12-12, in no release).
+
 The script also builds a `prism.dll` without Microsoft's tools, for Orca only (with the patch in `prism/patches`). The ready-built files are in
 releases, not in the repository. The bridge contains GCC's C++ runtime (GPL with the runtime library exception).
 

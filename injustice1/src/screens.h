@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "text.h"
+
 // What is known about the game's individual movies: which fields belong
 // together and which clips stand for which item. The evidence for every path
 // is in docs/engine-findings.md, "Screens".
@@ -30,15 +32,8 @@ struct TextGroup {
 
 const std::vector<TextGroup>& text_groups();
 
-bool movie_matches(const char* pattern, const std::string& movie);
 // The spelling used in this table, whatever capitals the game used.
 std::string known_movie_name(const std::string& movie);
-// Position after the first match of the fragment, or npos. `number` receives
-// the first number matched by "#".
-size_t find_fragment(const std::string& path, const char* fragment, int* number = nullptr);
-
-// Paths without the "_root." the game sometimes writes in front.
-std::string canonical(const std::string& path);
 // Shadow copies and off-screen pages that repeat text shown elsewhere.
 bool is_duplicate_field(const std::string& path);
 

@@ -1,0 +1,23 @@
+# Injustice Access for Injustice 2
+
+**Not ready to use.** A first build exists, but it has not run in the game yet. There is no download.
+
+State: [docs/current-state.md](docs/current-state.md). How the game works: [docs/engine-findings.md](docs/engine-findings.md),
+[docs/screens.md](docs/screens.md).
+
+## Build and test
+
+Needs CMake and MinGW-w64 for x86_64. Sources shared with the first game are used from `../injustice1`.
+
+```sh
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-x86_64.cmake" -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+g++ -std=c++20 -Isrc -I../injustice1/src -o reader_test tests/reader_test.cpp src/reader.cpp src/screens.cpp ../injustice1/src/text.cpp && ./reader_test
+```
+
+- Speech files: `../injustice1/tools/build_prism_linux.sh WORK_DIR 64`, then copy `WORK_DIR/out` into `third_party/prism`.
+- Loading and speech: `IJA_PRISM=$PWD/third_party/prism ../injustice1/tests/run_speech_test.sh build PROTON_DIR`
+- Hook sites against your own copy of the game, without running it: `tests/run_site_test.sh build PATH/Injustice2.exe PROTON_DIR`
+
+`tools/` holds the scripts for studying your own copy of the game. Nothing from the game is in this repository.
+Third-party parts are those of the first game: [PROVENANCE.md](../injustice1/third_party/PROVENANCE.md).

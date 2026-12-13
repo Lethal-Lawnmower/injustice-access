@@ -9,6 +9,7 @@ CLAUDE.md
 # Ready-built Prism files: in releases, not here; built by tools/build_prism_linux.sh
 injustice1/third_party/prism/bin/
 injustice1/third_party/prism/wine/
+injustice2/third_party/
 # Never game material
 *.xxx
 *.mko

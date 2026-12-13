@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "speech_options.h"
+
+// Turns what Injustice 2 does to its Scaleform movies (texts set, frame labels
+// played) into announcements. No Windows or game code, so it can be tested alone.
+//
+// Nearly every screen works the same way: a clip plays "GainFocus" and the texts
+// inside it are the item. The reader follows that rule; screens.cpp lists what
+// does not.
+namespace ija {
+
+class Reader {
+public:
+    using Say = std::function<void(const std::wstring& text, bool interrupt)>;
+    using Options = SpeechOptions;
+    explicit Reader(Say say) : sink_(std::move(say)) {}
+    void set_options(const Options& options) { options_ = options; }
+
+    void movie_opened(uintptr_t movie, const std::string& name);
+    void movie_closed(uintptr_t movie);
+    // `name` is the movie's name, for movies that were open before the first event.
+    void text_set(uintptr_t movie, const std::string& name, const std::string& path, const std::wstring& text, uint32_t now);
+    void label_played(uintptr_t movie, const std::string& name, const std::string& clip, const std::string& label, uint32_t now);
+    // Any other ActionScript function; most only move things.
+    void function_called(uintptr_t movie, const std::string& name, const std::string& path, const std::string& argument, uint32_t now);
+    void visible_set(uintptr_t movie, const std::string& name, const std::string& clip, bool visible);
+    // What the game replaced a button token by: "!1Confirm" by "A" or "vk0D_INT".
+    void token_learned(const std::wstring& token, const std::wstring& shown) { tokens_[token] = shown; }
+    void tick(uint32_t now);
+
+    // A short press reads the state of the fight, or repeats the last speech elsewhere; holding it always repeats.
+    void speech_button(bool down, uint32_t now);
+    void cancel_speech_button() { button_used_ = true; }
+    void set_position_source(std::function<std::wstring()> source) { position_ = std::move(source); }
+    // Health from the game's memory: part of the fight's starting health, below 0 when unknown.
+    void set_health(float player1, float player2) { health_[0] = player1; health_[1] = player2; }
+
+    bool is_fighting() const { return fighting_; }
+    uint32_t menus_over_fight() const { return menus_over_fight_; }
+    bool in_scene() const { return clash_open_; }
+
+private:
+    struct Text { std::wstring value; uint32_t order = 0; };
+    struct Due { uint32_t since = 0, last = 0; };
+    struct Combo { std::wstring hits, damage; uint32_t last = 0; bool open = false; };
+    struct Movie {
+        std::string name;
+        std::map<std::string, Text> texts;
+        std::map<std::string, std::string> labels;   // last frame label of each clip, in small letters
+        std::set<std::string> invisible;
+        std::vector<std::string> focus;              // clips that have the focus: a page tab and a row, for example
+        std::map<size_t, Due> due;                   // text groups waiting to be spoken
+        std::map<std::string, std::wstring> spoken;  // group fields: what was last spoken
+        std::wstring title;                          // last title spoken
+        Combo combo[2];
+        int side = 0;                                // super meter movie: whose it is
+    };
+    struct Pending { bool active = false, value = false; uintptr_t movie = 0; uint32_t since = 0, last = 0; std::vector<std::string> clips; std::string path; };
+
+    Movie& movie(uintptr_t id, const std::string& name);
+    bool is_shown(const Movie& movie, const std::string& path) const;
+    std::string item_of(const Movie& movie, const std::string& clip) const;
+    std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
+    std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;
+    std::wstring position_of(const Movie& movie, const std::string& item) const;
+    void focus_changed(uintptr_t id, Movie& movie, const std::string& clip, bool gained, uint32_t now);
+    void announce(Movie& movie, uint32_t now);
+    void mark_groups(Movie& movie, const std::string& path, bool whole_clip, uint32_t now);
+    void tick_groups(uintptr_t id, Movie& movie, uint32_t now);
+    void fight_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
+    void fight_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
+    void tick_fight(Movie& movie, uint32_t now);
+    std::wstring clash_buttons(const Movie& movie) const;
+    std::wstring fight_status() const;
+    int meter_bars(int player) const;
+    std::wstring field(const Movie& movie, const char* fragment) const;
+    void say(const std::wstring& text, bool interrupt);
+    void repeat();
+    int me() const { return options_.player - 1; }
+
+    Say sink_;
+    Options options_;
+    std::map<uintptr_t, Movie> movies_;
+    std::map<std::wstring, std::wstring> tokens_;
+    Pending pending_;
+    uintptr_t last_focus_movie_ = 0;
+    int last_cursor_side_ = 0;
+    uint32_t order_ = 0, item_spoken_ = 0;
+    std::vector<std::wstring> history_;  // the last interrupting speech and what followed it
+    std::function<std::wstring()> position_;
+    float health_[2] = {-1, -1};
+    int quarter_[2] = {4, 4};
+    uint32_t quarter_since_[2] = {};
+    bool fighting_ = false, clash_open_ = false;
+    uint32_t clash_due_ = 0;
+    std::string clash_stage_;
+    int bars_spoken_ = -1;
+    uint32_t bars_due_ = 0;
+    uint32_t menus_over_fight_ = 0;
+    bool button_down_ = false, button_used_ = false;
+    uint32_t button_since_ = 0;
+};
+
+bool is_focus_label(const std::string& label);
+bool is_unfocus_label(const std::string& label);
+
+}

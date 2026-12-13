@@ -7,6 +7,9 @@
 #include <string>
 #include <vector>
 
+#include "speech_options.h"
+#include "text.h"
+
 // Turns the game's Scaleform traffic (texts set, frame labels played) into
 // announcements. Has no Windows or game dependencies, so it can be tested alone.
 namespace ija {
@@ -14,15 +17,7 @@ namespace ija {
 class UiModel {
 public:
     using Say = std::function<void(const std::wstring& text, bool interrupt)>;
-    struct Options {
-        bool fight_messages = true;  // "Wakeup Attack", "First Hit" and the like
-        bool clashes = true;         // the betting in a clash, and when a clash is possible
-        int player = 1;              // whose buttons are read in a clash: 1 left, 2 right
-        bool meter = true;           // own meter bars filling up, and either super being ready
-        bool combos = true;          // hit count and damage when a combo ends
-        bool health_steps = false;   // health in words at every quarter of a bar
-        bool position = true;        // where the opponent stands, on the speech button
-    };
+    using Options = SpeechOptions;
     explicit UiModel(Say say) : sink_(std::move(say)) {}
     void set_options(const Options& options) { options_ = options; }
 
@@ -146,7 +141,5 @@ bool is_unfocus_label(const std::string& label);
 bool is_private_field(const std::string& path);
 // Replaces button tokens by their names: "[D][L][X]" becomes "Down, Left, X".
 std::wstring speak_tokens(const std::wstring& text);
-// Removes markup and collapses whitespace.
-std::wstring clean_text(const std::wstring& text);
 
 }

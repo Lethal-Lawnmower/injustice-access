@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Feeds the reader the events its static analysis expects and checks the speech.
+// The sequences are deduced from the game's files, not recorded from the running game.
+#include <cstdio>
+
+#include "reader.h"
+#include "screens.h"
+
+using namespace ija;
+
+static int failed = 0;
+static std::vector<std::wstring> said;
+
+static std::string narrow(const std::wstring& s) { return {s.begin(), s.end()}; }
+static void expect(const char* test, std::vector<std::wstring> wanted) {
+    const bool ok = said == wanted;
+    std::printf("%s %s\n", ok ? "ok  " : "FAIL", test);
+    if (!ok) {
+        ++failed;
+        for (const auto& s : said) std::printf("       said   %s\n", narrow(s).c_str());
+        for (const auto& s : wanted) std::printf("       wanted %s\n", narrow(s).c_str());
+    }
+    said.clear();
+}
+
+struct Game {
+    Reader reader{[](const std::wstring& text, bool interrupt) { said.push_back((interrupt ? L"! " : L"") + text); }};
+    uint32_t now = 1000;
+    uintptr_t id = 0;
+    std::string name;
+    void open(uintptr_t movie, const char* movie_name) { id = movie; name = movie_name; reader.movie_opened(movie, name); }
+    void use(uintptr_t movie, const char* movie_name) { id = movie; name = movie_name; }
+    void text(const std::string& path, const wchar_t* value) { reader.text_set(id, name, "_root." + path, value, now); }
+    void label(const std::string& clip, const char* value) { reader.label_played(id, name, clip.empty() ? "_root" : "_root." + clip, value, now); }
+    void call(const std::string& path, const char* argument = "") { reader.function_called(id, name, "_root." + path, argument, now); }
+    void wait(uint32_t ms) { for (uint32_t t = 0; t < ms; t += 15) { now += 15; reader.tick(now); } }
+};
+
+int main() {
+    const std::string menu = "mainMenuShift.mainMenu.", line = menu + "menuLines.lineItem";
+    {
+        Game g;
+        g.open(1, "Asset/ui_s_MainMenu.gfx");
+        g.text(menu + "menuLines.parentText.parentText.Text", L"MAIN MENU");
+        const wchar_t* items[] = {L"STORY", L"MULTIVERSE", L"FIGHT"};
+        for (int i = 0; i < 3; ++i) {
+            g.text(line + std::to_string(i) + ".menuItem.descText.Text", items[i]);
+            g.text(menu + "menuShadow.menuLines.lineItem" + std::to_string(i) + ".menuItem.descText.Text", items[i]);
+        }
+        g.label(menu + "menuLines", "Lines3");
+        g.label(line + "0.menuItem", "GainFocus");
+        g.label(line + "0.menuItem.leftFocus.posAlign", "GainFocus");
+        g.text("bottomLeftMsg.message.text", L"Play the story.");
+        g.wait(600);
+        expect("menu opens", {L"! MAIN MENU, STORY, 1 of 3", L"Play the story."});
+        g.label(line + "0.menuItem", "LoseFocus");
+        g.label(line + "1.menuItem", "GainFocus");
+        g.label(line + "1.menuItem.newIndicator", "On");
+        g.text("bottomLeftMsg.message.text", L"Fight for gear.");
+        g.wait(600);
+        expect("next item, new", {L"! MULTIVERSE, new, 2 of 3", L"Fight for gear."});
+        g.label(line + "1.menuItem", "LoseFocus");
+        g.label(line + "2.menuItem", "GainFocus");
+        g.label(line + "2.menuItem.lockedState", "Locked");
+        g.wait(30);
+        g.label(line + "2.menuItem", "LoseFocus");
+        g.label(line + "0.menuItem", "GainFocus");
+        g.wait(300);
+        expect("fast movement says only the last item", {L"! STORY, 1 of 3"});
+        g.reader.speech_button(true, g.now); g.wait(100); g.reader.speech_button(false, g.now);
+        expect("speech button repeats", {L"! STORY, 1 of 3"});
+        g.text("localPlayer.gamertag.gamertagText.text", L"somebody");
+        g.wait(600);
+        expect("account name is silent", {});
+    }
+    {
+        Game g;
+        g.open(1, "ui_c_MsgBox");
+        g.reader.token_learned(L"Confirm", L"A");
+        g.reader.token_learned(L"Cancel", L"vk1B_INT");
+        const std::string nav = "msgBoxAnim.navigationGroup.Pos.option";
+        g.text("msgBoxAnim.FrameTop.Pos.title.text", L"Quit");
+        g.text("msgBoxAnim.mainText.messaging", L"Are you sure?");
+        g.text(nav + "LeftButton", L"[Confirm]");
+        g.text(nav + "Left", L"Yes");
+        g.call("ShowOptionLeft");
+        g.text(nav + "RightButton", L"[Cancel]");
+        g.text(nav + "Right", L"No");
+        g.call("ShowOptionRight");
+        g.text(nav + "Center", L"old text");
+        g.call("HideOptionCenter");
+        g.call("PlayBuildOnGeneric");
+        g.wait(400);
+        expect("message box with its buttons", {L"! Quit, Are you sure? Yes: A, No: Escape"});
+        g.call("PlayBuildOffGeneric");
+        g.wait(400);
+        g.call("PlayBuildOnGeneric");
+        g.wait(400);
+        expect("same box again", {L"! Quit, Are you sure? Yes: A, No: Escape"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_Options");
+        const std::string grid = "BaseOptionsScreen.Elements.GridSelectInterface.", cell = grid + "Cell_";
+        g.label("BaseOptionsScreen.Elements.GridSelectInterface", "Cells5");
+        for (int i = 0; i < 5; ++i) g.text(cell + std::to_string(i) + ".FocusElement.ToggleInterface.ToggleElement.ToggleText.Text", i == 2 ? L"Subtitles" : L"Other");
+        g.text(cell + "2.FocusElement.ToggleInterface.ToggleElement.Value.ValueText", L"Off");
+        g.label(cell + "2.FocusElement", "Gain_Focus");
+        g.wait(300);
+        expect("option with value", {L"! Subtitles, Off, 3 of 5"});
+        g.text(cell + "2.FocusElement.ToggleInterface.ToggleElement.Value.ValueText", L"On");
+        g.wait(300);
+        expect("only the new value", {L"! On"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_ps_CharGrid");
+        const std::string cells = "playerSelectPos.playerSelectGrid.cells.Cell_";
+        g.label(cells + "4.Cell.highlightP1", "GainFocus");
+        g.text("playerSelectPos.playerSelectGrid.P1module.charNameVis.nameText.Text", L"BATMAN");
+        g.wait(300);
+        expect("fighter select", {L"! Player 1, BATMAN"});
+        g.label(cells + "4.Cell.highlightP1", "LoseFocus");
+        g.label(cells + "5.Cell.highlightP1", "GainFocus");
+        g.text("playerSelectPos.playerSelectGrid.P1module.charNameVis.nameText.Text", L"THE FLASH");
+        g.wait(300);
+        expect("next fighter", {L"! THE FLASH"});
+        g.text("playerSelectPos.playerSelectGrid.P2module.charNameVis.nameText.Text", L"BANE");
+        g.wait(300);
+        expect("other player's fighter", {L"! Player 2, BANE"});
+        const std::string gear = "playerSelectPos.playerSelectGrid.P1module.CAPSelect.Cell_";
+        g.text(gear + "0.gearName.Text", L"DEFAULT");
+        g.text(gear + "1.gearName.Text", L"LOADOUT 1");
+        g.label(gear + "0.backing", "Unselected");
+        g.label(gear + "1.backing", "Selected");
+        g.wait(300);
+        expect("loadout", {L"! LOADOUT 1, 2 of 2"});
+        g.open(2, "ui_ps_ArenaSelect");
+        g.call("grid.cell3.SetHighlightState", "GainFocus");
+        g.text("grid.p1ArenaName.arenaName.Text", L"GOTHAM CITY");
+        g.wait(300);
+        expect("arena", {L"! Player 1, GOTHAM CITY"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_TowersProgression");
+        g.text("baseScreen.infoVis.info.iconBox.oppNum.Text.Text", L"1");
+        g.text("baseScreen.infoVis.info.iconBox.oppName.Text", L"CYBORG");
+        for (int i = 0; i < 2; ++i) g.text("baseScreen.ladderCells.Cell_" + std::to_string(i) + ".playerCell.name.Text", i ? L"ROBIN" : L"CYBORG");
+        g.label("baseScreen.ladderCells.Cell_0.playerCell", "SelectedTop");
+        g.wait(300);
+        g.label("baseScreen.ladderCells.Cell_0.playerCell", "SelectedToTop");
+        g.label("baseScreen.ladderCells.Cell_1.playerCell", "BottomToSelected");
+        g.wait(300);
+        expect("tower cells", {L"! CYBORG, 1 of 2", L"1, CYBORG", L"! ROBIN, 2 of 2"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_HUD_SuperMeter");
+        g.label("", "Left");
+        g.open(2, "ui_i_HUD_SuperMeter");
+        g.label("", "Right");
+        g.open(3, "ui_i_HUD_Health");
+        g.text("HUDBase.top.timerVis.timer.text", L"90");
+        g.text("HUDBase.top.timerVis.timer.text", L"89");
+        g.wait(30);
+        g.use(1, "ui_i_HUD_SuperMeter");
+        for (int i = 0; i < 4; ++i) g.label("vis.meterFill.overlay0" + std::to_string(i), i < 2 ? "Fill" : "Off");
+        g.use(2, "ui_i_HUD_SuperMeter");
+        for (int i = 0; i < 4; ++i) g.label("vis.meterFill.overlay0" + std::to_string(i), i < 1 ? "Fill" : "Off");
+        g.wait(400);
+        expect("meter", {L"2 bars"});
+        g.reader.set_health(0.75f, 0.5f);
+        g.reader.set_position_source([] { return std::wstring(L"Opponent right, close"); });
+        g.reader.speech_button(true, g.now); g.wait(60); g.reader.speech_button(false, g.now);
+        expect("speech button in a fight", {L"! Opponent right, close. You 75 percent, Opponent 50 percent, Meter 2 bars, Opponent 1, Time 89"});
+        g.open(4, "ui_i_HUD_General");
+        g.label("leftComboCounter", "Start");
+        g.text("leftComboCounter.hitAmount.leftText.Text", L"2");
+        g.text("leftComboCounter.damageAmount.leftText.Text", L"8.50%");
+        g.wait(300);
+        g.text("leftComboCounter.hitAmount.leftText.Text", L"5");
+        g.text("leftComboCounter.damageAmount.leftText.Text", L"21.30%");
+        g.wait(1200);
+        expect("combo", {L"5 hits, 21.30% damage"});
+        g.text("rightNotification.notification.rightTitleText.text", L"FIRST HIT");
+        g.label("rightNotification", "BuildOn");
+        g.wait(400);
+        expect("opponent's message", {L"Opponent: FIRST HIT"});
+        g.label("clashVis", "Start");
+        g.label("clashVis.iconLeft.iconState", "Defender");
+        g.text("clashVis.buttonsLeft.button0.button.buttonText", L"[X]");
+        g.text("clashVis.buttonsLeft.button1.button.buttonText", L"[Y]");
+        g.label("clashVis", "Wager");
+        g.wait(300);
+        expect("clash", {L"! Clash, you defend. Bet: X, Y"});
+        g.text("clashVis.revealLeft.countText", L"2");
+        g.text("clashVis.revealRight.countText", L"1");
+        g.label("clashVis", "Reveal");
+        g.wait(300);
+        expect("clash bets", {L"! You bet 2, opponent 1"});
+        g.use(3, "ui_i_HUD_Health");
+        g.text("HUDBase.interactableLeft.buildOnButton.button.text", L"[RSH]");
+        g.label("HUDBase.interactableLeft.transitionIconFlip.transitionIconVis", "On");
+        g.wait(100);
+        expect("interactive object", {L"Interact, Right Shoulder"});
+    }
+    for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
+        said = {button_name(token)};
+        expect(("button " + narrow(token)).c_str(), {name});
+    }
+    std::printf(failed ? "%d failed\n" : "all passed\n", failed);
+    return failed != 0;
+}

@@ -385,50 +385,12 @@ std::wstring speak_tokens(const std::wstring& text) {
         {L"Key_NM_-", L"Numpad Minus"}, {L"Key_NM_+", L"Numpad Plus"},
         {L"Key_/", L"Slash"}, {L"Key_\\", L"Backslash"}, {L"Key_~", L"Tilde"}, {L"Key_[", L"Left Bracket"}, {L"Key_]", L"Right Bracket"},
         {L"Key_'", L"Apostrophe"}, {L"Key_=", L"Equals"}, {L"Key_;", L"Semicolon"}, {L"Key_.", L"Period"}, {L"Key_-", L"Minus"}, {L"Key_,", L"Comma"}};
-    std::wstring out;
-    for (size_t i = 0; i < text.size(); ++i) {
-        size_t end = text[i] == L'[' ? text.find(L']', i) : std::wstring::npos;
-        if (end == std::wstring::npos) { out += text[i]; continue; }
-        if (text.compare(i, 7, L"[Key_]]") == 0) ++end;
-        const std::wstring token = text.substr(i + 1, end - i - 1);
+    return replace_tokens(text, [](const std::wstring& token) {
         const auto name = kNames.find(token);
-        std::wstring word = token;
-        if (name != kNames.end()) word = name->second;
-        else if (token.compare(0, 7, L"Key_NM_") == 0) word = L"Numpad " + token.substr(7);
-        else if (token.compare(0, 4, L"Key_") == 0) word = token.substr(4);
-        if (token == L",") {
-            while (!out.empty() && (out.back() == L' ' || out.back() == L',')) out.pop_back();
-            word = L", ";
-        } else if (token == L"+" || token == L"-") {
-            while (!out.empty() && (out.back() == L' ' || out.back() == L',')) out.pop_back();
-            word = L" " + word + L" ";
-        } else if (end + 1 < text.size() && text[end + 1] == L'[') {
-            word += L", ";
-        } else if (end + 1 < text.size() && std::iswalnum(text[end + 1])) {
-            word += L' ';
-        }
-        out += word;
-        i = end;
-    }
-    return out;
-}
-
-std::wstring clean_text(const std::wstring& text) {
-    std::wstring out;
-    bool space = false;
-    for (size_t i = 0; i < text.size(); ++i) {
-        if (text[i] == L'<') {
-            const size_t end = text.find(L'>', i);
-            const bool tag = i + 1 < text.size() && (std::iswalpha(text[i + 1]) || text[i + 1] == L'/');
-            if (tag && end != std::wstring::npos) { i = end; space = true; continue; }
-        }
-        // Private-use characters are button pictures in the game's fonts.
-        if (std::iswspace(text[i]) || text[i] < 32 || (text[i] >= 0xE000 && text[i] <= 0xF8FF)) { space = true; continue; }
-        if (space && !out.empty()) out += L' ';
-        space = false;
-        out += text[i];
-    }
-    return out;
+        if (name != kNames.end()) return name->second;
+        if (token.compare(0, 7, L"Key_NM_") == 0) return L"Numpad " + token.substr(7);
+        return token.compare(0, 4, L"Key_") == 0 ? token.substr(4) : token;
+    });
 }
 
 namespace {

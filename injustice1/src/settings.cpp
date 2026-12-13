@@ -51,8 +51,8 @@ std::vector<MenuRow> default_settings() {
     };
 }
 
-UiModel::Options speech_options(const std::vector<MenuRow>& rows) {
-    UiModel::Options options;
+SpeechOptions speech_options(const std::vector<MenuRow>& rows) {
+    SpeechOptions options;
     options.player = value_of(rows, L"Player");
     options.fight_messages = value_of(rows, L"Messages");
     options.combos = value_of(rows, L"Combos");

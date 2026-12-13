@@ -31,8 +31,8 @@ By hand: download the zip from the [releases page](https://github.com/Lethal-Law
 
 Build steps and details: [injustice1/README.md](injustice1/README.md).
 
-No game files are included. This project isn't connected to the makers of the game. Injustice 2 may come later;
-nothing is started there.
+No game files are included. This project isn't connected to the makers of the game. Injustice 2 is
+in early development and not usable yet: [injustice2/README.md](injustice2/README.md).
 
 ## Licence
 

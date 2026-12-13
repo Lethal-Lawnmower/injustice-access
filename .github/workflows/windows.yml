@@ -5,7 +5,7 @@ name: Windows
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/windows.yml', 'injustice1/src/**', 'injustice1/CMakeLists.txt']
+    paths: ['.github/workflows/windows.yml', 'injustice1/src/**', 'injustice1/CMakeLists.txt', 'injustice2/src/**', 'injustice2/tests/**', 'injustice2/CMakeLists.txt']
 permissions:
   contents: read
 env:
@@ -44,11 +44,25 @@ jobs:
           sudo update-alternatives --set i686-w64-mingw32-gcc /usr/bin/i686-w64-mingw32-gcc-posix
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-i686.cmake" -DCMAKE_BUILD_TYPE=Release
           cmake --build build
-          g++ -std=c++20 -o ui tests/ui_model_test.cpp src/ui_model.cpp src/screens.cpp && ./ui | tail -1
+          g++ -std=c++20 -o ui tests/ui_model_test.cpp src/ui_model.cpp src/screens.cpp src/text.cpp && ./ui | tail -1
           g++ -std=c++20 -o cues tests/fight_cues_test.cpp src/fight_cues.cpp src/tones.cpp src/settings.cpp && ./cues | tail -1
           g++ -std=c++20 -o menu tests/settings_menu_test.cpp src/settings_menu.cpp && ./menu | tail -1
       - uses: actions/upload-artifact@v4
         with: { name: mod, path: "injustice1/build/dinput8.dll\ninjustice1/build/load_test.exe", if-no-files-found: error }
+  injustice2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Build and test the reader
+        working-directory: injustice2
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy g++-mingw-w64-x86-64-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-x86_64.cmake" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          g++ -std=c++20 -Isrc -I../injustice1/src -o reader tests/reader_test.cpp src/reader.cpp src/screens.cpp ../injustice1/src/text.cpp && ./reader
   load:
     needs: [prism, mod]
     runs-on: windows-latest

@@ -19,7 +19,7 @@ Needs CMake, MinGW-w64 i686, Python 3 and a Proton with 32-bit Unix libraries.
 ```sh
 cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-i686.cmake" -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-g++ -std=c++20 -o /tmp/ui_model_test tests/ui_model_test.cpp src/ui_model.cpp src/screens.cpp && /tmp/ui_model_test
+g++ -std=c++20 -o /tmp/ui_model_test tests/ui_model_test.cpp src/ui_model.cpp src/screens.cpp src/text.cpp && /tmp/ui_model_test
 tests/run_load_test.sh build PROTON_DIR     # silent
 tests/run_speech_test.sh build PROTON_DIR   # speech up to a stand-in for Orca; needs python-dbus and python-gobject
 python3 tests/check_sites.py Injustice.exe  # needs pefile
