@@ -27,9 +27,13 @@ const std::vector<TextGroup>& text_groups() {
         {"ui_i_ScenarioWidgets", "", Screen, {"CheckList.ListItem_#", "worldTextContainer"}},
         {"ui_i_ScenarioWidgets", "", Screen, {"moveHelper.move", "moveHelper.buttons"}, "", true, true},
         {"ui_i_ScenarioWidgets", "", Screen, {"ButtonMash.ButtonMash"}, "", true, true},
+        // Story minigames. The first one has a movie of its own, with one button at a time.
+        {"ui_i_buttonMatchGame", "", Screen, {"buttonPrompt.container.buttonContainer.button"}, "", true, true},
         {"ui_i_StoryWidgets*", "", Screen, {"FreeText_#.message", "FreeText_#.Buttons"}, "", false, true},
         {"ui_i_StoryWidgets*", "", Screen, {"Button_Group.Btn_#.Btn.text"}, "", true, true},
-        {"ui_i_StoryWidgets*", "", Screen, {"ButtonMash.ButtonMash"}, "", true, true},
+        {"ui_i_StoryWidgets*", "", Screen, {"ButtonMash.ButtonMash"}, "", true, true, L"Mash"},
+        {"ui_i_StoryWidgets*", "MeterVerticalAnim.Buttons", Screen, {"MeterVerticalAnim.Buttons."}, "", true, true, L"Mash", "", false, false, false, "show4"},
+        {"ui_i_StoryWidgetsGA", "", Screen, {"rangeCounterAnim.counter.score", "rangeCounterAnim.counter.total"}, "", true},
         // Online
         {"ui_o_mainmenu", "", Screen, {"dailyChallengePopup."}},
         {"ui_o_onlinePopups", "popup_findGame", Screen, {"popup_findGame."}},

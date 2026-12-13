@@ -174,8 +174,43 @@ int main() {
     label(12, "Sequence.ButtonSequence.backing", "Buttons_2", 21000);
     for (int i = 1; i < 4; ++i) text(12, "Sequence.ButtonSequence.Button_Group.Btn_0" + std::to_string(i) + ".Btn.text", i == 1 ? L"[A]" : i == 2 ? L"[X]" : L"[Y]", 21000);
     m.tick(21040); expect({L"[A], [X]"}, "button sequence: as many as are shown");
+    const std::string seq = "Sequence.ButtonSequence", button = seq + ".Button_Group.Btn_01";
+    for (uint32_t round = 0; round < 2; ++round) {
+        label(12, seq, "Buttons_1", 21100 + round * 100); label(12, seq + ".backing", "BuildOn", 21100 + round * 100);
+        text(12, button + ".Btn.text", L"[B]", 21100 + round * 100); m.tick(21140 + round * 100);
+        expect({L"[B]"}, round ? "the same button in the next round is spoken again" : "one button of a sequence");
+    }
+    label(12, button, "Btn_Flash_Incorrect", 21250); label(12, seq + ".Button_Group.Btn_02", "Btn_Flash_Incorrect", 21250);
+    expect({L"Missed"}, "missed sequence, once");
+    m.movie_opened(23, "ui_i_StoryWidgetsGL");
+    const std::string mash = "MeterVertical_1.Orientation.MeterVerticalAnim";
+    label(23, mash, "BuildOn", 21300); label(23, mash + ".Buttons", "Show_4", 21300);
+    const wchar_t* faces[][2] = {{L"TopBtn", L"[Y]"}, {L"BotBtn", L"[A]"}, {L"LeftBtn", L"[X]"}, {L"RightBtn", L"[B]"}};
+    for (auto& f : faces) { const std::wstring w(f[0]); text(23, mash + ".Buttons." + std::string(w.begin(), w.end()) + ".Btn.text", f[1], 21300); }
+    m.tick(21340); expect({L"Mash, [Y], [A], [X], [B]"}, "meter that is filled with all four buttons");
+    m.movie_opened(24, "ui_i_buttonMatchGame");
+    for (uint32_t t = 21400; t < 21800; t += 200) {
+        text(24, "promptAnim.buttonPrompt.container.buttonContainer.button", L"[A]", t); label(24, "promptAnim", "BuildOn", t);
+        m.tick(t + 40); expect({L"[A]"}, "first minigame: every button, also the same one");
+        label(24, "promptAnim", "BuildOff", t + 100); m.tick(t + 150); expect({}, "nothing when it goes away");
+    }
+    m.movie_opened(25, "ui_i_StoryWidgetsSM");
+    for (int i = 1; i < 3; ++i) {
+        const std::string car = "FreeFormMsgs.FreeText_0" + std::to_string(i);
+        text(25, car + ".Buttons.text", i == 1 ? L"[A]" : L"[X]", 21900 + i * 100); label(25, car, "BuildOn", 21900 + i * 100);
+        m.tick(21940 + i * 100); expect({i == 1 ? L"[A]" : L"[X]"}, "button of a thrown car");
+    }
     m.movie_opened(13, "ui_i_StoryWidgetsJK");
-    label(13, "CardRow.Card_3.Card_Color.Card_All", "Xbox_X", 22000); label(13, "CardRow.Card_3", "BuildReady", 22000); expect({L"X"}, "raised card");
+    const char* cards[] = {"Xbox_X", "Xbox_A", "Xbox_A", "Xbox_Y"};
+    for (int i = 0; i < 4; ++i) {
+        const std::string card = "CardRow.Card_" + std::to_string(i + 9);
+        label(13, card, i < 3 ? "BuildOn" : "Off", 22000); label(13, card + ".Card_Color.Card_All", cards[i], 22000); label(13, card + ".Card_Color", "Normal", 22000);
+    }
+    expect({}, "cards are dealt");
+    label(13, "CardRow.Card_9", "BuildReady", 22100); expect({L"X, A, A"}, "raised card: the whole row, in order");
+    label(13, "CardRow.Card_9.Card_Color", "Green", 22200); expect({L"A, A"}, "right button: what is left");
+    label(13, "CardRow.Card_10.Card_Color", "Red", 22300); label(13, "CardRow.Card_11.Card_Color", "Disabled", 22300); expect({L"Missed"}, "wrong button");
+    label(13, "CardRow.Card_10", "BuildReady", 22400); expect({L"A, A"}, "the missed card is raised again");
     m.movie_opened(14, "ui_ps_ArenaSelect");
     const std::string option = "_root.screen.labels.P1OptionGroup.P1OptionSet_0.";
     text(14, option + "LeftOptionText.voteText", L"[LSH] INTERACTIVE OBJECTS", 23000); text(14, option + "LeftOptionOff.LeftOnOffText.voteText", L"OFF", 23000);

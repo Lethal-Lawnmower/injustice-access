@@ -39,6 +39,12 @@ void Reader::lesson_label(Movie& m, const std::string& clip, const std::string& 
         if (!name.empty()) say(name, true);
         return;
     }
+    // The name that was chosen blinks, the other one fades. Without any input the game takes the left one.
+    if (m.name == "ui_s_StoryQTE" && changed && label == "blinkout" && ends_with(clip, "PlayerNameTransitions")) {
+        const std::wstring name = field(m, leaf(clip) == "leftPlayerNameTransitions" ? "leftPlayerNameTransitions.leftPlayerName.Text" : "rightPlayerNameTransitions.rightPlayerName.Text");
+        if (!name.empty()) say(name + L", chosen", true);
+        return;
+    }
     if (m.name != "ui_i_Tutorial") return;
     if (clip == "topMessage.successFlare" && label == "trigger") return say(L"Correct", false);  // plays again for every success
     if (!changed) return;

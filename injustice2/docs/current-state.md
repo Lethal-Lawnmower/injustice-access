@@ -54,6 +54,11 @@ Fixed after 0.1.2, in the source only (reader tests, replay, build and 17 hook s
 
 The typing test below was not made yet; Steam was still in Big Picture.
 
+## Story choices, 2026-12-13 (user: "Do a heavy pass on story mode QTE events")
+
+The choice between two fighters is the only timed event in the story; it cannot fail ("Story" in engine-findings.md). Changed in the source: names before the prompt, and "X, chosen".
+Reader tests, build and 17 hook sites pass; not heard in the game, not released. The real minigames are in Injustice 1 (`injustice1/docs/story-minigames.md`).
+
 ## Typing a guild name, 2026-12-13 11:26 (user, 0.1.2: "I can't type in the thing.")
 
 Steam runs in Big Picture here (`-uimode=4`), so the game hands the typing to Steam's overlay instead of opening its own box (see "Text entry" in engine-findings.md). The log has no

@@ -47,7 +47,7 @@ Licence: GPL version 3, see `../LICENSE` and `../LICENSE-EXCEPTION.md`. Third-pa
 
 ## Research
 
-Fight audio in other games: `docs/research-fight-audio.md`. buu420's fighting-game mods: `docs/research-buu420-fighting-mods.md`.
+Story minigames (button prompts): `docs/story-minigames.md`; `tools/mko_disasm.py MODULE_DIR MODULE [FUNCTION]` lists the game's scripts. Fight audio in other games: `docs/research-fight-audio.md`. buu420's fighting-game mods: `docs/research-buu420-fighting-mods.md`.
 
 ## Speech button
 

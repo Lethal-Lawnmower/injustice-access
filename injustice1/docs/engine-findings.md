@@ -69,8 +69,8 @@ The list is in `src/ui_model.cpp`. The item's texts are children of the same cli
 - Text fixed inside a movie (not set by code) is not seen by the hooks. `GetVariable` can
   read it, but must be called on the game's own thread; no per-frame hook exists yet.
 - What a locked or disabled item plays when the cursor is on it (ladder list, archives).
-- Story button meters that show one or four buttons (`Show_1`, `Show_4`): which of the
-  four button texts is visible is not worked out, so meters are not spoken.
+- Story button meters can show one button (`Show_1`); which of the four texts is visible then is not
+  worked out, so that state stays silent. No shipped minigame uses it (`Show_4` is spoken).
 
 Answered since the first version: move notation and button names ("Buttons"), direct
 calls that bypass the hooks ("Functions that change the display").
@@ -149,8 +149,7 @@ that are not obvious there:
 - Online lists share one cursor (`focusGroup.focusN`) for the list that is built on.
 - `ui_c_text_entry_box` shows typed text in `dynamic_text.messaging`, which can be a
   password: never logged or spoken.
-- Joker card game: a raised card plays `BuildReady`; its button is the frame label of
-  `Card_Color.Card_All` (`Xbox_X`, `[Key_A]`).
+- Story minigames, the Joker's card game included: `story-minigames.md`.
 - Runtime, third build: fighter select lists play `single_on` on used places and `off` on
   unused ones; archive cells get a `lockState` each; gameplay options put their value in
   `optionsToggle.option_1` while closed and all choices while open, the chosen one with

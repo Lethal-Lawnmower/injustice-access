@@ -1,6 +1,13 @@
 # Current state
 
-Updated 2026-12-12.
+Updated 2026-12-13.
+
+## Story minigames, 2026-12-13 (user: "Do a heavy pass on story mode QTE events")
+
+All seven worked out from the files: `story-minigames.md`. Fixed in the source: silent first minigame, repeated buttons,
+whole card row, mash prompts, misses. Model tests, replay of the old logs (unchanged output), build and silent load test pass.
+**Not heard in the game, not released.** Grundy's aiming game stays inaccessible. Next: the user decides about the options
+proposed there and about a release; then a story run with the log.
 
 ## Summary
 
@@ -108,7 +115,7 @@ not seen in the game.
 | S.T.A.R. Labs | mission text, objectives, total stars | Log |
 | S.T.A.R. Labs during a mission | hints, objectives, results | Built |
 | Story | pause menu and fights | Log |
-| Story | chapter select, titles, button prompts, card game | Built; button meters missing |
+| Story | chapter select, titles, button prompts, minigames except aiming at Grundy | Built |
 | Hero card | menu, pictures, history table, statistics | Log |
 | Archives | category, item, cost, position | Log for Extras, else Built |
 | Store | item, description, price | Built |

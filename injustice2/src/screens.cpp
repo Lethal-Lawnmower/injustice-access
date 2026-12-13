@@ -181,7 +181,8 @@ const std::vector<TextGroup>& text_groups() {
         {G::Cursor, "ui_s_ChapterSelect", {"title.nameText.Text", "title.sceneText.Text"}},
         {G::Detail, "ui_s_ChapterSelect", {"completionModule.completionTotal.Text", "completionModule.charCompletion#.completionText.Text"}},
         {G::Alert, "ui_s_ChapterSelect", {"warningState.warningText.Text"}},
-        {G::Alert, "ui_s_StoryQTE", {"baseScreen.messageVis.messageText.Text", "leftPlayerNameTransitions.leftPlayerName.Text", "rightPlayerNameTransitions.rightPlayerName.Text"}},
+        // The names first: there are about four seconds to choose, and the sides change from fight to fight.
+        {G::Alert, "ui_s_StoryQTE", {"leftPlayerNameTransitions.leftPlayerName.Text", "rightPlayerNameTransitions.rightPlayerName.Text", "baseScreen.messageVis.messageText.Text"}},
 
         // Settings and the rest.
         {G::Screen, "ui_s_Brightness", {"BaseBrightnessInterface.Title.Text", "BaseBrightnessInterface.brightness.helpText.text", "BaseBrightnessInterface.brightness.HDRSupportMsg.message.Text",

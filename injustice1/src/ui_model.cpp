@@ -331,6 +331,11 @@ bool is_gate(const std::string& clip, const TextGroup& group) {
     return *group.gate && (clip == group.gate || ends_with(clip, std::string(".") + group.gate));
 }
 
+// The clip whose frame label says how many buttons a story button sequence shows.
+bool is_sequence_clip(const std::string& clip) {
+    return leaf(clip) == "ButtonSequence" || (leaf(clip) == "backing" && leaf(parent(clip)) == "ButtonSequence");
+}
+
 bool in_group(const std::string& movie, const std::string& path) {
     for (const TextGroup& group : text_groups())
         if (movie_matches(group.movie, movie))
@@ -535,6 +540,7 @@ void UiModel::label_played(uintptr_t id, const std::string& raw_clip, const std:
             const std::vector<std::wstring> after = focused_states();
             if (after != before && !after.empty()) say_(joined(after), true);
         }
+        sequence_label(movie, clip, label);
         group_label_played(movie, clip, label, changed, now);
     }
     if (clip == movie.panel && is_shown_label(label)) movie.panel.clear();  // opened again
@@ -831,7 +837,7 @@ std::vector<std::wstring> UiModel::take_group(Movie& movie, size_t index, bool n
     });
     // A button sequence shows only as many buttons as its frame is wide.
     for (const auto& [clip, label] : movie.labels)
-        if (leaf(clip) == "backing" && starts_with(normalized(label), "buttons") && !found.empty() && found[0].path->find("Button_Group") != std::string::npos)
+        if (is_sequence_clip(clip) && starts_with(normalized(label), "buttons") && !found.empty() && found[0].path->find("Button_Group") != std::string::npos)
             if (const size_t count = std::atoi(normalized(label).c_str() + 7); count && count < found.size()) found.resize(count);
     std::vector<std::wstring> out;
     if (group.legend) {
@@ -906,18 +912,67 @@ void UiModel::tick_groups(uintptr_t id, Movie& movie, uint32_t now) {
     }
 }
 
-// The Joker's card game: a raised card shows the button to press as a frame.
-bool UiModel::card_label(Movie& movie, const std::string& clip, const std::string& label) {
-    if (movie.name != "ui_i_StoryWidgetsJK" || find_fragment(clip, "CardRow.Card_#") != clip.size()) return false;
+// Story button sequences. Each round sets its width ("Buttons_2") and then the
+// buttons, which can be the same ones as in the round before: forget those.
+void UiModel::sequence_label(Movie& movie, const std::string& clip, const std::string& label) {
+    if (!starts_with(movie.name, "ui_i_StoryWidgets")) return;
     const std::string state = normalized(label);
-    const auto button = movie.labels.find(clip + ".Card_Color.Card_All");
-    if (state == "buildready" && button != movie.labels.end()) {
+    if (is_sequence_clip(clip) && starts_with(state, "buttons")) {
+        const std::string group = (leaf(clip) == "backing" ? parent(clip) : clip) + ".Button_Group.";
+        const auto in_round = [&](const auto& entry) { return starts_with(entry.first, group); };
+        std::erase_if(movie.texts, in_round);
+        std::erase_if(movie.spoken, in_round);
+        movie.missed = false;
+    }
+    // A wrong or late press marks all the buttons of the round.
+    if (state == "btnflashincorrect" && clip.find("Button_Group.") != std::string::npos && !movie.missed) {
+        movie.missed = true;
+        say_(L"Missed", false);
+    }
+    if (state == "losedot" && starts_with(leaf(clip), "Dot_")) say_(L"Life lost", false);
+}
+
+// The buttons of the Joker's cards from one card to the end of the row.
+std::vector<std::wstring> UiModel::card_row(const Movie& movie, int first) {
+    std::map<int, std::wstring> row;
+    for (const auto& [clip, label] : movie.labels) {
+        int number = -1;
+        if (find_fragment(clip, "CardRow.Card_#", &number) != clip.size() || number < first) continue;
+        const std::string state = normalized(label);
+        if (state != "buildon" && state != "on" && state != "buildready" && state != "ready") continue;
+        const auto button = movie.labels.find(clip + ".Card_Color.Card_All");
+        if (button == movie.labels.end()) continue;
         const std::string& name = button->second;  // "Xbox_X" or "[Key_A]"
         const size_t at = name[0] == '[' ? std::string::npos : name.find('_');
         const std::string shown = at == std::string::npos ? name : name.substr(at + 1);
-        say_(std::wstring(shown.begin(), shown.end()), true);
+        row[number] = std::wstring(shown.begin(), shown.end());
     }
-    return true;
+    std::vector<std::wstring> out;
+    for (const auto& [number, button] : row) out.push_back(button);
+    return out;
+}
+
+// The Joker's card game. The row is on screen before the first card is raised and is
+// entered from left to right. A right button colors its card green, a wrong one red;
+// the same card is then raised again.
+bool UiModel::card_label(Movie& movie, const std::string& clip, const std::string& label) {
+    if (movie.name != "ui_i_StoryWidgetsJK") return false;
+    int number = -1;
+    const std::string state = normalized(label);
+    if (find_fragment(clip, "CardRow.Card_#", &number) == clip.size()) {
+        if (state == "buildready")
+            if (const auto row = card_row(movie, number); !row.empty()) say_(joined(row), true);
+        return true;
+    }
+    if (find_fragment(clip, "CardRow.Card_#.Card_Color", &number) == clip.size()) {
+        if (state == "green") {
+            if (const auto row = card_row(movie, number + 1); !row.empty()) say_(joined(row), true);
+        } else if (state == "red") {
+            say_(L"Missed", true);
+        }
+        return true;
+    }
+    return false;
 }
 
 void UiModel::combo_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now) {

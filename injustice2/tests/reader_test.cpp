@@ -688,7 +688,11 @@ int main() {
         g.wait(600);
         g.label("baseScreen.stick.fill", "LeftGrow");
         g.wait(100);
-        expect("story: choice between two fighters", {L"! CHOOSE, Left: GREEN ARROW, Right: BLACK CANARY", L"! GREEN ARROW"});
+        expect("story: choice between two fighters", {L"! Left: GREEN ARROW, Right: BLACK CANARY, CHOOSE", L"! GREEN ARROW"});
+        g.label("baseScreen.leftPlayerNameTransitions", "BlinkOut");
+        g.label("baseScreen.rightPlayerNameTransitions", "FadeOut");
+        g.wait(100);
+        expect("story: the choice was taken", {L"! GREEN ARROW, chosen"});
     }
     {
         Game g;

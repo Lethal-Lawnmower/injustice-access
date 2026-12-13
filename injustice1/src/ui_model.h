@@ -63,6 +63,7 @@ private:
         std::wstring context;                        // category to name before the next item
         std::wstring choice;                         // last spoken choice of a multiple-choice option
         std::map<size_t, Due> due;                   // text groups waiting to be spoken
+        bool missed = false;                         // story button sequence: this round's failure was spoken
         Clash clash;
         std::map<std::string, int> frames;           // health and meter bars: last frame number
         std::vector<std::wstring> sections;          // move list: section names in order of appearance
@@ -92,7 +93,9 @@ private:
     void group_label_played(Movie& movie, const std::string& clip, const std::string& label, bool changed, uint32_t now);
     std::vector<std::wstring> take_group(Movie& movie, size_t index, bool new_item = false);
     void tick_groups(uintptr_t id, Movie& movie, uint32_t now);
+    void sequence_label(Movie& movie, const std::string& clip, const std::string& label);
     bool card_label(Movie& movie, const std::string& clip, const std::string& label);
+    static std::vector<std::wstring> card_row(const Movie& movie, int first);
     void combo_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
     void meter_label(uintptr_t id, const std::string& clip, const std::string& label);
     void bar_frame(uintptr_t id, Movie& movie, const std::string& clip, int frame);

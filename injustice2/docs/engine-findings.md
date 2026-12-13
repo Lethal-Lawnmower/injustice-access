@@ -77,6 +77,19 @@ TowardsLeft as right, TowardsRight as left, AwayLeft as left, AwayRight as right
 - Practice: 0x7D6A30 writes the six frame figures in every frame to `frameDataLeft` or `frameDataRight`: start-up, active, recovery, advantage on block, on hit, on cancel.
   Recorder: 0xF604D0, 0xF605A0. Reset of positions: 0x7C8440, without any text.
 
+## Story: the choice between two fighters (2026-12-13, from the files; not seen running)
+
+The only timed event in the story. 20 choices in the story data (`DCF2STORYDATA`, fields `mQTE*`): chapter 3 (four: Black Canary or Green Arrow), 6 (four: Blue Beetle or
+Firestorm), 7 (four: Cyborg or Catwoman), 10 (four: Aquaman or Black Adam), 11 (three: Superman or Batman), 12 (one; it decides the ending).
+
+- Input is open from movie frame 20 to 140, in the first one to 240, in chapter 12 to 420. At 30 frames per second (assumed) that is about 4, 7 and 13 seconds.
+- Left or right must be **held** for 60 ticks, about a second; letting go starts again. Held already when input opens counts.
+- It cannot fail. When time runs out, the side being held wins, and **the left fighter if nothing is held**. The sides change from fight to fight.
+- Update 0xB6D760, left 0xB8BB40, right 0xB8B910, stick 0xF893A0, end 0xF7BFF0. The chosen name plays `BlinkOut`, the other `FadeOut`; `baseScreen.stick.fill` plays `LeftGrow` or `RightGrow`.
+- The program also has random button prompts in cutscenes (0xB8EF30), but none of the 100 cinema packages contains a `CinemaTrackQTE`.
+
+Spoken: "Left: X, Right: Y" and then the game's prompt (names first since this pass), the name while the stick is held, and "X, chosen", also when the time ran out.
+
 ## Pad, keyboard, window
 
 | RVA | Meaning |
