@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cwctype>
 
+#include "paths.h"
 #include "screens.h"
 
 namespace ija {
@@ -16,33 +17,8 @@ constexpr uint32_t kSettleMs = 60, kMaxWaitMs = 250;
 constexpr uint32_t kGroupSettleMs = 200, kGroupMaxWaitMs = 1500;
 constexpr uint32_t kComboLostMs = 3000, kHealthSettleMs = 600, kMeterSettleMs = 300, kClashSettleMs = 120;
 constexpr const char* kFigure = "StatTextInterface.Cell_";
-constexpr uint32_t kRepeatMs = 1500, kHoldMs = 450, kHistoryMs = 1000;
+constexpr uint32_t kRepeatMs = 1500, kHoldMs = 450, kHistoryMs = 1000, kBoxClosedMs = 700;
 constexpr uint32_t kCountedMs = 700;      // a figure that counted up has stopped
-
-bool starts_with(const std::string& s, const std::string& prefix) { return s.compare(0, prefix.size(), prefix) == 0; }
-bool ends_with(const std::string& s, const std::string& end) { return s.size() >= end.size() && s.compare(s.size() - end.size(), end.size(), end) == 0; }
-bool is_digit(char c) { return c >= '0' && c <= '9'; }
-std::string leaf(const std::string& path) { return path.substr(path.rfind('.') + 1); }
-std::string parent(const std::string& path) {
-    const size_t dot = path.rfind('.');
-    return dot == std::string::npos ? std::string() : path.substr(0, dot);
-}
-std::string small(const std::string& label) {
-    std::string out;
-    for (char c : label) if (c != '_') out += c >= 'A' && c <= 'Z' ? char(c + 32) : c;
-    return out;
-}
-bool has_word(const std::wstring& s) { return std::any_of(s.begin(), s.end(), [](wchar_t c) { return std::iswalnum(c); }); }
-bool has_letter(const std::wstring& s) { return std::any_of(s.begin(), s.end(), [](wchar_t c) { return std::iswalpha(c); }); }
-
-// Frame labels after which a clip no longer shows what is in it.
-bool is_hidden_label(const std::string& l) {
-    // These take away a part only: the online menu stays when "BuildOffMatchPref" closes its preferences.
-    for (const char* part : {"buildoffmatchpref", "buildoffmarked", "buildoffadd", "buildoffactive", "buildoffinfo", "buildoffconfirm", "buildoffcustomizehighlight", "buildoff_mini"})
-        if (l == part) return false;
-    return l == "off" || l == "snapoff" || l == "hide" || l == "hidden" || l == "titleoff" || starts_with(l, "buildoff");
-}
-bool is_shown_label(const std::string& l) { return l == "on" || l == "show" || l == "snapon" || starts_with(l, "buildon"); }
 
 // The game writes many labels twice, as a copy or alone and with their value.
 void add_part(std::vector<std::wstring>& parts, const std::wstring& text) {
@@ -211,6 +187,7 @@ void Reader::movie_closed(uintptr_t id) {
 // Hidden by SetVisible, by the last label of the clip itself or of one around it,
 // or because the clip has not left its "Off" frame yet.
 bool Reader::is_shown(const Movie& m, const std::string& path, const std::string& within) const {
+    if (m.name == "ui_i_movelist" && !move_field_shown(m.labels, path)) return false;
     for (std::string clip = path; !clip.empty(); clip = clip == "_root" ? "" : parent(clip).empty() ? "_root" : parent(clip)) {
         if (m.invisible.count(clip) || beyond_count(m.labels, clip)) return false;
         const auto label = m.labels.find(clip);
@@ -320,8 +297,10 @@ std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& i
         else if ((name == "equipped" || name == "equippedvis") && label == "selected") state = L"equipped";
         else if ((name == "raritybacking" || name == "rarity") && (label == "common" || label == "rare" || label == "legendary") && is_shown(m, parent(clip)))
             state = label == "common" ? L"common" : label == "rare" ? L"rare" : L"legendary";
+        else if (m.name == "ui_s_TutorialHub" && name == "icon" && label == "trial") state = L"trial";
+        else if (m.name == "ui_s_TutorialHub" && name == "checkmark" && leaf(parent(clip)) == "Icon") state = label == "on" ? L"complete" : L"not complete";
         else if (name == "afkstate" && label == "on") state = L"away";
-        else if ((name == "favstar" || name == "favoritevis") && is_shown_label(label)) state = L"favorite";
+        else if ((name == "favstar" || name == "favoritevis") && is_shown_label(label)) state = m.name == "ui_i_movelist" ? L"tagged" : L"favorite";
         if (state && std::find(out.begin(), out.end(), state) == out.end()) out.push_back(state);
     };
     for (auto it = m.labels.lower_bound(inside); it != m.labels.end() && starts_with(it->first, inside); ++it) {
@@ -345,6 +324,7 @@ std::vector<std::wstring> Reader::companions_of(const Movie& m, const std::strin
         // Button settings: the list of actions stands beside the buttons; its first line is level with the second button.
         {"ui_s_ControllerConfig", "Inputs.Cell_#", "BaseScreen.Elements.Types.Cell_#", -1, true},
         {"ui_s_ControllerConfig", "BaseScreen.Elements.Cell_#", "BaseScreen.Elements.Types.Cell_#", -2, true},
+        {"ui_s_ControllerConfig", "BaseScreen.Elements.Cell_#", "BaseScreen.Elements.Types.Help_Cell_#.text", -2, false},
         // Matches of others: frames around the seats.
         {"ui_o_Theater", "PlayerSlotGridSelectElement.Focus_#", "Cell_#", 0, false}};
     std::vector<std::wstring> out;
@@ -373,6 +353,7 @@ std::vector<std::wstring> Reader::companions_of(const Movie& m, const std::strin
         std::string other = link.other;
         other.replace(other.find('#'), 1, std::to_string(number));
         if (other.compare(0, 5, "Cell_") == 0) other = parent(place) + "." + other;
+        if (ends_with(other, ".text")) { shown_text(other); continue; }
         if (!is_shown(m, other)) continue;
         for (const std::wstring& text : texts_under(m, other)) add_part(out, text);
         if (const auto threat = m.labels.find(other + ".threatMeter"); threat != m.labels.end() && starts_with(threat->second, "level") && threat->second.size() == 6)
@@ -486,12 +467,15 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
     Movie& m = movie(id, name);
     const std::string path = canonical(raw_path);
     if (is_ignored(m.name, path)) return;
+    document_text(m, path, raw, now);
     Text& text = m.texts[path];
     const std::wstring value = clean_text(raw);
     if (starts_with(m.name, "ui_i_HUD_")) fight_text(m, path, value, now);  // also when nothing changed: two combos can be equal
     if (text.order && text.value == value) return;
     const bool existed = text.order != 0;
     text = {value, existed ? text.order : ++order_};
+    lesson_text(m, path, value, now);
+    practice_text(m, path, now);
     mark_groups(m, path, false, now);
     if (m.name == "ui_c_LoadScreen" && path == "loadStatsVis.pauseMods.CAPSelectP2.panelHeader.headerText.Text" && has_word(value))  // both fighters are on the picture
         if (const auto first = m.texts.find("loadStatsVis.pauseMods.CAPSelectP1.panelHeader.headerText.Text"); first != m.texts.end() && has_word(first->second.value))
@@ -499,13 +483,15 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
 
     if (pending_.active && pending_.movie == id) { pending_.last = now; return; }
     // A value changing inside the focused item: left or right on an option.
-    if (!existed || pending_.active || last_focus_movie_ != id) return;
+    const bool move_row = m.name == "ui_i_movelist" && has_fragment(path, "MoveListBaseLayer.Elements.GridSelectInterface.Cell_#");  // rows are filled again while scrolling
+    if ((!existed && !move_row) || pending_.active || last_focus_movie_ != id) return;
     for (const std::string& clip : m.focus)
         if (starts_with(path, item_of(m, clip) + ".")) {
             // Another player scrolled into the row: all of it is new, not one value.
             // The number of mother boxes left needs its box too.
             if (has_fragment(path, "gamertagText.text") || leaf(path) == "playerName" || ends_with(path, ".count.countText") || has_fragment(path, "charSelectVis.char#.charHighlight.info") ||
-                has_fragment(path, "MoveListBaseLayer.Elements.GridSelectInterface.Cell_#")) pending_ = {true, false, id, now, now, {clip}, {}};
+                move_row) pending_ = {true, false, id, now, now, {clip}, {}};
+            else if (ends_with(path, "AudioToggleInterface.Audio.AudioText.Text")) pending_ = {true, true, id, now, now, {}, path.substr(0, path.size() - 20) + "ToggleElement.Value.ValueText"};
             else pending_ = {true, true, id, now, now, {}, path};
             return;
         }
@@ -518,6 +504,9 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     std::string& known = m.labels[clip];
     const bool changed = known != label;
     known = label;
+    lesson_label(m, clip, label, changed, now);
+    document_label(m, clip, label, changed, now);
+    practice_label(m, clip, label, now);
     // The cursor's labels replace these on the same clip, so they are kept apart.
     if (label == "locked") m.labels[clip + ".locked"] = label;
     else if (label == "base" || label == "unlocked" || label == "show") m.labels.erase(clip + ".locked");
@@ -537,6 +526,18 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
         const std::string place = leaf(clip) == "mbIcon" ? parent(clip) : clip;
         const auto icon = m.labels.find(place + ".mbIcon"), shown = m.labels.find(place);
         if (changed && icon != m.labels.end() && shown != m.labels.end() && is_shown_label(shown->second)) say(chest_name(icon->second), false);
+    }
+    if (m.name == "ui_i_movelist") {
+        if (changed && clip == "MoveListBaseLayer" && label == "buildon") move_heading_.clear();
+        if (changed && clip == "MoveListBaseLayer.Elements.GridSelectInterface.TaggedTextVis" && label == "off" && last_focus_movie_ == id && !pending_.active) say(L"No tagged moves", false);
+        if (changed && !pending_.active && last_focus_movie_ == id && has_fragment(clip, "GridSelectInterface.Cell_#.FocusElement") && leaf(clip) == "FocusElement" &&
+            std::find(m.focus.begin(), m.focus.end(), parent(clip)) != m.focus.end()) pending_ = {true, false, id, now, now, {parent(clip)}, {}};
+    }
+    if (m.name == "ui_i_UniversalUnlock" && clip == "unlockPopUpKrypt" && ends_with(label, "buildon")) mark_groups(m, clip, true, now);  // the same reward can come twice
+    if (changed && m.name == "ui_c_MsgBox" && clip == "msgBoxAnim") {  // a box without an answer leads somewhere else
+        box_closed_ = 0;
+        for (const char* option : {"optionLeft", "optionCenter", "optionRight"})
+            if (const auto text = m.texts.find(std::string("msgBoxAnim.navigationGroup.Pos.") + option); label == "genericbuildoff" && text != m.texts.end() && has_word(text->second.value)) box_closed_ = now;
     }
     if (starts_with(m.name, "ui_i_HUD_")) return fight_label(m, clip, label, now);
     if (starts_with(m.name, "ui_i_GM_")) return power_label(m, clip, label);
@@ -574,6 +575,7 @@ void Reader::function_called(uintptr_t id, const std::string& name, const std::s
         if (digits != std::string::npos && std::sscanf(argument.c_str() + digits, "%f , %f", &from, &to) == 2) m.scroll = {from, to};
         return;
     }
+    if (document_scrolled(m, method, now)) return;
     if (m.name == "ui_i_HUD_Health" && (method == "SetHealth" || method == "SetShield")) { fighting_ = true; return; }
     if (method == "PlayBuildOnGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOn", now);
     if (method == "PlayBuildOffGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOff", now);
@@ -607,7 +609,7 @@ void Reader::mark_groups(Movie& m, const std::string& path, bool whole_clip, uin
             Due& due = m.due[i];
             if (!due.since) due.since = now;
             due.last = now;
-            if (!whole_clip || m.name != "ui_s_Towers") break;  // an event needs all its fields again, the reward ticker in a fight does not
+            if (!whole_clip || (m.name != "ui_s_Towers" && m.name != "ui_i_Tutorial")) break;  // an event or an instruction needs all its fields again, the reward ticker in a fight does not
         }
     }
 }
@@ -686,7 +688,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     m.spoken[row] = line_text;
                     continue;
                 }
-                if (m.name == "ui_s_LootChestUnlock" || m.name == "ui_s_CAPCustomization") {
+                if (m.name == "ui_s_LootChestUnlock" || m.name == "ui_s_CAPCustomization" || m.name == "ui_c_MsgBox") {
                     if (has_fragment(path, "lootDropCells.cell#")) continue;  // the cursor reads these
                     std::wstring line_text;
                     if (ends_with(path, ".addition.Text")) {
@@ -695,7 +697,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                         line_text = text.value + (entry == "entryCoins" ? L" CREDITS" : entry == "entryPremium" ? L" SOURCE CRYSTALS" : entry == "entryRerollTokens" ? L" REGEN TOKENS" : L" GUILD CREDITS");
                     } else if (ends_with(path, "priceColor.priceText")) {  // "26,916 / 25,000": what you have, what it costs
                         const auto icon = m.labels.find(parent(parent(path)) + ".currencyIcon");
-                        const std::wstring unit = icon == m.labels.end() ? L"" : icon->second == "credits" ? L" CREDITS" : icon->second == "guild" ? L" GUILD CREDITS" : icon->second == "premium" ? L" SOURCE CRYSTALS" : L"";
+                        const std::wstring unit = icon == m.labels.end() ? L"" : icon->second == "credits" ? L" CREDITS" : icon->second == "guild" ? L" GUILD CREDITS" : icon->second == "premium" ? L" SOURCE CRYSTALS" : icon->second == "reroll" ? L" REGEN TOKENS" : L"";
                         const auto head = m.texts.find(parent(parent(path)) + ".descText");
                         const size_t slash = text.value.find(L" / ");
                         line_text = head != m.texts.end() && has_word(head->second.value) ? head->second.value + L" " : std::wstring();
@@ -708,8 +710,27 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                         continue;
                     }
                 }
+                if (m.name == "ui_s_TutorialHub" && ends_with(path, "rewardBox.rewardText.Text")) {
+                    const auto claimed = m.labels.find(parent(parent(path)) + ".checkMark");
+                    const std::wstring reward = L"Reward: " + text.value + (claimed != m.labels.end() && claimed->second == "on" ? L", claimed" : L"");
+                    if (m.spoken[path] != reward) fresh.push_back(reward);
+                    m.spoken[path] = reward;
+                    continue;
+                }
+                if (m.name == "ui_s_StoryQTE" && ends_with(path, "PlayerName.Text")) {
+                    if (m.spoken[path] != text.value) fresh.push_back((ends_with(path, "leftPlayerName.Text") ? L"Left: " : L"Right: ") + text.value);
+                    m.spoken[path] = text.value;
+                    continue;
+                }
                 // "Yes" and its button, which is a text of its own.
                 const bool button = ends_with(path, "Button");
+                if (m.name == "ui_s_DailyChallengesPopup" && leaf(path) == "progressText") {
+                    const auto done = m.labels.find(parent(path) + ".checkMark");
+                    const std::wstring progress = text.value + (done != m.labels.end() && is_shown_label(done->second) ? L", complete" : L"");
+                    if (m.spoken[path] != progress) fresh.push_back(progress);
+                    m.spoken[path] = progress;
+                    continue;
+                }
                 const bool match_option = path.find("matchOptionsLocation.option") != std::string::npos;
                 if (match_option && path.find(me() ? "switchModule_P1" : "switchModule_P2") != std::string::npos) continue;  // the opponent's vote
                 const auto add = [&](std::vector<std::wstring>& parts) {
@@ -848,7 +869,15 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
             say(text->second.value + L", equipped", true);
             return;
         }
-        if (const auto text = m.texts.find(pending_.path); text != m.texts.end() && has_word(text->second.value)) say(text->second.value, true);
+        if (const auto text = m.texts.find(pending_.path); text != m.texts.end() && has_word(text->second.value)) {
+            std::wstring line = text->second.value;
+            // An audio preset and what it is meant for.
+            const size_t toggle = pending_.path.find("AudioToggleInterface.");
+            if (m.name == "ui_s_Options" && toggle != std::string::npos)
+                if (const auto about = m.texts.find(pending_.path.substr(0, toggle) + "AudioToggleInterface.Audio.AudioText.Text"); about != m.texts.end() && about != text && has_word(about->second.value))
+                    line += L", " + about->second.value;
+            say(line, true);
+        }
         return;
     }
     for (const auto& [path, text] : m.texts)
@@ -877,6 +906,8 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
             line.insert(line.end(), own.begin(), own.end());
             line.insert(line.end(), others.begin(), others.end());
         }
+        const std::vector<std::wstring> context = move_context(m, item);
+        line.insert(line.begin(), context.begin(), context.end());
         if (const std::wstring slot = gear_slot(m, item); !slot.empty() && !line.empty()) line.insert(line.begin(), slot);
         // Without a text there is only the place; which item it is comes from the card beside it, if any.
         const std::wstring position = position_of(m, item);
@@ -888,6 +919,7 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         for (const std::wstring& part : line) add_part(parts, part);
     }
     item_parts_ = parts;
+    last_clips_ = pending_.clips;
     last_focus_movie_ = pending_.movie;
     // A step of the ladder without its opponent is only the animation after a fight.
     if (!found || (m.name == "ui_s_TowersProgression" && std::none_of(parts.begin(), parts.end(), [](const std::wstring& p) { return has_letter(p) && p.find(L" of ") == std::wstring::npos; }))) return;
@@ -1042,6 +1074,8 @@ std::wstring Reader::fight_status() const {
     }
     if (const int bars = meter_bars(options_.player); bars >= 0) line.push_back(L"Meter " + std::to_wstring(bars) + (bars == 1 ? L" bar" : L" bars"));
     if (const int bars = meter_bars(3 - options_.player); bars >= 0) line.push_back(L"Opponent " + std::to_wstring(bars));
+    for (const auto& [id, m] : movies_)
+        if (const std::wstring frames = m.name == "ui_i_PracticeHUD" ? frame_data(m) : L""; !frames.empty()) line.push_back(frames);
     if (const std::wstring time = hud ? field(*hud, "timerVis.timer.text") : L""; !time.empty()) line.push_back(L"Time " + time);
     return joined(line);
 }
@@ -1068,6 +1102,26 @@ void Reader::tick(uint32_t now) {
         }
         if (m.name == "ui_i_HUD_General") tick_fight(m, now);
         if (!m.due.empty()) tick_groups(id, m, now);
+        if (m.name == "ui_s_TutorialWindows") tick_lesson(m, now);
+        if (m.name == "ui_s_LegalDocumentViewer") tick_document(m, now);
+        if (m.name == "ui_i_movelist") tick_moves(m, now);
+        tick_practice(m, now);
+    }
+    if (box_closed_ && now - box_closed_ >= kBoxClosedMs) {  // back on the line where the box came up, unless it led somewhere else
+        const uint32_t closed = box_closed_;
+        box_closed_ = 0;
+        const auto m = movies_.find(last_focus_movie_);
+        if (m != movies_.end() && !fighting_ && !pending_.active && item_spoken_ < closed && !last_clips_.empty() && std::all_of(last_clips_.begin(), last_clips_.end(), [&](const std::string& clip) {
+                
+                for (std::string around = clip; !around.empty(); around = around == "_root" ? "" : parent(around).empty() ? "_root" : parent(around)) {
+                    const auto label = m->second.labels.find(around);
+                    if (m->second.invisible.count(around) || (label != m->second.labels.end() && is_hidden_label(label->second))) return false;
+                }
+                return std::find(m->second.focus.begin(), m->second.focus.end(), clip) != m->second.focus.end(); })) {
+            pending_ = {true, false, m->first, now, now, last_clips_, {}};
+            announce(m->second, now, false);
+            pending_ = {};
+        }
     }
     if (bars_due_ && now - bars_due_ >= kMeterSettleMs) {
         bars_due_ = 0;
@@ -1099,7 +1153,10 @@ void Reader::speech_button(bool down, uint32_t now) {
 }
 
 void Reader::read_screen() {
+    if (read_document()) return;
     const auto m = movies_.find(last_focus_movie_);
+    if (is_fighting())
+        if (const auto moves = tagged_moves(); !moves.empty()) return say(L"Tagged moves: " + joined(moves), true);
     std::vector<std::wstring> all;
     const auto collect = [&](const Movie& movie) {
         std::vector<std::pair<uint32_t, std::wstring>> found;
@@ -1116,15 +1173,23 @@ void Reader::read_screen() {
 }
 
 void Reader::repeat() {
+    if (const std::wstring lesson = lesson_now(); !lesson.empty()) return sink_(spoken_tokens(lesson), true);
     bool first = true;
     for (const std::wstring& line : history_) { sink_(line, first); first = false; }
 }
 
-void Reader::say(const std::wstring& raw, bool interrupt) {
-    const std::wstring text = replace_tokens(raw, [this](const std::wstring& token) {
+std::wstring Reader::spoken_tokens(const std::wstring& raw) const {
+    return replace_tokens(raw, [this](const std::wstring& token) {
         const auto shown = tokens_.find(token);
-        return button_name(shown == tokens_.end() ? token : shown->second);
+        if (shown == tokens_.end()) return button_name(token);
+        // "Towards" became an arrow for the side the fighter stood on at that moment; the word stays right.
+        const bool towards = shown->second.compare(0, 7, L"Towards") == 0, away = shown->second.compare(0, 4, L"Away") == 0;
+        return button_name((towards && token.find(L"Towards") != std::wstring::npos) || (away && token.find(L"Away") != std::wstring::npos) ? token : shown->second);
     });
+}
+
+void Reader::say(const std::wstring& raw, bool interrupt) {
+    const std::wstring text = spoken_tokens(raw);
     if (!has_word(text)) return;
     if (interrupt) history_.clear();
     if (history_.size() < 8) history_.push_back(text);

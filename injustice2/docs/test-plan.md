@@ -26,6 +26,11 @@ Ids are for notes: "4 is silent" is enough. **F3** reads the whole screen, **Sel
 | 16 | Profile card, history page | whole table once; when scrolling only the new line |
 | 17 | Story chapters | chapter, "fight" or "movie", "complete", "locked" |
 | 17a | Online or offline fight as either player, "Your side" on Automatic | "You" and "Opponent" fit; log line `sides:` |
+| 19 | Tutorial, first lesson | instruction with buttons, "Correct" and the count, tasks; hold Select: the instruction again |
+| 20 | Character tutorial with a combo | the steps in order, then each step's result |
+| 21 | Practice: options, frame data on, record the opponent, Select in the fight | one page title; values after a move; "Recording", "Stopped"; does Select also reset the positions? |
+| 22 | Pause, move list; tag a move with Y; F3 in the fight | heading, move, buttons, then its properties; "Tagged 1/10"; the tagged moves |
+| 23 | Loading screens | the tip |
 | 18 | Online lobby | player name, wins and losses, "away" |
 
 Leave online play (18) for last: no anti-cheat was found in the game folder, but how the servers treat a modified game is not known.

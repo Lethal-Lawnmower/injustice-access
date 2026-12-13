@@ -35,6 +35,8 @@ for line in open(sys.argv[1], encoding='utf-8'):
         if kind == 'T': movies[name][1].append(path)
         elif first == 'Off': movies[name][0].append((path, kind))
 own, clips = check('--own'), check('--start')
+# Opened by SetTipState, a function the checker does not follow.
+own |= {f'ui_c_LoadScreen:{tip}.tipVis' for tip in ('textOnlyTip', 'clashTip', 'controllerTip')}
 for name, (found, texts) in movies.items():
     for clip, kind in found:
         if kind == 'B' or any(t.startswith(clip + '.') for t in texts): clips.add(f'{name}:{clip}')

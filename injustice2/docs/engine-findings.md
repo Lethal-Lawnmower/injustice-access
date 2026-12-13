@@ -66,6 +66,17 @@ then the keyboard language). `[Qsmall]`, `[Qlarge]`, `[Qadjust1]` only make spac
 which button an action has; the names are in `src/screens.cpp`. The string is Microsoft's: 16 bytes or a pointer, size at +0x10, capacity at
 +0x18 (pointer from 8 on). Message boxes put the button in a text of its own, `optionLeftButton` beside `optionLeft`.
 
+`[Towards]` and `[Away]` become `[TowardsLeft]`, `[TowardsRight]`, `[AwayLeft]`, `[AwayRight]` (0x56F4E0). The ending is not the direction: the movies' picture table draws
+TowardsLeft as right, TowardsRight as left, AwayLeft as left, AwayRight as right.
+
+## Licence, lessons, practice (2026-12-13, from the code; none seen running)
+
+- Licence: after the title the script `StartEULAFromAttract` opens `ui_s_LegalDocumentViewer`. 0x7CE0B0 puts the whole document into `AgreementText.Text` with one call; a picture is
+  announced by label `image` (0x7CC1C0). Scrolling calls `scrollWindowTextDown` or `...Up` on the field, a line each. Buttons: accept, privacy, terms (both in the browser).
+- Combo lessons: `ui_s_TutorialWindows`, label `Zero` to `Five` on `Screen.Grid.gridPos` gives the number of steps, `Meter_N.Button.Text` the buttons, `TextStateVis` the result.
+- Practice: 0x7D6A30 writes the six frame figures in every frame to `frameDataLeft` or `frameDataRight`: start-up, active, recovery, advantage on block, on hit, on cancel.
+  Recorder: 0xF604D0, 0xF605A0. Reset of positions: 0x7C8440, without any text.
+
 ## Pad, keyboard, window
 
 | RVA | Meaning |
@@ -111,7 +122,7 @@ last use. 0 to 7 are controllers of this computer, 8 to 11 are virtual. 0x16F135
 gives the local controller number that way, and 0x599C50 looks for the player with a given number. So the fighter whose slot leads to a real controller is played here.
 
 Read in the main menu after an online match: both players had no slot; slot 9 was last used at the end of that match, 0, 1 were in use, 8, 10, 11 never. That fits a virtual
-slot 8 + player index with the user as the second player, but the assignment itself was not seen. What the computer's fighter has is **not known**.
+slot 8 + player index with the user as the second player, but the assignment itself was not seen. Seen later on 2026-12-13 (`sides:` in the log): the own fighter has slot 0, the computer's none, an online opponent slot 8.
 
 ## Skins and shaders
 

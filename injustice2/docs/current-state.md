@@ -230,7 +230,29 @@ mod was set to player 1, so in that match everything "yours" was the opponent's:
   label beside the character, "Head", "Torso", "Arms", "Legs", "Utility Belt" (the fifth differs by fighter). The eighth has no label there; it is called "Shader", as on
   the gear cards. Replayed from two logs, not yet heard.
 
-**Not yet confirmed in a match**: that the slots are filled as expected, online and against the computer. The log line `sides:` shows them.
+Confirmed the same day, log of the next session: offline `slots 0 -1, here 1 0, own side 1` (the computer's fighter has no slot), online `slots 0 8, here 1 0, online 1,
+own side 1`. Playing as the second player with the automatic side has not been seen yet.
+
+## First launch, tutorials, practice, move list, pop-ups, 2026-12-13 (user: "Do one final pass"; "Yep, go ahead. Use as many subagents as needed.")
+
+Four agents read the files and the program, one area each; their main claims were checked and everything was written and tested here. **Tests use invented event orders
+where no log has the screen**: the licence, tutorials, practice mode and an opened move list have never been seen running with this build. Reader tests pass, the 17 hook sites
+match, installed 2026-12-13. Saved sessions replayed: the only changes are those listed here.
+
+- **Licence** (`src/document.cpp`): texts were cut at 8192 letters without a word; the limit is now a million, logged when reached. The document is read in parts of a few
+  sentences, "Part 1 of 40". A push of the right stick goes to the next or previous part, F3 reads on to the end. A document sent as a picture is named as such.
+- **Tutorials and combo lessons** (`src/lessons.cpp`): the steps with their buttons ("3 steps: 1, X. 2, X. 3, Down, Toward, X"), each result with its step, "Correct" on every
+  success, tasks with "complete, 1 of 3", the extra hint, arrows to parts of the display, the same instruction again in full. Holding Select repeats the instruction that stands.
+  Lists: "complete" or "not complete", "trial", reward. Story choices between two fighters.
+- **Directions**: `[TowardsLeft]` was called Left; the game draws an arrow to the right for it. Now "Toward" where the text said so, else the direction drawn.
+- **Practice** (`src/practice.cpp`): only the open page's title; "Recording", "Playing", "Stopped"; frame data when it is switched on in the game, also in the Select status.
+- **Move list** (`src/move_list.cpp`): heading when it changes, the move a variant belongs to, then type, start-up, damage and so on; no more text of another move in a reused
+  row; rows that change under the cursor; tagging. F3 in a fight reads the tagged moves. The pause menu's "MOVE HIGHLIGHTS" are read.
+- **Others**: loading screen tips (silent in every log so far), the same reward twice, price with unit in message boxes, back on the line after a box closes, completed daily
+  challenges, modifiers in the pause menu, explanation with each audio preset and each button setting, network status.
+
+Known and left: no word for the reset of positions in practice (no text exists; Select may be the game's button for it, not checked); kind of hit (high, low) from the practice
+display; an action that loses its button when another one takes it; texts of the controller picture on loading screens (their buttons are only drawn); row names of the network status.
 
 ## Only the running game can tell
 
@@ -242,5 +264,7 @@ mod was set to player 1, so in that match everything "yours" was the opponent's:
 6. How it behaves in online play. No known anti-cheat is in the folder; the policy of the servers is unknown.
 
 ## Next
+
+Needs the user: lessons 19 to 23 of the test plan. The licence only comes up without a save; a fresh profile for it needs the user's yes, the save stays untouched.
 
 The user plays through [test-plan.md](test-plan.md); then read the log and correct the table.

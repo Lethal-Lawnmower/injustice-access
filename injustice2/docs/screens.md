@@ -60,7 +60,8 @@ clash, combo counters, meter bars, interactive objects.
 ## Gaps known from the files
 
 - Pictures without text, read as their place only: guild banners. The "Fight!" animation has no text either.
-- Move list columns are read in the order the game fills them, and notation is spoken as the game writes it.
+- Move list rows: the label of `Cell_N.FocusElement` decides which of `FocusText0` to `4` are there: `Normal`, `Trait` 0 and 1; `Centered` (heading) 2; `Bullet`, `TraitBullet` 3 and 4.
+  The others keep old texts. Properties: `FrameDataLayer.Cell_0` to `8`, heading in `Text0`, value in `Text1` (path 0xF625D0; values not seen in a log yet).
 - Account names are spoken where the cursor is, as the game shows them, and never logged. Typed text and chat are neither spoken nor logged.
 - Skin picker: which shader is equipped is not read.
 

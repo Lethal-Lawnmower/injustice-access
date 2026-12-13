@@ -63,7 +63,7 @@ FightRead g_fight;  // what the last tick saw
 
 template <typename Char>
 bool read_string(uintptr_t address, std::basic_string<Char>& out) {
-    constexpr size_t kMax = 8192;
+    constexpr size_t kMax = 1 << 20;  // a whole licence agreement is one text
     out.clear();
     while (out.size() < kMax) {
         // Stay inside one page per read so a string at the end of a mapping works.
@@ -77,6 +77,7 @@ bool read_string(uintptr_t address, std::basic_string<Char>& out) {
         }
         address += count * sizeof(Char);
     }
+    log_write("text at %llx: longer than %u letters, the rest is missing", static_cast<unsigned long long>(address), static_cast<unsigned>(kMax));
     return true;
 }
 template <typename Char>

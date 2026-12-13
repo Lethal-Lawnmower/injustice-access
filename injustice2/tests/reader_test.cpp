@@ -554,6 +554,231 @@ int main() {
         for (const char* cell : {"4", "7"}) { g.label(grid + cell + ".FocusElement", "BuildOn"); g.label(grid + cell, "GainFocus"); g.wait(1000); g.label(grid + cell, "LoseFocus"); }
         expect("gear: the part of the body first", {L"! Utility Belt, Gotham Defender's Belt, 1 of 2", L"! Shader, The Gotham Knight, 2 of 2"});
     }
+    // Tutorials: written from the program and the movies, not from a log.
+    {
+        Game g;
+        g.reader.token_learned(L"Towards", L"TowardsLeft");
+        g.open(1, "ui_i_Tutorial");
+        const auto lesson = [&] {
+            g.text("topMessage.title.text", L"ATTACK STRING");
+            g.text("topMessage.mainText.textScaler.text", L"Press [FP] then [Towards][BP].");
+            g.label("topMessage", "BuildOn");
+        };
+        lesson();
+        g.wait(600);
+        expect("lesson: instruction", {L"! ATTACK STRING, Press X then Toward, Y."});
+        g.label("topMessage.counter", "BuildOn");
+        for (const wchar_t* count : {L"1/3", L"2/3"}) { g.text("topMessage.counter.counterText.text", count); g.label("topMessage.successFlare", "Trigger"); g.wait(600); }
+        expect("lesson: every success", {L"Correct", L"1/3", L"Correct", L"2/3"});
+        g.label("topMessage", "BuildOff");
+        g.wait(2000);
+        lesson();
+        g.wait(600);
+        expect("lesson: the same instruction again, whole", {L"! ATTACK STRING, Press X then Toward, Y.", L"2/3"});
+        g.reader.speech_button(true, g.now); g.wait(600); g.reader.speech_button(false, g.now);
+        expect("lesson: holding the button says what to do now", {L"! ATTACK STRING. Press X then Toward, Y. 2/3"});
+        g.text("topMessage.SlideOutMoreInfo.msg.text", L"Hold away to block.");
+        g.label("topMessage.SlideOutMoreInfo", "BuildOn");
+        g.wait(600);
+        expect("lesson: extra hint", {L"Hold away to block."});
+        for (int i = 0; i < 3; ++i) { const std::string q = "questTracker.questCount.quest" + std::to_string(i); g.text(q + ".summary.color.Text", i == 0 ? L"Step" : i == 1 ? L"Dash" : L"Jump"); g.label(q + ".summary", "Incomplete"); g.label(q, "BuildOn"); }
+        g.label("questTracker.questCount", "Quests3");
+        g.label("questTracker", "BuildOn");
+        g.wait(600);
+        expect("lesson: tasks", {L"Step, not complete, Dash, not complete, Jump, not complete"});
+        g.label("questTracker.questCount.quest1.summary", "Complete");
+        g.wait(600);
+        expect("lesson: a task is done", {L"Dash, complete, 1 of 3"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_TutorialWindows");
+        const std::string row = "Screen.Grid.gridPos.Meter_";
+        g.label("Screen.Grid.gridPos", "Three");
+        g.text(row + "0.Button.Text", L"[FP]");
+        g.text(row + "1.Button.Text", L"[FP]");
+        g.text(row + "2.Button.Text", L"[Down],[Towards],[FP]");
+        g.label("Screen", "BuildOn");
+        g.wait(600);
+        expect("combo: the steps", {L"3 steps: 1, X. 2, X. 3, Down, Toward, X"});
+        const auto result = [&](int i, const char* label, const wchar_t* text) { g.label(row + std::to_string(i) + ".TextStateVis", label); g.text(row + std::to_string(i) + ".TextStateVis.hitText.Text", text); g.wait(150); };
+        result(0, "Success", L"HIT");
+        result(1, "Success", L"HIT");
+        result(2, "Failure", L"TIMED OUT");
+        expect("combo: which step failed", {L"! 1 HIT", L"! 2 HIT", L"! 3 TIMED OUT: Down, Toward, X"});
+        for (int i = 0; i < 3; ++i) g.text(row + std::to_string(i) + ".TextStateVis.hitText.Text", L"");
+        result(0, "Success", L"HIT");
+        g.reader.speech_button(true, g.now); g.wait(600); g.reader.speech_button(false, g.now);
+        expect("combo: next try, and the steps again", {L"! 1 HIT", L"! 1, X. 2, X. 3, Down, Toward, X"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_TutorialHub");
+        const std::string item = "Screen.subCategories.subScreen.details.lessonItem";
+        for (const char* clip : {"", "Screen", "Screen.subCategories", "Screen.subCategories.subScreen"}) g.label(clip, "BuildOn");
+        for (int i = 0; i < 2; ++i) {
+            const std::string own = item + std::to_string(i);
+            g.text(own + ".focusElement.lessonName.Text", i ? L"SPECIAL CANCEL TRIAL" : L"BLOCKING");
+            g.label(own + ".focusElement.Icon", i ? "Trial" : "Lesson");
+            g.label(own + ".focusElement.Icon.checkMark", i ? "Off" : "On");
+            g.label(own, "Show");
+        }
+        g.label(item + "0", "GainFocus"); g.wait(600); g.label(item + "0", "LoseFocus"); g.label(item + "1", "GainFocus"); g.wait(600);
+        expect("tutorial list: done or not", {L"! BLOCKING, complete, 1 of 2", L"! SPECIAL CANCEL TRIAL, trial, not complete, 2 of 2"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_StoryQTE");
+        g.text("baseScreen.leftPlayerNameTransitions.leftPlayerName.Text", L"GREEN ARROW");
+        g.text("baseScreen.rightPlayerNameTransitions.rightPlayerName.Text", L"BLACK CANARY");
+        g.text("baseScreen.messageVis.messageText.Text", L"CHOOSE");
+        g.label("baseScreen.messageVis", "On");
+        g.label("", "BuildOn");
+        g.wait(600);
+        g.label("baseScreen.stick.fill", "LeftGrow");
+        g.wait(100);
+        expect("story: choice between two fighters", {L"! CHOOSE, Left: GREEN ARROW, Right: BLACK CANARY", L"! GREEN ARROW"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_LegalDocumentViewer");
+        const std::string window = "LegalDocViewer.TextWindow.";
+        std::wstring first, second;
+        for (int i = 0; i < 60; ++i) first += L"First words. ";
+        for (int i = 0; i < 60; ++i) second += L"Second words. ";
+        first.pop_back(); second.pop_back();
+        g.text("LegalDocViewer.Header.TitleTextElement.statsTitle.Text", L"LICENSE");
+        g.text(window + "AgreementText.Text", (first + L"\r\n\r\n" + second + L"\n\nLast words.").c_str());
+        g.text(window + "GridSelectInterface.Cell_0.ButtonText.Text", L"ACCEPT");
+        g.label("LegalDocViewer", "BuildOn");
+        g.label(window + "GridSelectInterface.Cell_0", "GainFocus");
+        g.wait(1000);
+        expect("licence: opens with its first part", {L"! ACCEPT", L"LICENSE", L"Part 1 of 3. " + first});
+        for (int i = 0; i < 10; ++i) { g.call(window + "AgreementText.scrollWindowTextDown"); g.wait(16); }
+        expect("licence: one push, one part", {L"! Part 2 of 3. " + second});
+        g.wait(500);
+        g.call(window + "AgreementText.scrollWindowTextDown"); g.wait(400);
+        g.call(window + "AgreementText.scrollWindowTextDown"); g.wait(400);
+        g.call(window + "AgreementText.scrollWindowTextUp"); g.wait(400);
+        expect("licence: to the end and back", {L"! Part 3 of 3. Last words.", L"! End of the document", L"! Part 2 of 3. " + second});
+        g.reader.read_screen();
+        expect("licence: read on", {L"! Part 2 of 3. " + second, L"Last words."});
+        size_t letters = 0;
+        std::wstring word(50000, L'a');
+        for (const auto& part : document_parts(word)) letters += part.size();
+        if (letters != word.size()) { ++failed; std::puts("FAIL licence: nothing is lost"); }
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_LegalDocumentViewer");
+        g.label("LegalDocViewer.TextWindow", "image");
+        g.label("LegalDocViewer", "BuildOn");
+        g.wait(1000);
+        expect("licence: as a picture", {L"This document is shown as a picture, so it cannot be read here."});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_Options");
+        const std::string cell = "BaseOptionsScreen.Elements.GridSelectInterface.Cell_4", audio = cell + ".FocusElement.AudioToggleInterface.";
+        g.label(cell + ".FocusElement", "AudioOn");
+        g.text(audio + "ToggleElement.ToggleText", L"AUDIO PRESET");
+        g.text(audio + "ToggleElement.Value.ValueText", L"TV SPEAKERS");
+        g.text(audio + "Audio.AudioText.Text", L"For a TV.");
+        g.label("BaseOptionsScreen", "BuildOn");
+        g.label(cell, "GainFocus");
+        g.wait(600);
+        said.clear();
+        g.text(audio + "ToggleElement.Value.ValueText", L"FULL RANGE");
+        g.text(audio + "Audio.AudioText.Text", L"For large speakers.");
+        g.wait(600);
+        expect("audio preset: value and what it is for", {L"! FULL RANGE, For large speakers."});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_movelist");
+        const std::string base = "MoveListBaseLayer.Elements.", cells = base + "GridSelectInterface.Cell_", data = base + "FrameDataLayer.";
+        const auto row = [&](int i, const char* kind, std::vector<const wchar_t*> texts) {
+            const std::string own = cells + std::to_string(i);
+            const int first = std::string(kind) == "Normal" ? 0 : std::string(kind) == "Centered" ? 2 : 3;
+            for (size_t f = 0; f < texts.size(); ++f) g.text(own + ".FocusElement.FocusText" + std::to_string(first + f) + ".Text", texts[f]);
+            g.label(own + ".FocusElement", kind);
+        };
+        const auto properties = [&](const wchar_t* type, const wchar_t* start) { g.text(data + "Cell_0.Text1.Text", type); g.text(data + "Cell_1.Text1.Text", start); };
+        g.label(base + "GridSelectInterface.TaggedTextVis", "Off");
+        g.text(data + "Cell_0.Text0.Text", L"MOVE TYPE"); g.text(data + "Cell_1.Text0.Text", L"START-UP");
+        g.text(base + "CharText.Text", L"MOVE LIST: BATMAN");
+        row(0, "Centered", {L"SPECIAL MOVES"});
+        row(1, "Normal", {L"Straight Grapple", L"[Down][Towards][FP]"});
+        row(2, "Bullet", {L"Meter Burn", L"[RTRIG]"});
+        row(3, "Centered", {L"AIR ATTACKS"});
+        row(4, "Normal", {L"Jump Strike", L"[Up][+][FP]"});
+        for (const char* clip : {"", "MoveListBaseLayer", "MoveListBaseLayer.Elements"}) g.label(clip, "BuildOn");
+        g.label(cells + "1", "GainFocus"); properties(L"Mid", L"22"); g.wait(1000);
+        expect("move list: heading, move, properties", {L"! SPECIAL MOVES, Straight Grapple, Down, Toward, X, 2 of 5", L"MOVE LIST: BATMAN", L"MOVE TYPE Mid, START-UP 22"});
+        g.label(cells + "1", "LoseFocus"); g.label(cells + "2", "GainFocus"); g.wait(1000);
+        g.label(cells + "2", "LoseFocus"); g.label(cells + "4", "GainFocus"); properties(L"High", L"7"); g.wait(1000);
+        expect("move list: variant, next heading", {L"! Straight Grapple, Meter Burn, Right Trigger, 3 of 5", L"MOVE TYPE Mid, START-UP 22", L"! AIR ATTACKS, Jump Strike, Up plus X, 5 of 5", L"MOVE TYPE High, START-UP 7"});
+        row(4, "Bullet", {L"Cancel", L"[FK]"});  // scrolled: the cursor stays in its row
+        g.wait(1000);
+        expect("move list: scrolled, no text of the move before", {L"! Cancel, A, 5 of 5", L"MOVE TYPE High, START-UP 7"});
+        g.text(base + "GridSelectInterface.TaggedTextVis.MoveHeader_2.Text", L"Tagged 1/10"); g.label(base + "GridSelectInterface.TaggedTextVis", "On"); g.label(cells + "4.FocusElement.favStar", "BuildOn"); g.wait(1000);
+        g.label(base + "GridSelectInterface.TaggedTextVis", "Off"); g.wait(500);
+        expect("move list: tagging", {L"Tagged 1/10", L"No tagged moves"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_movelist");
+        const std::string list = "QuickMoveListBaseLayer.Elements.QuickMovesLeftLayer.";
+        g.text(list + "Header.Text", L"MOVE HIGHLIGHTS");
+        for (int i = 0; i < 2; ++i) { const std::string own = list + "Cell_" + std::to_string(i) + ".FocusElement"; g.label(own, "Normal"); g.text(own + ".FocusText0.Text", i ? L"Batarang" : L"Grapple"); g.text(own + ".FocusText1.Text", i ? L"[BP]" : L"[FP]"); }
+        g.label("QuickMoveListBaseLayer", "BuildOn");
+        g.wait(600);
+        expect("pause: move highlights", {L"MOVE HIGHLIGHTS, Grapple, X, Batarang, Y"});
+        g.open(2, "ui_i_UniversalUnlock");
+        for (int i = 0; i < 2; ++i) { g.text("unlockPopUpKrypt.unlockHeader.text", L"BRONZE MOTHER BOX"); g.label("unlockPopUpKrypt", "SmallGeneric_BuildOn"); g.wait(3000); }
+        expect("the same reward twice", {L"! BRONZE MOTHER BOX", L"! BRONZE MOTHER BOX"});
+        g.open(3, "ui_c_LoadScreen");
+        g.text("textOnlyTip.tipVis.tipText.Text", L"Block low.");
+        g.label("textOnlyTip", "On");
+        g.label("", "SnapOnImage");
+        g.wait(600);
+        expect("loading screen: tip", {L"Block low."});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_PracticeOptions");
+        for (const char* page : {"aiOptions", "practiceOptions", "recordOptions"}) g.text(std::string(page) + ".Title.Text", page[0] == 'a' ? L"AI OPTIONS" : page[0] == 'p' ? L"PRACTICE OPTIONS" : L"RECORD OPTIONS");
+        g.text("recordOptions.HelpText", L"Record the AI.");
+        for (int i = 0; i < 2; ++i) g.text("practiceOptions.option" + std::to_string(i) + ".ToggleElement.Title", i ? L"FRAME DATA" : L"DAMAGE INFO");
+        g.label("", "BuildOnPractice");
+        g.label("practiceOptions.option0", "GainFocus"); g.wait(600);
+        g.label("practiceOptions.option0", "LoseFocus"); g.label("practiceOptions.option1", "GainFocus"); g.wait(600);
+        expect("practice: only the page that is open", {L"! PRACTICE OPTIONS, DAMAGE INFO, 1 of 2", L"! FRAME DATA, 2 of 2"});
+        g.open(2, "ui_i_Recorder");
+        g.text("recorder.navText.text", L"[!Select] Stop");
+        g.label("recorder.meterState", "Record"); g.label("", "BuildOn"); g.wait(600);
+        g.label("", "BuildOff"); g.wait(600);
+        expect("practice: recording", {L"! Recording, Select Stop", L"! Stopped"});
+        g.open(3, "ui_i_PracticeHUD");
+        const std::string data = "BaseScreen.Elements.frameDataLeft";
+        g.label("BaseScreen", "BuildOn"); g.label(data, "On");
+        const auto figures = [&](const wchar_t* start, const wchar_t* block) { g.text(data + ".frameData.Cell_1.Text1.Text", start); g.text(data + ".frameData.Cell_4.Text1.Text", block); };
+        g.text(data + ".frameData.Cell_1.Text0.Text", L"START-UP"); g.text(data + ".frameData.Cell_4.Text0.Text", L"BLOCK ADV");
+        for (int i = 0; i < 40; ++i) { figures(L"8", L"-4"); g.wait(16); }
+        expect("practice: frame data once", {L"START-UP 8, BLOCK ADV minus 4"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_pauseMenu");
+        g.open(2, "ui_s_MainMenu");
+        for (int i = 0; i < 2; ++i) g.text(line + std::to_string(i) + ".menuItem.descText.Text", i ? L"QUIT" : L"STORY");
+        g.label(line + "1.menuItem", "GainFocus"); g.wait(600);
+        g.open(3, "ui_c_MsgBox");
+        g.text("msgBoxAnim.mainText.messaging", L"Quit?"); g.text("msgBoxAnim.navigationGroup.Pos.optionLeft", L"NO");
+        g.label("msgBoxAnim", "genericBuildOn"); g.wait(1000);
+        g.label("msgBoxAnim", "genericBuildOff"); g.wait(1500);
+        expect("box closed: back on the line", {L"! QUIT, 2 of 2", L"! Quit? NO", L"QUIT, 2 of 2"});
+    }
     {   // online as player 2; as logged 2026-12-13
         Game g;
         Reader::Options second;

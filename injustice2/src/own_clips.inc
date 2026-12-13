@@ -1,6 +1,9 @@
 // Made by tools/hidden_clips.py; do not edit. Names only, "#" is a number.
+"ui_c_LoadScreen:clashTip.tipVis",
+"ui_c_LoadScreen:controllerTip.tipVis",
 "ui_c_LoadScreen:loadStatsVis.pauseMods.AILoadoutP#.Cell_#",
 "ui_c_LoadScreen:loadStatsVis.pauseMods.CAPSelectP#.Cell_#",
+"ui_c_LoadScreen:textOnlyTip.tipVis",
 "ui_c_MsgBox:msgBoxAnim",
 "ui_i_EndRound:gearBaseLeft.gearVis#.gearVis.gearAcquired",
 "ui_i_EndRound:gearBaseRight.gearVis#.gearVis.gearAcquired",

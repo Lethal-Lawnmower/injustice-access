@@ -64,12 +64,14 @@ const std::vector<TextGroup>& text_groups() {
         {G::Fight, "ui_i_HUD_General", {"challengeBox.desc.text", "challengeBox.progress.text"}},
 
         // Tutorials and story scenes with button prompts.
-        {G::Screen, "ui_i_Tutorial", {"topMessage.title.text", "topMessage.mainText.textScaler.text", "topMessage.counter.counterText.text"}},
-        {G::Screen, "ui_i_Tutorial", {"mainMessage.mainText.text", "mainMessage.promptText.text"}},
+        // A new instruction comes before what is still being said about the fight. Combo lessons: lessons.cpp.
+        {G::Alert, "ui_i_Tutorial", {"topMessage.title.text", "topMessage.mainText.textScaler.text"}},
+        {G::Screen, "ui_i_Tutorial", {"topMessage.counter.counterText.text"}},
+        {G::Screen, "ui_i_Tutorial", {"topMessage.SlideOutMoreInfo.msg.text"}},
+        {G::Alert, "ui_i_Tutorial", {"mainMessage.mainText.text", "mainMessage.promptText.text"}},
         {G::Screen, "ui_i_Tutorial", {"lowMsg.lowMsgVis.nav.Text"}},
         {G::Screen, "ui_i_Tutorial", {"leftSmallNote.msg.leftNote.text"}},
         {G::Screen, "ui_i_Tutorial", {"questTracker.questCount.questHeader.headerText.Text", "questTracker.questCount.quest#.summary.color.Text"}},
-        {G::Screen, "ui_s_TutorialWindows", {"gridPos.Meter_#.TextStateVis.hitText.Text"}},
 
         // Rewards and results.
         {G::Alert, "ui_i_UniversalUnlock", {"unlockPopUpKrypt.ContextPreambleText.text", "unlockPopUpKrypt.unlockHeaderLarge.text",
@@ -116,7 +118,7 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_i_movelist", {"AdditionalInfoTextBox.text"}},
         {G::Detail, "ui_i_PracticeOptions", {"recordOptions.HelpText"}},
         {G::Screen, "ui_o_Connecting", {"connecting.mainText.text", "connecting.buttons.nav.text"}},
-        {G::Screen, "ui_s_ConnectionStatus", {"baseScreen.titleModule.title.Text", "baseScreen.buttonPrompt.buttonText.Text"}},
+        {G::Screen, "ui_s_ConnectionStatus", {"baseScreen.titleModule.title.Text", "baseScreen.globalInfo.cell_#.state.Text", "baseScreen.playerInfo#.cell_#.state.Text", "baseScreen.buttonPrompt.buttonText.Text"}},
 
         // Online.
         {G::Screen, "ui_o_Connecting", {"looking.mainText.text", "looking.modeType.Text", "looking.matchType.Text", "looking.matchTextBig.text", "looking.matchTextSmall.text",
@@ -147,7 +149,7 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_s_Guilds", {"challengeBox#.challengeTitle", "challengeBox#.challengeDescription", "challengeBox#.numberAchieved", "challengeBox#.challengeTimeRemaining"}},
         {G::Detail, "ui_s_Guilds", {"playerInfoPage.module.activityText", "playerInfoPage.module.dailyText", "playerInfoPage.module.weeklyText", "playerInfoPage.module.lifetimeText"}},
         {G::Screen, "ui_s_Guilds", {"EditGuildHeader.guildName", "EditGuildHeader.rankHeaderText", "EditGuildHeader.rankText", "EditGuildHeader.guildPointsHeader", "EditGuildHeader.pointsText"}},
-        {G::Screen, "ui_s_GuildPortalInvite", {"baseScreen.Title.text"}},
+        {G::Screen, "ui_s_GuildPortalInvite", {"baseScreen.Title.text", "baseScreen.buttonText.text"}},
 
         // Gear and customizing.
         {G::Cursor, "ui_s_CAPCustomization", {"Dyes.dyeHeader.dyeName.Text", "Dyes.dyeHeader.levelText.Text"}},
@@ -179,14 +181,13 @@ const std::vector<TextGroup>& text_groups() {
         {G::Cursor, "ui_s_ChapterSelect", {"title.nameText.Text", "title.sceneText.Text"}},
         {G::Detail, "ui_s_ChapterSelect", {"completionModule.completionTotal.Text", "completionModule.charCompletion#.completionText.Text"}},
         {G::Alert, "ui_s_ChapterSelect", {"warningState.warningText.Text"}},
-        {G::Alert, "ui_s_StoryQTE", {"baseScreen.messageVis.messageText.Text"}},
+        {G::Alert, "ui_s_StoryQTE", {"baseScreen.messageVis.messageText.Text", "leftPlayerNameTransitions.leftPlayerName.Text", "rightPlayerNameTransitions.rightPlayerName.Text"}},
 
         // Settings and the rest.
         {G::Screen, "ui_s_Brightness", {"BaseBrightnessInterface.Title.Text", "BaseBrightnessInterface.brightness.helpText.text", "BaseBrightnessInterface.brightness.HDRSupportMsg.message.Text",
             "HDRCalibrationVis.page.helpText"}},
         {G::Detail, "ui_s_Brightness", {"HDRCalibrationVis.page.currentValue"}},
         {G::Screen, "ui_s_ControllerConfig", {"BaseScreen.Elements.Title.Text"}},
-        {G::Detail, "ui_s_ControllerConfig", {"Elements.Types.Help_Cell_#.text"}},
         {G::Alert, "ui_s_ControllerConfig", {"savePrompt.msg.text", "savePrompt.prompt.text", "savePromptLarge.msg.text", "savePromptLarge.prompt.text"}, 0, true},
         {G::Screen, "ui_s_DailyChallengesPopup", {"dailyChallenges.noChallenges.message.msgText", "challenge#.challengeInfo.titleText", "challenge#.challengeInfo.descText",
             "challenge#.challengeInfo.progressText"}},
@@ -194,9 +195,10 @@ const std::vector<TextGroup>& text_groups() {
         {G::Screen, "ui_s_InGameStore", {"BaseStoreScreen.titles.titleText.title.text", "BaseStoreScreen.Title.Text"}},
         {G::Detail, "ui_s_InGameStore", {"DetailsView.TitleText", "DetailsView.ProductName.ProductNameText.Text", "DetailsView.ProductQuantityText", "DetailsView.PriceText.PriceText",
             "DetailsView.ScrollingTextInterface.ScrollingText.Text", "DetailsView.ButtonText.BuyButton"}},
-        {G::Screen, "ui_s_LegalDocumentViewer", {"LegalDocViewer.Header.TitleTextElement.statsTitle.Text", "LegalDocViewer.TextWindow.InstructionsText.Text", "LegalDocViewer.TextWindow.AgreementText.Text"}},
+        {G::Screen, "ui_s_LegalDocumentViewer", {"LegalDocViewer.Header.TitleTextElement.statsTitle.Text", "LegalDocViewer.TextWindow.InstructionsText.Text", "LegalDocViewer.NavButtonsElement.ButtonText.Text"}},
         {G::Screen, "ui_s_ThankYou", {"textVis.text"}},
-        {G::Screen, "ui_s_TutorialHub", {"Screen.header.Text", "Screen.topDesc.Text"}},
+        {G::Screen, "ui_s_TutorialHub", {"Screen.header.Text", "Screen.topDesc.Text", "Screen.completionBar.completion.title.Text"}},
+        {G::Detail, "ui_s_TutorialHub", {"details.rewardBox.rewardText.Text"}},
         {G::Screen, "ui_s_ArenaFilter", {"arenaFilter.headerText.Text", "arenaFilter.instructionalText.Text"}},
         {G::Screen, "ui_s_MatchReplay", {"BaseScreen.Elements.Header.titles.MainHeader.Text", "BaseScreen.Elements.HelpText.text"}},
         {G::Screen, "ui_s_Upsell_InGameCom", {"InGameComs.TextLayer.HeaderText.Text", "InGameComs.TextLayer.MainText.Text", "OfferLayer.TextBoxes.TitleText", "OfferLayer.TextBoxes.DescriptionText",
@@ -205,7 +207,13 @@ const std::vector<TextGroup>& text_groups() {
         {G::Screen, "ui_c_LoadScreen", {"textOnlyTip.tipVis.FrameTop.Pos.title.text", "textOnlyTip.tipVis.tipText.Text", "clashTip.tipVis.title.Text", "clashTip.tipVis.tipText.Text", "controllerTip.tipVis.title.Text"}},
         {G::Screen, "ui_c_LoadScreen", {"towerModule.nextOppText.textVis.Text", "towerModule.challengeBox.desc.text", "towerModule.modifiers.modifier#.itemVis.nameText", "towerModule.modifiers.modifier#.itemVis.descText"}},
         {G::Screen, "ui_i_MatchPlayback", {"BaseScreen.Elements.BottomMessage.text"}},
-        {G::Screen, "ui_i_movelist", {"MoveListBaseLayer.Elements.CharText.Text"}},
+        {G::Screen, "ui_i_movelist", {"MoveListBaseLayer.Elements.CharText.Text", "MoveListBaseLayer.Elements.moveTaggingCallout.text"}},
+        {G::Screen, "ui_i_movelist", {"GridSelectInterface.TaggedTextVis.MoveHeader_#.Text"}},
+        {G::Screen, "ui_i_movelist", {"QuickMoveListBaseLayer.Elements.headerText.Text", "QuickMovesLeftLayer.Header.Text", "QuickMovesLeftLayer.Cell_#.FocusElement.FocusText0.Text", "QuickMovesLeftLayer.Cell_#.FocusElement.FocusText1.Text",
+            "QuickMovesLeftLayer.Cell_#.FocusElement.FocusText2.Text", "QuickMovesLeftLayer.Cell_#.FocusElement.FocusText3.Text", "QuickMovesLeftLayer.Cell_#.FocusElement.FocusText4.Text"}},
+        {G::Screen, "ui_i_movelist", {"QuickMovesRightLayer.Header.Text", "QuickMovesRightLayer.Cell_#.FocusElement.FocusText0.Text", "QuickMovesRightLayer.Cell_#.FocusElement.FocusText1.Text",
+            "QuickMovesRightLayer.Cell_#.FocusElement.FocusText2.Text", "QuickMovesRightLayer.Cell_#.FocusElement.FocusText3.Text", "QuickMovesRightLayer.Cell_#.FocusElement.FocusText4.Text"}},
+        {G::Screen, "ui_i_TestYourLuck", {"modifierList#.modeHeader.Text", "modifierList#.modifier#.modName.text", "modifierList#.modifier#.modDesc.text"}},
 
         // Multiverse, the rest of an event and a portal.
         {G::Detail, "ui_s_Towers", {"eventDetails.eventLine#.event.Text", "eventDetails.eventLine#.rewardCount.Text", "rewardBox.chestReward#.chestText.Text",
@@ -306,7 +314,8 @@ std::wstring button_name(const std::wstring& token) {
         {L"LThumb_UD", L"Left Stick up or down"},
         {L"FP", L"X"}, {L"BP", L"Y"}, {L"FK", L"A"}, {L"BK", L"B"},  // the game's own pairs, "[!FP]/[!X]"
         {L"Towards", L"Toward"}, {L"TowardsUp", L"Toward Up"}, {L"TowardsDown", L"Toward Down"}, {L"AwayUp", L"Away Up"}, {L"AwayDown", L"Away Down"},
-        {L"TowardsLeft", L"Left"}, {L"TowardsRight", L"Right"}, {L"+", L"plus"}, {L"-", L"minus"}, {L",", L","},
+        {L"TowardsLeft", L"Right"}, {L"TowardsRight", L"Left"}, {L"AwayLeft", L"Left"}, {L"AwayRight", L"Right"},  // the arrows drawn for them: towards, seen from the left side, is right
+        {L"TutStart", L"Start"}, {L"TutR2", L"Right Trigger"}, {L"+", L"plus"}, {L"-", L"minus"}, {L",", L","},
         {L"mousewheel", L"Mouse Wheel"}, {L"MouseLeftLR", L"Left Mouse Button"}, {L"MouseRightLR", L"Right Mouse Button"}};
     if (const auto name = kNames.find(token); name != kNames.end()) return name->second;
     if (token.compare(0, 6, L"Qsmall") == 0 || token.compare(0, 6, L"Qlarge") == 0 || token.compare(0, 7, L"Qadjust") == 0) return {};  // only space

@@ -19,6 +19,11 @@
 // does not.
 namespace ija {
 
+// Whether a field of a move list row belongs to what the row is now.
+bool move_field_shown(const std::map<std::string, std::string>& labels, const std::string& path);
+// A long text in parts of a few sentences.
+std::vector<std::wstring> document_parts(const std::wstring& raw);
+
 class Reader {
 public:
     using Say = std::function<void(const std::wstring& text, bool interrupt)>;
@@ -106,6 +111,29 @@ private:
     int meter_bars(int player) const;
     std::wstring field(const Movie& movie, const char* fragment) const;
     void say(const std::wstring& text, bool interrupt);
+    std::wstring spoken_tokens(const std::wstring& raw) const;
+    // lessons.cpp
+    void lesson_label(Movie& movie, const std::string& clip, const std::string& label, bool changed, uint32_t now);
+    void lesson_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
+    void tick_lesson(Movie& movie, uint32_t now);
+    std::vector<std::wstring> lesson_steps(const Movie& movie) const;
+    std::wstring lesson_now() const;
+    // practice.cpp
+    void practice_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
+    void practice_text(const Movie& movie, const std::string& path, uint32_t now);
+    void tick_practice(const Movie& movie, uint32_t now);
+    std::wstring frame_data(const Movie& movie) const;
+    // move_list.cpp
+    std::vector<std::wstring> move_context(Movie& movie, const std::string& item);
+    void tick_moves(const Movie& movie, uint32_t now);
+    std::vector<std::wstring> tagged_moves() const;
+    // document.cpp
+    void document_text(const Movie& movie, const std::string& path, const std::wstring& raw, uint32_t now);
+    void document_label(const Movie& movie, const std::string& clip, const std::string& label, bool changed, uint32_t now);
+    bool document_scrolled(const Movie& movie, const std::string& method, uint32_t now);
+    void tick_document(const Movie& movie, uint32_t now);
+    std::wstring document_part() const;
+    bool read_document();
     void repeat();
     int me() const { return options_.player - 1; }
 
@@ -117,6 +145,14 @@ private:
     uintptr_t last_focus_movie_ = 0;
     int last_cursor_side_ = 0;
     bool side_known_ = false, online_ = false;
+    static constexpr int kLessonSteps = 5;
+    struct { uint32_t steps_due = 0; std::wstring steps_said, result_text; int result = -1; } lesson_;
+    struct { std::wstring raw; std::vector<std::wstring> parts; size_t at = 0; uint32_t due = 0, scrolled = 0, moved = 0; } document_;
+    struct { uint32_t recorder_due = 0, frames_due = 0; bool recording = false; } practice_;
+    bool moves_due_ = false;
+    std::vector<std::string> last_clips_;  // what was last said to have the cursor
+    std::wstring move_heading_;
+    uint32_t box_closed_ = 0;
     uint32_t order_ = 0, item_spoken_ = 0;
     std::vector<std::wstring> item_parts_;  // what was last said of the item under the cursor
     std::wstring challenges_said_;
