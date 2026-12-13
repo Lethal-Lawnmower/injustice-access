@@ -65,6 +65,7 @@ private:
         std::map<std::string, std::wstring> spoken;  // group fields: what was last spoken
         std::wstring title;                          // last title spoken
         Combo combo[2];
+        uint32_t opened = 0;                         // a page loaded earlier was opened, see page_of
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
         int side = 0;                                // super meter and power display: whose it is
         PowerDisplay power;
@@ -82,7 +83,7 @@ private:
     std::vector<std::wstring> leaderboard_row(const Movie& movie, const std::string& row) const;
     std::wstring position_of(const Movie& movie, const std::string& item) const;
     void focus_changed(uintptr_t id, Movie& movie, const std::string& clip, bool gained, uint32_t now);
-    void announce(Movie& movie, uint32_t now);
+    void announce(Movie& movie, uint32_t now, bool interrupt = true);
     void mark_groups(Movie& movie, const std::string& path, bool whole_clip, uint32_t now);
     void tick_groups(uintptr_t id, Movie& movie, uint32_t now);
     void fight_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);

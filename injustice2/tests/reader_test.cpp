@@ -389,7 +389,42 @@ int main() {
         g.text(mod + "0.modName.Text", L"Meteors"); g.text(mod + "1.modName.Text", L"Ice");
         g.text(mod + "0.modDesc.Text", L"Rocks fall."); g.text(mod + "1.modDesc.Text", L"It is cold.");
         g.wait(2000);
-        expect("tower opponent", {L"! defeated", L"Bane, Meteors, Rocks fall. Ice, It is cold."});
+        expect("tower opponent", {L"! Bane, defeated", L"Meteors, Rocks fall. Ice, It is cold."});
+    }
+    {   // as logged in the first Multiverse session, 2026-12-12
+        Game g;
+        g.open(1, "ui_s_Towers");
+        const std::string lines = "baseScreen.towerSelect.menuNav.menuVis.menuLines.lineItem", details = "baseScreen.towerSelect.eventDetailsLocation.eventDetails";
+        g.label("", "BuildOn");
+        g.label("baseScreen.towerSelect", "BuildOn");
+        g.text(details + ".eventHeader.header.Text", L"REQUIREMENTS");
+        for (int i = 3; i < 10; ++i) g.label(lines + std::to_string(i) + ".menuItem", "Hide");
+        const auto event = [&](int from, int to, const wchar_t* title, const wchar_t* need, const char* frame) {
+            if (from != to) g.label(lines + std::to_string(from) + ".menuItem", "LoseFocus");
+            g.label(lines + std::to_string(to) + ".menuItem", "GainFocus");
+            g.label("baseScreen.eventsAll.event" + std::to_string(to), "GainFocus");
+            g.text("baseScreen.eventsAll.event" + std::to_string(to) + ".eventColor.eventLength.rungTop.eventNum.Text", L"3");
+            g.text(details + ".eventDesc.eventTitle.Text", title);
+            g.text(details + ".eventLine0.event.Text", need);
+            g.label(details, frame);
+            g.wait(2000);
+        };
+        g.text(details + ".eventLine1.event.Text", L"LEVEL 5");
+        g.label(details + ".rewardBox.chestReward0", "Rewards3Size");
+        g.text(details + ".rewardBox.chestReward0.chestText.Text", L"BRONZE");
+        g.text(details + ".rewardBox.chestReward0.scoreText.Text", L"140,000 pts");
+        g.label(details + ".rewardBox.chestReward0.chestType.checkMark", "On");
+        event(0, 0, L"FIRST", L"ONCE", "3");
+        event(0, 1, L"SECOND", L"FIRST MUST BE COMPLETED", "2");
+        expect("tower events: name first, rows by frame number", {L"! FIRST, 1 of 3", L"ONCE, LEVEL 5, BRONZE, 140,000 pts, complete", L"! SECOND, 2 of 3", L"FIRST MUST BE COMPLETED, BRONZE, 140,000 pts, complete"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_GearCharacterSelect");
+        g.text("charSelectVis.characters.Cell_0.name.Text", L"AQUAMAN");
+        g.label("charSelectVis.characters.Cell_0", "GainFocus");
+        g.wait(2000);
+        expect("gear fighters stay silent while closed", {});
     }
     {
         Game g;

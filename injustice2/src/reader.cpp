@@ -84,6 +84,11 @@ bool beyond_count(const std::map<std::string, std::string>& labels, const std::s
         const size_t size = std::string(count.word).size();
         if (list == count.list && starts_with(l, count.word) && l.size() > size && is_digit(l[size])) return index >= std::atoi(l.c_str() + size);
     }
+    // The tower page goes there by frame number instead: frame 1 is "Req0" or "Bonus0", frame 12 "NoDetails".
+    if (list == "eventline" && is_digit(l[0]) && (ends_with(parent(clip), "eventDetails") || ends_with(parent(clip), "bonusBox"))) {
+        const int frame = std::atoi(l.c_str());
+        return frame > 11 || index >= frame - 1;
+    }
     return list == "eventline" && l == "nodetails";
 }
 
@@ -141,6 +146,10 @@ std::wstring with_meaning(const Texts& texts, const std::string& path, const std
 std::string line_part(const std::string& field) {
     const size_t at = field.rfind('#');
     return at == std::string::npos ? std::string() : field.substr(0, at + 1);
+}
+// Pages that are loaded long before they open, with a cursor in them already.
+std::string page_of(const std::string& movie) {
+    return movie == "ui_s_GearFilter" ? "gearFilterVis" : movie == "ui_s_GearCharacterSelect" ? "charSelectVis" : "";
 }
 // Screens whose item under the cursor has its name somewhere else.
 bool text_of_cursor(const std::string& movie) {
@@ -284,6 +293,21 @@ std::vector<std::wstring> Reader::companions_of(const Movie& m, const std::strin
         // Matches of others: frames around the seats.
         {"ui_o_Theater", "PlayerSlotGridSelectElement.Focus_#", "Cell_#", 0, false}};
     std::vector<std::wstring> out;
+    const auto shown_text = [&](const std::string& path) {
+        const auto text = m.texts.find(path);
+        if (text != m.texts.end() && has_word(text->second.value) && is_shown(m, path)) add_part(out, text->second.value);
+    };
+    // The lines of the Multiverse have no text; the name stands in the details beside them, set together with the cursor.
+    if (before && m.name == "ui_s_Towers" && has_fragment(item, "towerSelect.menuNav.menuVis.menuLines.lineItem#")) {
+        shown_text("baseScreen.towerSelect.eventDetailsLocation.eventDetails.eventDesc.eventTitle.Text");
+        return out;
+    }
+    if (before && m.name == "ui_s_Towers" && has_fragment(item, "groupSelect.menuNav.menuVis.menuLines.lineItem#")) shown_text("baseScreen.portalDetails.titleModule.titleText.Text");
+    if (before && m.name == "ui_s_TowersProgression" && has_fragment(item, "ladderCells.Cell_#") && texts_under(m, item).empty()) {
+        shown_text("baseScreen.infoVis.info.iconBox.oppName.Text");
+        shown_text("baseScreen.infoVis.info.iconBox.oppNum.Text.Text");
+        return out;
+    }
     std::string place = item;
     while (!place.empty() && !is_digit(place.back())) place = parent(place);  // "lineItem2.menuItem"
     for (const Link& link : kLinks) {
@@ -350,14 +374,23 @@ std::wstring Reader::position_of(const Movie& m, const std::string& clip) const 
     if (used.empty() && text_of_cursor(m.name)) return {};
     for (const char* rows : {"PlayerListGridSelectElement.Cell_#", "RoomListGridSelectElement.Cell_#", "leaderboard.cells.cell#"})
         if (has_fragment(clip, rows)) return {};  // nine or ten rows of a longer list
+    std::set<int> closed;
     if (used.empty())  // pictures only: skins, dyes
+        for (auto it = m.labels.lower_bound(list); it != m.labels.end() && starts_with(it->first, list); ++it) {
+            const size_t end = it->first.find('.', digits);
+            if ((end == std::string::npos || it->first.substr(end) == ".menuItem") && is_hidden_label(it->second)) closed.insert(numbered(it->first));
+        }
+    // Rows in use come first; those that have not been touched yet have no label.
+    if (!closed.empty() && *closed.begin() > own) for (int i = 0; i < *closed.begin(); ++i) used.insert(i);
+    if (used.empty())
         for (auto it = m.labels.lower_bound(list); it != m.labels.end() && starts_with(it->first, list); ++it)
-            if (numbered(it->first) >= 0 && it->first.find('.', digits) != std::string::npos) used.insert(numbered(it->first));
+            if (numbered(it->first) >= 0 && !closed.count(numbered(it->first)) && it->first.find('.', digits) != std::string::npos) used.insert(numbered(it->first));
     if (used.size() < 2 || !used.count(own)) return {};
     return std::to_wstring(std::distance(used.begin(), used.find(own)) + 1) + L" of " + std::to_wstring(used.size());
 }
 
 void Reader::focus_changed(uintptr_t id, Movie& m, const std::string& clip, bool gained, uint32_t now) {
+    if (starts_with(clip, "baseScreen.eventsAll.")) return;  // Multiverse: the marks follow the cursor of the list
     const auto inside = [](const std::string& a, const std::string& b) { return a == b || starts_with(a, b + "."); };
     if (!gained) {
         m.focus.erase(std::remove(m.focus.begin(), m.focus.end(), clip), m.focus.end());
@@ -427,6 +460,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     if (starts_with(m.name, "ui_i_GM_")) return power_label(m, clip, label);
     if (changed && (is_shown_label(label) || starts_with(label, "genericbuildon"))) mark_groups(m, clip, true, now);
 
+    if (changed && is_shown_label(label) && !page_of(m.name).empty() && clip == page_of(m.name)) m.opened = now;
     // A box closed over the fighters: the cursor is on the fighter again, so say and repeat that one.
     if (changed && m.name == "ui_ps_CharGrid" && label == "buildoff" && (leaf(clip) == "optionBox" || leaf(clip) == "CAPSelect") && parent(clip).find("module") != std::string::npos)
         mark_groups(m, parent(clip) + ".charNameVis", true, now);
@@ -466,16 +500,18 @@ void Reader::mark_groups(Movie& m, const std::string& path, bool whole_clip, uin
     const auto& groups = text_groups();
     for (size_t i = 0; i < groups.size(); ++i) {
         if (!movie_matches(groups[i].movie, m.name)) continue;
+        bool marked = false;
         for (const char* fragment : groups[i].fields) {
             bool hit = !whole_clip && has_fragment(path, fragment);
             if (whole_clip)
-                for (auto it = m.texts.lower_bound(path + "."); !hit && it != m.texts.end() && starts_with(it->first, path + "."); ++it)
+                for (auto it = m.texts.lower_bound(path + "."); it != m.texts.end() && starts_with(it->first, path + "."); ++it)
                     if (has_fragment(it->first, fragment)) { m.spoken.erase(it->first); hit = true; }
-            if (!hit) continue;
+            if (!hit || marked) continue;
+            marked = true;
             Due& due = m.due[i];
             if (!due.since) due.since = now;
             due.last = now;
-            break;
+            if (!whole_clip || m.name != "ui_s_Towers") break;  // an event needs all its fields again, the reward ticker in a fight does not
         }
     }
 }
@@ -553,6 +589,10 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 if (leaf(parent(parent(path))) == "panelHeader")  // a loadout
                     if (const auto lock = m.labels.find(parent(parent(path)) + ".lockState"); lock != m.labels.end() && lock->second == "locked")
                         for (auto* parts : {&all, &fresh}) parts->back() += L", locked";
+                // Medals of an event carry a check mark; say it after the score. Only one of the two score fields shows.
+                if (const std::string medal = parent(parent(path)); ends_with(path, ".scoreText.Text") || ends_with(path, ".scoreTextCenter.Text"))
+                    if (const auto mark = m.labels.find(medal + ".chestType.checkMark"); mark != m.labels.end() && mark->second == "on")
+                        for (auto* parts : {&all, &fresh}) if (!parts->empty()) parts->back() += L", complete";
                 // "Complete" is the frame of the line or of its parent.
                 for (std::string clip = parent(path), end = line_of(path); clip.size() >= end.size() && !line.empty() && state_said != end; clip = parent(clip)) {
                     const auto label = m.labels.find(clip);
@@ -591,7 +631,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
     for (const std::string& clip : recheck) mark_groups(m, clip, true, now);
 }
 
-void Reader::announce(Movie& m, uint32_t now) {
+void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     std::vector<std::wstring> parts;
     if (pending_.value) {
         if (const auto text = m.texts.find(pending_.path); text != m.texts.end() && has_word(text->second.value)) say(text->second.value, true);
@@ -608,7 +648,10 @@ void Reader::announce(Movie& m, uint32_t now) {
         mark_groups(m, "BaseElements.StatsPageInterface", true, now);
     }
     bool found = false;
-    if (m.name == "ui_s_GearFilter" && !m.labels.count("gearFilterVis")) return;  // loaded with the gear pages, cursor and all, but closed
+    if (const std::string page = page_of(m.name); !page.empty()) {  // loaded with other pages, cursor and all, but closed
+        const auto label = m.labels.find(page);
+        if (label == m.labels.end() || is_hidden_label(label->second)) return;
+    }
     for (const std::string& clip : pending_.clips) {
         const std::string item = item_of(m, clip);
         const bool leaderboard = m.name == "ui_o_Leaderboard" && has_fragment(item, "leaderboard.cells.cell#");
@@ -629,9 +672,12 @@ void Reader::announce(Movie& m, uint32_t now) {
     }
     item_parts_ = parts;
     last_focus_movie_ = pending_.movie;
-    if (!found) return;
+    // A step of the ladder without its opponent is only the animation after a fight.
+    if (!found || (m.name == "ui_s_TowersProgression" && std::none_of(parts.begin(), parts.end(), [](const std::wstring& p) { return has_letter(p) && p.find(L" of ") == std::wstring::npos; }))) return;
     item_spoken_ = now;
-    say(joined(parts), true);
+    if (m.name == "ui_s_Towers")  // conditions and rewards belong to this event, also when the last one had the same
+        mark_groups(m, has_fragment(pending_.clips[0], "towerSelect.menuNav") ? "baseScreen.towerSelect.eventDetailsLocation.eventDetails" : "baseScreen.portalDetails", true, now);
+    say(joined(parts), interrupt);
 }
 
 // ---- fight ------------------------------------------------------------------
@@ -794,6 +840,14 @@ void Reader::tick(uint32_t now) {
         pending_ = {};
     }
     for (auto& [id, m] : movies_) {
+        if (m.opened && !pending_.active && now - m.opened >= kGroupSettleMs) {  // the cursor of a page that has just opened
+            m.opened = 0;
+            if (last_focus_movie_ != id) {
+                pending_ = {true, false, id, now, now, m.focus, {}};
+                announce(m, now, false);
+                pending_ = {};
+            }
+        }
         if (m.name == "ui_i_HUD_General") tick_fight(m, now);
         if (!m.due.empty()) tick_groups(id, m, now);
     }

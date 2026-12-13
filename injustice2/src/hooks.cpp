@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <map>
 #include <mutex>
+#include <set>
 #include <string>
 
 #include "audio.h"
@@ -172,6 +173,8 @@ bool is_new(uintptr_t movie, const std::string& path, const std::string& value) 
     return true;
 }
 
+std::set<std::string> g_public;  // texts of ordinary fields
+
 void lost_event(const char* what) {
     static std::atomic<int> count = 0;
     if (++count <= 50) log_write("%s: the clip could not be read", what);
@@ -191,8 +194,9 @@ void on_text(uintptr_t element, const wchar_t* value) {
     const bool account_name = paused_by || figure || is_account_name(at.path);
     if (account_name) {
         const std::string value = to_utf8(clean_text(text));
-        if (!value.empty()) speech::hide_in_log(figure ? ": " + value : value);
+        if (!value.empty() && !g_public.count(value)) speech::hide_in_log(figure ? ": " + value : value);
     }
+    else if (g_public.size() < 20000) g_public.insert(to_utf8(clean_text(text)));  // fighters stand in fields for names too
     if (!account_name && is_new(at.movie, at.path, to_utf8(text))) log_write("text  %s | %s = \"%s\"", movie.c_str(), at.path.c_str(), to_utf8(text).c_str());
     g_reader.text_set(at.movie, at.name, at.path, text, GetTickCount());
 }

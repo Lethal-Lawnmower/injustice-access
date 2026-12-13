@@ -136,3 +136,9 @@ Engine" among them (0x31D7720, used in 0xBA3AF0); what it is used for was not ex
 Movies stop themselves with `stop()` in frame scripts. `tools/label_check.py` plays each label to its stop and lists which texts are there and not
 transparent, which settles what a label shows; its name does not (`BuildOffMatchPref` hides one part only). Movies also open clips from their own scripts. The
 hooks see only labels played by the program, so such clips (`src/own_clips.inc`) never count as hidden.
+
+## Row counts by frame number (2026-12-12, third session)
+
+`ui_s_Towers` plays `eventDetails.gotoAndStop (N)` and `rewardBox.bonusBox.gotoAndStop (N)`. In the movie, frame 1 of these clips is labelled
+`Req0` / `Bonus0`, frame 2 `Req1` / `Bonus1` and so on up to 11; frame 12 of `eventDetails` is `NoDetails`. So frame N shows N - 1 rows. The other rows keep
+the texts of the event before. Evidence: frame labels in the movie and the calls in the session log (FIRST TUTORIAL: frame 2, one requirement; SECOND: frame 3, two).

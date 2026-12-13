@@ -1,6 +1,6 @@
 # Injustice 2: current state
 
-2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards.** Towers, story, lobby and chests have not been tried.
+2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby, opening chests and the rest of the towers have not been tried.
 
 ## Approvals
 
@@ -138,6 +138,22 @@ Faults found and fixed (replayed from the log, installed, not yet heard):
 - Account names were kept out of the text lines of the log but stood in the lines of what was spoken. They are replaced there now (shared with Injustice 1).
 
 Open: match options were not opened; clash tips on the loading screen are not read.
+
+## Third session in the running game, 2026-12-12 from 19:16 (user; "Check the logs.")
+
+Gear pages, Vault (counts and locks of the mother boxes), The Multiverse, the tutorial tower: two fights, both won, with rewards. The game was still running when the log was read.
+
+Confirmed in the log: combos on the right side, "last life bar" for both fighters, gear and level wording, "Winner".
+
+Faults found and fixed (replayed from the log, 17 hook sites pass, installed, **not yet run in the game or heard**):
+
+- Multiverse groups said only "1 of 10" and events "REQUIREMENTS, 1 of 8, 3, 2 of 3". Now "LEVEL 1-30 SECOND TUTORIAL, 2 of 3", then requirements, scores and rewards, complete for every event.
+- Rows left over from the event before are no longer read: the page sets its number of rows by frame number (see engine-findings.md). Medals with a check mark say "complete".
+- Tower ladder: "1 of 22" is now "AQUAMAN, OPPONENT 1, 1 of 4". The step that the game animates after a fight is silent.
+- The gear fighter list spoke while still closed, on opening the Vault or gear pages. It now speaks when it opens.
+- Fighter names were masked as account names in the log. Texts that also stand in ordinary fields stay readable. Speech was never affected.
+
+Not certain: whether the details of an event are too long now that they are complete.
 
 ## Only the running game can tell
 

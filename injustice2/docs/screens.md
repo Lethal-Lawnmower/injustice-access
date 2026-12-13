@@ -38,7 +38,9 @@ Texts of a row that stand outside it (`companions_of` in `src/reader.cpp`):
 
 | Cursor | Belongs to it |
 |---|---|
-| `ui_s_Towers` `groupSelect...lineItemN` | `typeModule.typeN`, `timerModule.timerN`. Scripts place them, so equal numbers are inferred |
+| `ui_s_Towers` `groupSelect...lineItemN` | `typeModule.typeN`, `timerModule.timerN`. Scripts place them, so equal numbers are inferred. Name from `portalDetails.titleModule.titleText` |
+| `ui_s_Towers` `towerSelect...lineItemN` | No text on the lines; name from `eventDetails.eventDesc.eventTitle`, set together with the cursor. `eventsAll.eventN` only marks the place and is silent |
+| `ui_s_TowersProgression` `Cell_N` | Name and number from `infoVis.info.iconBox`; 22 cells exist, those labelled `Off` are not counted |
 | `ui_s_ControllerConfig` `Inputs.Cell_N`, `Elements.Cell_N` | action in `Types.Cell_(N-1)` and `Types.Cell_(N-2)`, by height on the screen |
 | `ui_o_Theater` `Focus_N` | `Cell_N` |
 | `ui_o_Leaderboard` `cellN.focus.rowM` | heading `headerM`; with `Guilds` `header(M-1)` |

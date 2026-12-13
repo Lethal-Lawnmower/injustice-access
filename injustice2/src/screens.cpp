@@ -99,7 +99,7 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_s_Towers", {"eventDetailsLocation.eventDetails.eventDesc.eventTitle.Text", "eventDetailsLocation.eventDetails.eventDesc.eventLoreText.Text",
             "AIDifficultyMeter.AIDifficultyText.Text", "eventWarning#.warningText.Text.Text", "eventDesc.scoreLine.highscoreHeader.Text", "eventDesc.scoreLine.rankHeader.Text"}},
         {G::Detail, "ui_s_Towers", {"portalDetails.titleModule.titleText.Text", "portalDetails.titleModule.guildTitleText.Text", "portalDetails.titleModule.portalAlign.typeText.Text",
-            "portalDetails.titleModule.threatLevel.difficultyText.Text", "portalDetails.titleModule.threatLevel.earthText.Text", "portalDetails.titleModule.timerText.Text", "portalDetails.titleModule.portalAlign.goalVisPos.promptVis.prompt.Text"}},
+            "portalDetails.titleModule.threatLevel.difficultyText.Text", "portalDetails.titleModule.threatLevel.earthText.Text", "portalDetails.titleModule.timerText.Text"}},
         {G::Detail, "ui_s_Towers", {"towerSelect.reqModule.reqTitleText.Text", "towerSelect.reqModule.reqText#.TextItem.Text",
             "towerSelect.reqModule.rewardTitleText.Text", "towerSelect.reqModule.rewardText#.TextItem.Text"}},
         {G::Alert, "ui_s_Towers", {"contributePopUp.contributeText.Text", "contributePopUp.payment.currencyText.Text", "contributePopUp.buttonText.Text"}, 0, true},
@@ -277,7 +277,7 @@ bool is_title(const std::string& movie, const std::string& path) {
     static const std::vector<std::pair<const char*, const char*>> kTitles = {
         {"ui_s_MainMenu", "mainMenu.menuLines.parentText.parentText.Text"}, {"ui_s_Options", "GridSelectInterface.Title.Text"},
         {"ui_i_PracticeOptions", "practiceOptions.Title.Text"}, {"ui_i_PracticeOptions", "aiOptions.Title.Text"}, {"ui_i_PracticeOptions", "recordOptions.Title.Text"},
-        {"ui_s_AIFighter", "Sections.grid.HeaderTextVis.Text"}, {"ui_s_Towers", "eventHeader.header.Text"}, {"ui_s_ChapterSelect", "BaseScreen.elements.title.chapterText.Text"}};
+        {"ui_s_AIFighter", "Sections.grid.HeaderTextVis.Text"}, {"ui_s_ChapterSelect", "BaseScreen.elements.title.chapterText.Text"}};
     for (const auto& [name, field] : kTitles)
         if (movie == name && has_fragment(path, field)) return true;
     return false;

@@ -18,7 +18,7 @@ Ids are for notes: "4 is silent" is enough. **F3** reads the whole screen, **Sel
 | 8 | Win or lose | winner, rewards, then the menu |
 | 9 | Multiverse: move through the groups | name, kind and **time left of that same event**. The pairing is inferred from the layout |
 | 10 | Open an event, look at its details | title, description, conditions line by line with "complete" or "not complete" |
-| 11 | Tower: move over the opponents | "defeated" where it applies, name, modifiers each with its description |
+| 11 | Tower: move over events, then opponents | event name and place first, then its own requirements, scores and rewards; opponents as "AQUAMAN, OPPONENT 1, 1 of 4", "defeated" where it applies, modifiers each with its description |
 | 12 | Finish one tower fight | results line by line, chests by name |
 | 13 | Chests (Brother Eye) | chest kinds and counts; what came out |
 | 14 | Gear and customizing, shaders | gear card; shader name and level |
