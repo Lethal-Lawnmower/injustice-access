@@ -47,6 +47,20 @@ Not seen: typing into a box, the banner editor, the page of one's own guild.
 Confirmed the same day with 0.1.1, updated through the manager (user: "Looks like it works."; log): "JOIN GUILD, YOU ARE CURRENTLY NOT IN A GUILD...", "CREATE GUILD",
 "ENTER GUILD NAME, empty, 1 of 7", "GUILD TAG, empty, 2 of 7", "GUILD MOTTO, empty, 3 of 7". Typing into a box is still not seen.
 
+## Second session with 0.1.1, 2026-12-13 11:01 to 11:11 (user: "check the logs.")
+
+By the log, heard for the first time: recommended guilds, match replays, hero card with background and icon, the block, throw and throw escape lessons with their counters. No crash.
+
+Fixed after 0.1.1, in the source only (reader tests, replay of all logs, build and 17 hook sites pass; not heard in the game, not released):
+
+- Guild cards said "MEMBERS: LVL REQ: TROPHIES: name, 15, 49, 72". Each figure now has its own heading: "name, LVL REQ: 15, MEMBERS: 49, TROPHIES: 72".
+- Tutorial checklists with three tasks also listed two finished ones of the list before ("complete, 3 of 5"). `questCount` "Quests3" now limits them.
+- Hero card backgrounds and icons always said "1 of 7": the cursor stays on the first cell while the list moves. No position is said there now, because the total is not known.
+- "Clash ready" and "last life bar" are silent while `ui_i_Tutorial` is open; every exercise sets them again.
+
+Open: typing a guild name. After "ENTER GUILD NAME" nothing from the game was logged for 65 seconds, then the cursor moved on and the boxes were still empty. What the user did
+then is not known. The game's executable has a handler for Steam's text entry (`OnGamepadTextInputDismissed`); whether that window opened is not known either.
+
 ## Installed here
 
 **Removed on 2026-12-13** (user: "Yeah, remove the mod so I can test it from the manager."): files deleted, launch option cleared with Steam closed. Only

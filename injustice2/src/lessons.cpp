@@ -106,6 +106,11 @@ void Reader::tick_lesson(Movie& m, uint32_t now) {
     say(line, true);
 }
 
+// Every exercise starts the fight anew: life bars and clash symbols are set again each time, which is no news.
+bool Reader::in_lesson() const {
+    return std::any_of(movies_.begin(), movies_.end(), [](const auto& entry) { return entry.second.name == "ui_i_Tutorial"; });
+}
+
 // The instruction that stands on the screen now, for repeating it after a failed try.
 std::wstring Reader::lesson_now() const {
     std::vector<std::wstring> line;

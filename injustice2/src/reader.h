@@ -118,6 +118,7 @@ private:
     void tick_lesson(Movie& movie, uint32_t now);
     std::vector<std::wstring> lesson_steps(const Movie& movie) const;
     std::wstring lesson_now() const;
+    bool in_lesson() const;
     // practice.cpp
     void practice_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
     void practice_text(const Movie& movie, const std::string& path, uint32_t now);

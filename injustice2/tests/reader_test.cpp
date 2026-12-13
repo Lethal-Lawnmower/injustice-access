@@ -590,6 +590,30 @@ int main() {
         g.label("questTracker.questCount.quest1.summary", "Complete");
         g.wait(600);
         expect("lesson: a task is done", {L"Dash, complete, 1 of 3"});
+        // The list before had five tasks; the game leaves their texts in place and only plays "Quests3".
+        for (int i = 3; i < 5; ++i) { const std::string q = "questTracker.questCount.quest" + std::to_string(i); g.text(q + ".summary.color.Text", L"Old task"); g.label(q + ".summary", "Complete"); }
+        g.wait(600);
+        said.clear();
+        g.label("questTracker.questCount.quest2.summary", "Complete");
+        g.wait(600);
+        expect("lesson: tasks of the list before are not counted", {L"Jump, complete, 2 of 3"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_Guilds");
+        g.label("", "BuildOn"); g.label("baseScreen", "BuildOn"); g.label("baseScreen.joinGuildPage", "BuildOn");
+        const std::string card = "baseScreen.joinGuildPage.navElements.recommendedGuilds.guildCard";
+        for (int i = 0; i < 2; ++i) {
+            const std::string c = card + std::to_string(i) + ".FocusElement.";
+            g.text(c + "members.labelText", L"MEMBERS:"); g.text(c + "points.labelText", L"LVL REQ:"); g.text(c + "trophies.labelText", L"TROPHIES:");
+            g.text(c + "guildName.Text", i ? L"Second" : L"First"); g.text(c + "motto.Text", i ? L"Hope" : L"");
+            g.text(c + "points.numText", L"15"); g.text(c + "members.numText", L"49"); g.text(c + "trophies.numText", L"72");
+        }
+        g.wait(600);
+        said.clear();
+        g.label(card + "0", "GainFocus");
+        g.wait(600);
+        expect("guild card: each figure with its heading", {L"! First, LVL REQ: 15, MEMBERS: 49, TROPHIES: 72, 1 of 2"});
     }
     {
         Game g;

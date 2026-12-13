@@ -58,7 +58,7 @@ bool beyond_count(const std::map<std::string, std::string>& labels, const std::s
     if (list == "rewarditem") return ends_with(l, "rewards") && is_digit(l[0]) && index >= std::atoi(l.c_str());  // "3Rewards"
     if (list == "modifier_" && index > 5) --index;  // there is no modifier_5
     struct Count { const char* list; const char* word; };
-    for (const Count& count : {Count{"eventline", "req"}, {"eventline", "bonus"}, {"chestreward", "reward"}, {"row", "cols"}, {"header", "cols"}, {"modifier_", "mod"}, {"modifier", "modifier"}}) {
+    for (const Count& count : {Count{"eventline", "req"}, {"eventline", "bonus"}, {"chestreward", "reward"}, {"row", "cols"}, {"header", "cols"}, {"modifier_", "mod"}, {"modifier", "modifier"}, {"quest", "quests"}}) {
         const size_t size = std::string(count.word).size();
         if (list == count.list && starts_with(l, count.word) && l.size() > size && is_digit(l[size])) return index >= std::atoi(l.c_str() + size);
     }
@@ -253,8 +253,15 @@ std::vector<std::wstring> Reader::texts_under(const Movie& m, const std::string&
     }
     std::vector<std::pair<uint32_t, std::wstring>> found;
     const std::string inside = clip + ".";
-    for (auto it = m.texts.lower_bound(inside); it != m.texts.end() && starts_with(it->first, inside); ++it)
-        if (has_word(it->second.value) && !is_title(m.name, it->first) && is_shown(m, it->first, clip)) found.push_back({it->second.order, with_meaning(m.texts, it->first, it->second.value)});
+    for (auto it = m.texts.lower_bound(inside); it != m.texts.end() && starts_with(it->first, inside); ++it) {
+        if (!has_word(it->second.value) || is_title(m.name, it->first) || !is_shown(m, it->first, clip)) continue;
+        // A guild's card: "MEMBERS:" and "49" are two fields of one clip, and belong together.
+        const bool heading = m.name == "ui_s_Guilds" && leaf(it->first) == "labelText", figure = m.name == "ui_s_Guilds" && leaf(it->first) == "numText";
+        const auto other = heading || figure ? m.texts.find(parent(it->first) + (heading ? ".numText" : ".labelText")) : m.texts.end();
+        const bool pair = other != m.texts.end() && has_word(other->second.value);
+        if (heading && pair) continue;  // said with its figure
+        found.push_back({it->second.order, pair ? other->second.value + L" " + it->second.value : with_meaning(m.texts, it->first, it->second.value)});
+    }
     std::sort(found.begin(), found.end());
     std::stable_partition(found.begin(), found.end(), [](const auto& part) { return part.second.compare(0, 6, L"level ") != 0; });  // the name first
     std::vector<std::wstring> out;
@@ -410,6 +417,10 @@ std::wstring Reader::position_of(const Movie& m, const std::string& clip) const 
     if (used.empty() && text_of_cursor(m.name)) return {};
     for (const char* rows : {"PlayerListGridSelectElement.Cell_#", "RoomListGridSelectElement.Cell_#", "leaderboard.cells.cell#"})
         if (has_fragment(clip, rows)) return {};  // nine or ten rows of a longer list
+    // Hero card: the cursor stays on the first cell and the list moves under it; how long it is, is not shown.
+    if (m.name == "ui_k_KombatKard")
+        for (const char* rows : {"BackgroundSelectInterface.Cell_#", "IconSelectInterface.Cell_#", "moduleList.moduleLineItem#"})
+            if (has_fragment(clip, rows)) return {};
     std::set<int> closed;
     if (used.empty())  // pictures only: skins, dyes
         for (auto it = m.labels.lower_bound(list); it != m.labels.end() && starts_with(it->first, list); ++it) {
@@ -975,7 +986,7 @@ void Reader::fight_label(Movie& m, const std::string& clip, const std::string& l
     if (m.name == "ui_i_HUD_Health" && leaf(clip) == "flawlessIndicator" && label == "redon") {  // the first of two life bars is gone
         const int side = clip.find("rightPlayer") != std::string::npos;
         m.last_bar[side] = true;
-        if (options_.fight_messages) say(side == me() ? L"Your last life bar" : L"Opponent's last life bar", false);
+        if (options_.fight_messages && !in_lesson()) say(side == me() ? L"Your last life bar" : L"Opponent's last life bar", false);
         return;
     }
     for (int side = 0; side < 2; ++side) {
@@ -988,6 +999,7 @@ void Reader::fight_label(Movie& m, const std::string& clip, const std::string& l
         }
     }
     if (m.name == "ui_i_HUD_Health" && leaf(clip) == "clashNotification" && is_shown_label(label) && options_.clashes) {
+        if (in_lesson()) return;
         const bool mine = (clip.find("rightPlayer") != std::string::npos) == (options_.player == 2);
         say(mine ? L"Clash ready" : L"Opponent clash ready", false);
         return;
