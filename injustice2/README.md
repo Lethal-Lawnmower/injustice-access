@@ -1,6 +1,6 @@
 # Injustice Access for Injustice 2
 
-**Not ready to use.** A first build exists, but it has not run in the game yet. There is no download.
+**Not ready to use.** A first build loads in the game and reads the title screen; nothing more is tested. There is no download.
 
 State: [docs/current-state.md](docs/current-state.md). How the game works: [docs/engine-findings.md](docs/engine-findings.md),
 [docs/screens.md](docs/screens.md).

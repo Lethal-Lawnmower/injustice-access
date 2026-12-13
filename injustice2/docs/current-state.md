@@ -1,13 +1,14 @@
 # Injustice 2: current state
 
-2026-12-12. **A first build exists. It has never run in the game.** Everything rests on static analysis and offline tests.
+2026-12-12. **A first build loads in the game and reads the title screen.** Everything after it still rests on static analysis and offline tests.
 
 ## Approvals
 
 - User, 2026-12-12: do the same early research and development as for Injustice 1 and carry over as much as possible.
   Reading the game's files, building and offline tests are allowed.
 - User, later on 2026-12-12: yes to installing the build into the game folder and setting the launch option. The user cannot test yet, so the
-  first run stays open. Still not allowed without asking: starting the game, any publication.
+  first run stays open. The user then asked for one start so
+  Steam could prepare its shaders. Still not allowed without asking: starting the game again, any publication.
 
 ## Installed here
 
@@ -34,14 +35,19 @@ To remove: delete both and clear the launch option.
 - `tests/run_site_test.sh`: all 17 hook sites match the installed program, and MinHook can hook each (file mapped, not run).
 - Load test under Proton in a throwaway prefix: DirectInput passes through, 64-bit Prism finds Orca, speech reaches a stand-in for Orca.
 
+## First start, 2026-12-12 17:09 (asked for by the user, for Steam's shaders; nobody played)
+
+Proton Experimental. The game accepts the stand-in `dinput8.dll`; Prism found Orca; all 17 hooks went in. Movies, texts and labels arrived with the
+expected names and paths, from the legal screen to the title. "PRESS ANY BUTTON" was sent to Orca. Game state 12, 0, then 2 while starting.
+
 ## Only the running game can tell
 
-1. Whether the events come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
+1. Whether the events after the title come as expected; the log in `InjusticeAccess/injustice-access.log` shows every text, label and call.
 2. The round state of a running fight, the health and meter scales, the game state number (logged as `fight ...`).
 3. Whether blocked attacks reach the damage function, and distances for "close" and "far" (they are Injustice 1's).
 4. Whether `SetHealth` is called while paused. If so, F2 wrongly says "Pause the fight first" there.
 5. Whether Select and F2 do something in the game already.
-6. Whether the game accepts the stand-in `dinput8.dll`. Online play has not been looked at.
+6. How it behaves in online play; not looked at.
 
 ## Next
 
