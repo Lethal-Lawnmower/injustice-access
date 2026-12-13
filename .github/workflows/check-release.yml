@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Installs a published Windows package the way the mod manager lays it out, scans it with
+# Microsoft Defender and compares the mod's greeting with what the real NVDA speaks.
+name: Check a release on Windows
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: 'Released version, such as 0.1.1', required: true }
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GAME: 'C:\Program Files (x86)\Steam\steamapps\common\InjusticeGodsAmongUs_UltimateEdition\DiscContentPCG'
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Install both published packages
+        shell: pwsh
+        run: |
+          gh release download "v$env:VERSION" -p "injustice-gods-among-us-$env:VERSION-windows.zip" -p "InjusticeAccess-$env:VERSION.zip"
+          Expand-Archive "injustice-gods-among-us-$env:VERSION-windows.zip" manager
+          Expand-Archive "InjusticeAccess-$env:VERSION.zip" hand
+          New-Item -ItemType Directory -Force $env:GAME | Out-Null
+          Copy-Item manager\files\DiscContentPCG\* $env:GAME -Recurse
+          Get-ChildItem $env:GAME -Recurse -File | Where-Object FullName -notmatch 'licenses' | Select-Object Length, FullName | Format-Table -AutoSize
+          foreach ($file in 'dinput8.dll', 'InjusticeAccess\prism.dll') {
+            $a = (Get-FileHash "$env:GAME\$file").Hash
+            $b = (Get-FileHash "hand\InjusticeAccess-$env:VERSION\Copy into game folder\$file").Hash
+            if ($a -ne $b) { throw "$file differs between the two packages" }
+          }
+      - name: Scan with Microsoft Defender
+        shell: pwsh
+        run: |
+          $scanner = Get-ChildItem 'C:\ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe', 'C:\Program Files\Windows Defender\MpCmdRun.exe' -ErrorAction SilentlyContinue | Select-Object -Last 1
+          if (-not $scanner) { Write-Host '::warning::Microsoft Defender is not here; not scanned'; exit 0 }
+          & $scanner.FullName -SignatureUpdate | Select-Object -Last 2
+          & $scanner.FullName -Scan -ScanType 3 -File $env:GAME -DisableRemediation
+          Write-Host "Defender result: $LASTEXITCODE"
+          if ($LASTEXITCODE -eq 2) { exit 1 }
+          exit 0
+      - name: Build the stand-in for the game
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do set VS=%%i
+          call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" amd64_x86 || exit /b 1
+          cl /nologo /std:c++20 /EHsc /DUNICODE /D_UNICODE injustice1\tests\load_test.cpp /Fe:load_test.exe || exit /b 1
+          copy load_test.exe "%GAME%\" || exit /b 1
+      - name: Without a screen reader
+        shell: pwsh
+        run: |
+          Push-Location $env:GAME; .\load_test.exe; $code = $LASTEXITCODE
+          Get-Content InjusticeAccess\injustice-access.log
+          if ($code -ne 0) { exit 1 }
+      - name: With NVDA
+        shell: pwsh
+        run: |
+          $version = '2026.3.2'
+          Invoke-WebRequest "https://github.com/nvaccess/nvda/releases/download/release-$version/nvda_$version.exe" -OutFile nvda-setup.exe
+          if ((Get-FileHash nvda-setup.exe).Hash -ne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e') { throw 'unexpected NVDA file' }
+          $setup = Start-Process .\nvda-setup.exe -ArgumentList '--create-portable-silent', "--portable-path=$PWD\nvda", '--minimal' -PassThru
+          if (-not $setup.WaitForExit(180000)) { Write-Host 'NVDA setup is still running' }
+          Start-Process .\nvda\nvda.exe -ArgumentList '--minimal', '--disable-addons', '--log-level=12', "--log-file=$PWD\nvda.log"
+          Start-Sleep 25
+          Push-Location $env:GAME; .\load_test.exe; $code = $LASTEXITCODE
+          $log = Get-Content InjusticeAccess\injustice-access.log; $log
+          Pop-Location
+          Start-Sleep 5
+          $heard = Select-String -Path nvda.log -Pattern 'Injustice Access'
+          Write-Host "NVDA spoke the mod's lines: $($heard.Count)"
+          if ($code -ne 0 -or -not ($log -match 'using backend NVDA') -or -not $heard) { exit 1 }
