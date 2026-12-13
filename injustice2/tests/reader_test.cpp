@@ -330,6 +330,8 @@ int main() {
         g.label(gimmick + "iconVis.icon1", "Hestia");
         g.label(gimmick + "iconVis.icon1", "HestiaOut");
         expect("blessing", {L"Opponent: Hestia on", L"Opponent: Hestia over"});
+        for (const char* label : {"Demeter", "DemeterOut"}) for (const char* icon : {"iconVis.icon1", "iconVis.icon2"}) g.label(gimmick + icon, label);
+        expect("one blessing on two icons", {L"Opponent: Demeter on", L"Opponent: Demeter over"});
         fight("ui_i_GM_Batman", "ui_i_GM_Deadshot");
         g.use(2, "ui_i_GM_Batman");
         const std::string bat = "gimmickVis.clashVis.batGimmick.batMeter";

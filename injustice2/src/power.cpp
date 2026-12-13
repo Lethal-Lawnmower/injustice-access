@@ -85,9 +85,20 @@ std::wstring PowerDisplay::own(const std::string& movie, const std::string& clip
     if (movie == "ui_i_GM_WonderWoman" || movie == "ui_i_GM_Hellboy") {
         static const std::vector<const char*> kKinds = {"hermes", "athena", "hestia", "artemis", "demeter", "offense", "defense", "regen", "resurrect"};
         if (starts_with(name, "icon") && name != "icontype") {
-            if (is_one_of(l, kKinds)) { switched_ = true; state_[number_in(name)] = On; return capital(l) + L" on"; }
+            // The same one can stand on two icons, which change together: say it once.
+            if (is_one_of(l, kKinds)) {
+                state_[number_in(name)] = On;
+                if (std::string& active = kinds_[l]; active == "on") return {}; else active = "on";
+                switched_ = true;
+                return capital(l) + L" on";
+            }
             for (const char* kind : kKinds)
-                if (l == std::string(kind) + "out") { switched_ = true; state_[number_in(name)] = Filling; return capital(kind) + L" over"; }
+                if (l == std::string(kind) + "out") {
+                    state_[number_in(name)] = Filling;
+                    if (std::string& active = kinds_[kind]; active == "over") return {}; else active = "over";
+                    switched_ = true;
+                    return capital(kind) + L" over";
+                }
         }
     }
     if ((movie == "ui_i_GM_SubZero" && name == "icon") || (movie == "ui_i_GM_DamianWayne" && is_one_of(l, {"switchsword", "switchstaff"}))) {

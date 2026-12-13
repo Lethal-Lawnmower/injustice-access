@@ -141,7 +141,7 @@ Open: match options were not opened; clash tips on the loading screen are not re
 
 ## Third session in the running game, 2026-12-12 from 19:16 (user; "Check the logs.")
 
-Gear pages, Vault (counts and locks of the mother boxes), The Multiverse, the tutorial tower: two fights, both won, with rewards. The game was still running when the log was read.
+Gear pages, Vault (counts and locks of the mother boxes), The Multiverse, the tutorial tower: three fights, all won, with rewards. The game was still running when the log was read.
 
 Confirmed in the log: combos on the right side, "last life bar" for both fighters, gear and level wording, "Winner".
 
@@ -152,6 +152,7 @@ Faults found and fixed (replayed from the log, 17 hook sites pass, installed, **
 - Tower ladder: "1 of 22" is now "AQUAMAN, OPPONENT 1, 1 of 4". The step that the game animates after a fight is silent.
 - The gear fighter list spoke while still closed, on opening the Vault or gear pages. It now speaks when it opens.
 - Fighter names were masked as account names in the log. Texts that also stand in ordinary fields stay readable. Speech was never affected.
+- Wonder Woman: a blessing that stands on two icons was said twice (third fight, also won); now once.
 
 Not certain: whether the details of an event are too long now that they are complete.
 
