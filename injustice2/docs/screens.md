@@ -29,7 +29,7 @@ Exceptions:
 | loadouts (`CAPSelect`, `AILoadout`) | `Selected` on `Cell_N.backing` is the cursor |
 | `ui_s_TowersProgression` | `ladderCells.Cell_N.playerCell`: `SelectedTop`, `TopToSelected`, ... |
 | `ui_ps_SkinSelect` | pictures; the name of the shader or turtle under the cursor is in `skinSelect_PN` / `turtleSelect_PN.panelHeader.headerText` |
-| `ui_s_CAPCustomization` | shaders are pictures; the name is in `Dyes.dyeHeader.dyeName` |
+| `ui_s_CAPCustomization` | shaders are pictures; the name is in `Dyes.dyeHeader.dyeName`. `calloutVis.callouts.callout_N` names the part of the body for `Sections.grid.Cell_N`, 0 to 4; 5 and 6 abilities, 7 shader, 8 augment |
 
 The lobby follows the rule: `PlayerListGridSelectElement.Cell_N` gets `GainFocus` (0xA805C0). `SnapCellFocus` and `ChangeCellFocus` only move the
 rows apart. The list scrolls under nine rows, so no "3 of 9" is said; new names in the focused row make it read again.

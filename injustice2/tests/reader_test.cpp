@@ -543,6 +543,17 @@ int main() {
         g.wait(2000);
         expect("move list: kind first, whole length", {L"! BASIC ATTACKS, 1 of 2, Move 1, 1 of 31"});
     }
+    {
+        Game g;
+        g.open(1, "ui_s_CAPCustomization");
+        const std::string grid = "BaseScreen.customizeMain.Sections.grid.Cell_";
+        for (const char* clip : {"", "BaseScreen", "BaseScreen.customizeMain", "BaseScreen.customizeMain.Sections"}) g.label(clip, "BuildOn");
+        g.text("calloutVis.callouts.callout_4.calloutText.Text", L"Utility Belt");
+        g.text(grid + "4.FocusElement.gearName.Text", L"Gotham Defender's Belt");
+        g.text(grid + "7.FocusElement.gearName.Text", L"The Gotham Knight");
+        for (const char* cell : {"4", "7"}) { g.label(grid + cell + ".FocusElement", "BuildOn"); g.label(grid + cell, "GainFocus"); g.wait(1000); g.label(grid + cell, "LoseFocus"); }
+        expect("gear: the part of the body first", {L"! Utility Belt, Gotham Defender's Belt, 1 of 2", L"! Shader, The Gotham Knight, 2 of 2"});
+    }
     {   // online as player 2; as logged 2026-12-13
         Game g;
         Reader::Options second;

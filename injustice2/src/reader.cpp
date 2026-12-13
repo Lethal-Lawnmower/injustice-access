@@ -785,6 +785,15 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
     for (const std::string& clip : recheck) mark_groups(m, clip, true, now);
 }
 
+// What a place in the list of worn gear is for. The game writes it beside the character, "Head" or "Utility Belt".
+std::wstring Reader::gear_slot(const Movie& m, const std::string& item) const {
+    const std::string grid = "BaseScreen.customizeMain.Sections.grid.Cell_";
+    if (m.name != "ui_s_CAPCustomization" || !starts_with(item, grid) || item.size() != grid.size() + 1) return {};
+    if (item.back() == '7') return L"Shader";  // no text there; the cards of these pieces say "BATMAN SHADER"
+    const auto text = m.texts.find("calloutVis.callouts.callout_" + item.substr(grid.size()) + ".calloutText.Text");
+    return text != m.texts.end() && has_word(text->second.value) ? text->second.value : std::wstring();
+}
+
 // "MATCH FOUND": who it is, as far as the page tells. Once for each opponent.
 std::wstring Reader::opponent_found(Movie& m) const {
     const auto value = [&](const char* path) { const auto text = m.texts.find(path); return text != m.texts.end() && has_word(text->second.value) ? text->second.value : std::wstring(); };
@@ -868,6 +877,7 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
             line.insert(line.end(), own.begin(), own.end());
             line.insert(line.end(), others.begin(), others.end());
         }
+        if (const std::wstring slot = gear_slot(m, item); !slot.empty() && !line.empty()) line.insert(line.begin(), slot);
         // Without a text there is only the place; which item it is comes from the card beside it, if any.
         const std::wstring position = position_of(m, item);
         const std::vector<std::wstring> states = states_of(m, item);

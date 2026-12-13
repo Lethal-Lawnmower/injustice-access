@@ -85,6 +85,7 @@ private:
     bool is_gear_card(const Movie& m, const std::string& card) const;
     void say_cards(Movie& m, uint32_t now);
     std::wstring opponent_found(Movie& m) const;
+    std::wstring gear_slot(const Movie& m, const std::string& item) const;
     std::vector<std::wstring> texts_under(const Movie& movie, const std::string& clip) const;
     std::vector<std::wstring> states_of(const Movie& movie, const std::string& clip) const;
     // Texts that belong to the item but stand elsewhere on the screen. `before`: spoken ahead of its own texts.

@@ -226,6 +226,10 @@ mod was set to player 1, so in that match everything "yours" was the opponent's:
 - "MATCH FOUND" now ends with the opponent's level, the figures of the page, ping, and Wi-Fi or LAN. The opponent's rewards start with "Opponent:".
 - Putting on gear said "6" (the level); now "Trained LW 2009 Precision Armor, equipped".
 
+- Gear list (user, same day: "announce what part of the body you're customizing? Head, stuff like that. And then the skin"): each place starts with the game's own
+  label beside the character, "Head", "Torso", "Arms", "Legs", "Utility Belt" (the fifth differs by fighter). The eighth has no label there; it is called "Shader", as on
+  the gear cards. Replayed from two logs, not yet heard.
+
 **Not yet confirmed in a match**: that the slots are filled as expected, online and against the computer. The log line `sides:` shows them.
 
 ## Only the running game can tell
