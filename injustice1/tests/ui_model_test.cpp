@@ -24,8 +24,8 @@ int main() {
     m.tick(80); expect({L"Item 1, 1 of 5"}, "first focus speaks only the item when the screen was just filled");
     m.label_played(1, nav + "1.Spacer", "LoseFocus", 1000); m.label_played(1, nav + "2.Spacer", "GainFocus", 1000);
     m.text_set(1, "_root.Desc.text", L"About <b>two</b>", 1010); m.tick(1100);
-    expect({L"Item 2, 2 of 5, About two"}, "focus change speaks item and updated description");
-    m.speech_button(true, 1200); m.speech_button(false, 1250); expect({L"Item 2, 2 of 5, About two"}, "speech button repeats in a menu");
+    expect({L"Item 2, About two, 2 of 5"}, "focus change speaks item and updated description");
+    m.speech_button(true, 1200); m.speech_button(false, 1250); expect({L"Item 2, About two, 2 of 5"}, "speech button repeats in a menu");
     m.label_played(1, nav + "2.Spacer", "LoseFocus", 2000); m.label_played(1, nav + "3.Spacer", "GainFocus", 2000);
     m.label_played(1, nav + "3.Spacer", "LoseFocus", 2030); m.label_played(1, nav + "4.Spacer", "GainFocus", 2030);
     m.tick(2100); expect({L"Item 4, 4 of 5"}, "fast scrolling drops stale items");

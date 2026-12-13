@@ -659,11 +659,13 @@ void UiModel::announce_focus(Movie& movie, uint32_t since, uint32_t now) {
     const std::string panel = side_panel(movie.focus);
     if (!panel.empty() && panel != movie.panel) movie.context = joined(texts_under(movie, panel + ".Title"));
     movie.panel = panel;
-    const std::wstring position = panel.empty() ? menu_position(movie.texts, movie.focus) : panel_position(movie.labels, movie.focus), cell_position = grid_position(movie.labels, movie.focus);
+    std::wstring position = panel.empty() ? menu_position(movie.texts, movie.focus) : panel_position(movie.labels, movie.focus);
+    const std::wstring cell_position = grid_position(movie.labels, movie.focus);
     if (!position.empty() && has_text) {
         parts.insert(parts.end(), states.begin(), states.end());
         states.clear();
-        parts.push_back(position);
+    } else {
+        position.clear();
     }
 
     // Text elsewhere on the screen that this focus change updated, such as a
@@ -707,13 +709,15 @@ void UiModel::announce_focus(Movie& movie, uint32_t since, uint32_t now) {
                 detail = take_group(movie, i);
             }
             // The mission text names the number itself.
-            if (movie.name == "ui_s_ScenarioMode" && has_text && detail.size() > 2) parts.clear();
+            if (movie.name == "ui_s_ScenarioMode" && has_text && detail.size() > 2) { parts.clear(); position.clear(); }
             for (const std::wstring& text : detail) add_part(parts, text);
         }
     // Pictures: "locked" is left out where the text says it too.
     const bool says_locked = std::any_of(parts.begin(), parts.end(), [](const std::wstring& part) { return part.compare(0, 6, L"LOCKED") == 0; });
     if (says_locked) std::erase(states, std::wstring(L"locked"));
     parts.insert(has_text ? parts.begin() + 1 : parts.begin(), states.begin(), states.end());
+    // One line of speech: item, description, position.
+    if (!parts.empty() && !position.empty()) parts.push_back(position);
     if (!parts.empty() && !cell_position.empty()) parts.push_back(cell_position);
     if (const std::wstring section = new_section(movie); !section.empty()) titles.insert(titles.begin(), section);
     // A panel that just opened: its title comes before the item.

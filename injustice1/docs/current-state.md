@@ -2,20 +2,29 @@
 
 Updated 2026-12-13.
 
+## Release 0.1.2, 2026-12-13
+
+Approval: the user, 2026-12-13, "Yeah, go ahead and do that." to: check the one-line speech rule, fix what is found, then release 0.1.2 on GitHub and
+in the manager's beta channel. Later releases need a new yes.
+
+The rule (item, description and position in one speech call, position last; from another developer, see `../../injustice2/docs/current-state.md`):
+everything already was one call, but a description followed the position. Now "MYSTERY, Each match grants a mystery buff..., 7 of 20"
+(`UiModel::announce_focus`). Replay of 14 logs: only this order changed. Released with it: the coverage sweep and the story minigames below. None of it was heard in the game.
+
 ## Coverage sweep, 2026-12-13 (user: "do a heavy sweep like we did with Injustice 2")
 
 Every text field of every interface movie compared with the mod: [coverage.md](coverage.md). New: legal lines, account pages and
 terms, pop-up titles, counters, clock, lives and prompts of the tutorial and S.T.A.R. Labs, hits in practice, boosts, most online texts.
 New files: `src/widgets.cpp`, `src/labels.h`, and `src/paged_document.*`, which Injustice 2 now uses too for its licence text. Model tests
 of both games, replay of 14 logs (only wanted additions), both builds, load test and Injustice 2 site test pass.
-**Not heard in the game, not released.** Next: the user's yes for a release, then the list "To check in the game" there.
+**Not heard in the game, released as 0.1.2.** Next: the list "To check in the game" there.
 
 ## Story minigames, 2026-12-13 (user: "Do a heavy pass on story mode QTE events")
 
 All seven worked out from the files: `story-minigames.md`. Fixed in the source: silent first minigame, repeated buttons,
 whole card row, mash prompts, misses. Model tests, replay of the old logs (unchanged output), build and silent load test pass.
-**Not heard in the game, not released.** Grundy's aiming game stays inaccessible. Next: the user decides about the options
-proposed there and about a release; then a story run with the log.
+**Not heard in the game, released as 0.1.2.** Grundy's aiming game stays inaccessible. Next: the user decides about the options
+proposed there; then a story run with the log.
 
 ## Summary
 
