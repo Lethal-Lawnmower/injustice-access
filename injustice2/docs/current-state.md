@@ -29,6 +29,9 @@ notes, the benchmark question and result. No crash. Combo lessons, practice and 
 
 ## Installed here
 
+**Removed on 2026-12-13** (user: "Yeah, remove the mod so I can test it from the manager."): files deleted, launch option cleared with Steam closed. Only
+`InjusticeAccess/injustice-access.ini` stays, so the settings are kept. Testing goes through the mod manager from now on. What was installed before:
+
 `dinput8.dll` and `InjusticeAccess` are in `Binaries/Retail` (new files only). The Steam launch option is
 set (2026-12-12, with Steam closed at the user's word; a backup of the settings file lies beside it). It is:
 `sh "GAME FOLDER/Binaries/Retail/InjusticeAccess/injustice2-access-proton.sh" %command%`
