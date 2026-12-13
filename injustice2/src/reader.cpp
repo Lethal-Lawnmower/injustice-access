@@ -1183,8 +1183,9 @@ std::wstring Reader::spoken_tokens(const std::wstring& raw) const {
         const auto shown = tokens_.find(token);
         if (shown == tokens_.end()) return button_name(token);
         // "Towards" became an arrow for the side the fighter stood on at that moment; the word stays right.
-        const bool towards = shown->second.compare(0, 7, L"Towards") == 0, away = shown->second.compare(0, 4, L"Away") == 0;
-        return button_name((towards && token.find(L"Towards") != std::wstring::npos) || (away && token.find(L"Away") != std::wstring::npos) ? token : shown->second);
+        // "Away" is drawn with the same arrows: it becomes "TowardsRight" on the left side.
+        const auto direction = [](const std::wstring& name) { return name.compare(0, 7, L"Towards") == 0 || name.compare(0, 4, L"Away") == 0; };
+        return button_name(direction(token) && direction(shown->second) ? token : shown->second);
     });
 }
 

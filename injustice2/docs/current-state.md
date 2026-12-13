@@ -19,6 +19,14 @@ Packed with `tools/make_release.py`, three zips: by hand, Windows and Proton for
 built with Microsoft's tools on GitHub, because the one used here so far only knows Orca. With it the mod loaded and spoke through NVDA on GitHub's Windows, and through the stand-in
 for Orca under Proton 11 and Experimental. Not tried: the game on Windows, and an installation through the manager.
 
+## Tutorial and move list heard in the game, 2026-12-13 10:13 to 10:23 (user, build of 0.1.0)
+
+By the log: the learn hub, the first lesson (instruction, five tasks, each "complete, 2 of 5"), move highlights, three pages of the move list with all properties, variants and their
+notes, the benchmark question and result. No crash. Combo lessons, practice and the licence are still unseen.
+
+- Wrong in 0.1.0: `[Away]` was spoken as "Left". The game turns it into `[TowardsRight]` (left side) or `[TowardsLeft]` (right side), not into an `Away...` token as assumed. Fixed after
+  the release: always "Away". The log confirms the arrows: on the left side `[Towards]` is TowardsLeft, drawn to the right.
+
 ## Installed here
 
 `dinput8.dll` and `InjusticeAccess` are in `Binaries/Retail` (new files only). The Steam launch option is

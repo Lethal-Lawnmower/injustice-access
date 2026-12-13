@@ -558,6 +558,7 @@ int main() {
     {
         Game g;
         g.reader.token_learned(L"Towards", L"TowardsLeft");
+        g.reader.token_learned(L"Away", L"TowardsRight");
         g.open(1, "ui_i_Tutorial");
         const auto lesson = [&] {
             g.text("topMessage.title.text", L"ATTACK STRING");
@@ -581,11 +582,11 @@ int main() {
         g.label("topMessage.SlideOutMoreInfo", "BuildOn");
         g.wait(600);
         expect("lesson: extra hint", {L"Hold away to block."});
-        for (int i = 0; i < 3; ++i) { const std::string q = "questTracker.questCount.quest" + std::to_string(i); g.text(q + ".summary.color.Text", i == 0 ? L"Step" : i == 1 ? L"Dash" : L"Jump"); g.label(q + ".summary", "Incomplete"); g.label(q, "BuildOn"); }
+        for (int i = 0; i < 3; ++i) { const std::string q = "questTracker.questCount.quest" + std::to_string(i); g.text(q + ".summary.color.Text", i == 0 ? L"[Away] Step" : i == 1 ? L"Dash" : L"Jump"); g.label(q + ".summary", "Incomplete"); g.label(q, "BuildOn"); }
         g.label("questTracker.questCount", "Quests3");
         g.label("questTracker", "BuildOn");
         g.wait(600);
-        expect("lesson: tasks", {L"Step, not complete, Dash, not complete, Jump, not complete"});
+        expect("lesson: tasks", {L"Away Step, not complete, Dash, not complete, Jump, not complete"});
         g.label("questTracker.questCount.quest1.summary", "Complete");
         g.wait(600);
         expect("lesson: a task is done", {L"Dash, complete, 1 of 3"});
