@@ -8,13 +8,13 @@
 1. "it says the slot, but not what you already have in there" (customize). It can mean the loadouts or the places for gear; both changed:
    a loadout is followed by "Equipped: ..." with the names the page shows; an ability slot with nothing in it says "Ability, empty".
    Gear places emptied by the game also say "empty"; that case is not in any log. Tests and replay of all session logs pass:
-   only these lines are new. **Not heard in the game, not released.**
+   only these lines are new. **Not heard in the game, released as 0.1.3.**
 2. "the menu items are being interrupted by 6 of 10, 7 of 10". Not reproduced: in our logs the main menu was already one line. But many pages
    spoke item and position first and the description as a second line. Advice of another developer, passed on by the user the same day:
    item, description and position always in one call. Now the rule for every page (`Reader::add_details`): "OPTIONS, Adjust Game Settings, 4 of 10",
    "BLOOM, HIGH, Feature explanation: ..., 4 of 13". Replay of all session logs: no word lost, only order and joining changed.
    Still lines of their own: page headings, button hints, daily challenges, frame data (waits on purpose), and text the game writes late.
-   **Not heard in the game, not released; whether it cures the tester's problem is open.** Still wanted: their log, screen reader, mod version.
+   **Not heard in the game, released as 0.1.3; whether it cures the tester's problem is open.** Still wanted: their log, screen reader, mod version.
 
 ## Approvals
 
@@ -54,13 +54,19 @@ tries the guild page.
 `injustice2-v0.1.2` on GitHub and in the beta channel: guild cards, tutorial checklists, hero card positions, quieter tutorials, the Default button. Downloads checked against the catalog's
 checksums. Next: the user updates through the manager; what happens when typing a guild name is still to be found out.
 
+## Release 0.1.3, 2026-12-13
+
+`injustice2-v0.1.3` on GitHub and in the beta channel: one line of speech for item, description and position; what a loadout holds; empty ability slots; quieter Red Hood; health between
+the life bars; stray "@"; story choices. Downloads checked against the catalog's checksums. Next: the Windows tester, told by the user, says whether the menus are still interrupted;
+if so, their log, screen reader and version are needed.
+
 ## Online matches as player 2, 2026-12-13 11:38 to 12:05 (user, 0.1.2: "Got multiple good matches.")
 
 Eight player matches against one opponent, after two fights against Black Adam. No crash. For the first time the user was player 2 online ("slots 8 9, here 0 1, own side 2"), with the
 side on Automatic: own fighter, hits, health, rewards and "You" were on the right side all the time. Search, match found, accept, rematch, rewards, new gear and "Your opponent has left
 the game" were all read.
 
-Fixed after 0.1.2, in the source only (reader tests, replay, build and 17 hook sites pass; not heard in the game, not released):
+Fixed after 0.1.2, in the source only (reader tests, replay, build and 17 hook sites pass; not heard in the game; released as 0.1.3):
 
 - Red Hood's power is a quick move (median 0.4 s) and gave 160 times "Opponent: Power on", "Opponent: Power over". An opponent's is now said only when it lasts a second; 22 are left in the replay.
 - The speech button between the two life bars said "You 0 percent of the last bar", as if the fight was lost. Now "Your first bar is empty".
@@ -72,7 +78,7 @@ The typing test below was not made yet; Steam was still in Big Picture.
 ## Story choices, 2026-12-13 (user: "Do a heavy pass on story mode QTE events")
 
 The choice between two fighters is the only timed event in the story; it cannot fail ("Story" in engine-findings.md). Changed in the source: names before the prompt, and "X, chosen".
-Reader tests, build and 17 hook sites pass; not heard in the game, not released. The real minigames are in Injustice 1 (`injustice1/docs/story-minigames.md`).
+Reader tests, build and 17 hook sites pass; not heard in the game; released as 0.1.3. The real minigames are in Injustice 1 (`injustice1/docs/story-minigames.md`).
 
 ## Typing a guild name, 2026-12-13 11:26 (user, 0.1.2: "I can't type in the thing.")
 
