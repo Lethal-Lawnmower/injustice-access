@@ -971,6 +971,24 @@ int main() {
         expect("guild: boxes to fill in", {L"! GUILD NAME, empty, 1 of 2", L"! Night Owls", L"! GUILD TAG, empty, 2 of 2"});
         if (is_typed("_root." + cell + "0.FocusElement.inputField.titleText") || !is_typed("chat.FocusElement.inputBox.inputText") || !is_guild_entry("_root." + cell + "0.FocusElement.inputField.fieldText")) { ++failed; std::puts("FAIL guild: what is private"); }
     }
+    {   // reported by a tester, 2026-12-14; the look of the time is assumed
+        Game g;
+        g.open(1, "ui_s_Guilds");
+        const std::string box = "baseScreen.guildPage.mainPage.challenges.challenges.challengeBox";
+        for (const char* clip : {"", "baseScreen", "baseScreen.guildPage", "baseScreen.guildPage.mainPage"}) g.label(clip, "BuildOn");
+        const auto seconds = [&](int left) { for (int i = 0; i < 2; ++i) g.text(box + std::to_string(i) + ".challengeTimeRemaining", (L"5:00:" + std::to_wstring(left)).c_str()); };
+        for (int i = 0; i < 2; ++i) { g.text(box + std::to_string(i) + ".challengeTitle", i ? L"Second" : L"First"); g.text(box + std::to_string(i) + ".numberAchieved", L"1/9"); }
+        seconds(40);
+        g.wait(1000);
+        expect("guild challenges: with the time left", {L"First, 1/9, 5:00:40, Second, 1/9, 5:00:40"});
+        for (int left = 39; left > 30; --left) { seconds(left); g.wait(1000); }
+        expect("guild challenges: the time does not count aloud", {});
+        g.text(box + "1.numberAchieved", L"2/9");
+        g.wait(1000);
+        expect("guild challenges: progress", {L"2/9"});
+        g.reader.read_screen();
+        expect("guild challenges: F3 has the time", {L"! First, 1/9, Second, 2/9, 5:00:31, 5:00:31"});
+    }
     {   // online as player 2; as logged 2026-12-13
         Game g;
         Reader::Options second;

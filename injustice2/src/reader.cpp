@@ -765,6 +765,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 if (before == text.value && (!cursor || path.find("titleBox") != std::string::npos)) continue;
                 if (!cursor && now - item_spoken_ < kRepeatMs && std::find(item_parts_.begin(), item_parts_.end(), text.value) != item_parts_.end()) { before = text.value; continue; }  // the item said so already
                 if (m.name == "ui_c_MsgBox" && !typing_ && differs_only_in_numbers(before, text.value)) { before = text.value; continue; }
+                // The time left for a guild challenge counts down every second; it is said with the challenge, then only F3 reads it.
+                if (ends_with(path, ".challengeTimeRemaining") && !before.empty() && fresh.empty()) { before = text.value; continue; }
                 before = text.value;
                 if (match_option && path.find("switchModule_P") != std::string::npos) {
                     // Each option has its own button instead of a cursor, level with it at the side of the panel.

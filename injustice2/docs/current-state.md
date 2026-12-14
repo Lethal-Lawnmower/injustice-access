@@ -3,6 +3,13 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Guild page counts down aloud, 2026-12-14 (reported by the tester; built, not heard in the game, not released)
+
+"the guild page reads the timer in seconds by the way. so that needs fixing haha."
+The page writes the time left of both challenges (`challengeTimeRemaining`) again and again, and the mod said every new value. Now it is said with the challenge; after that only F3 reads it.
+No log of ours has the page of a guild with challenges: how the game writes the time is not known, and that this is what the tester meant is inferred.
+Checked: reader tests with sanitizers, replay of all logs.
+
 ## Tutorial texts cut off, and Select, 2026-12-14 (reported by the tester; tried by the user, released in 0.1.8)
 
 "the tooltips giving information get interupted with the okay button. also while you can hold select to repeat the combo or move when performing, that activates the ai demonstration"
