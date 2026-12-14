@@ -14,7 +14,7 @@ User: "Could we bind the tutorial help stages and text to the right stick? And t
   Only while `ui_i_Tutorial` is open. The stick is not kept from the game: none of its lessons names it, and by the controller page nothing in a fight is on it.
 
 Checked: reader tests with sanitizers; replay of all logs: only "OK" and the new hint changed; 18 hook sites. In the game (user, log of 2026-12-14, first lesson): text, "A OK", the hint, every piece and
-the click. Pushing the stick down never counted as "Hold Duck", so it does not move the fighter. Not yet: the combo lessons of the fighters, and Select with "View Demo".
+the click. Pushing the stick down never counted as "Hold Duck", so it does not move the fighter. Not yet: the combo lessons of the fighters, and Select with "View Demo". Released 2026-12-14 as `injustice2-v0.1.8` and in the beta channel; downloads match the built files and the catalog.
 
 ## Another accessibility mod on the same PC, 2026-12-14 (user: "build the warn and the remover, as long as it's easy for them to do"; released in 0.1.7)
 
