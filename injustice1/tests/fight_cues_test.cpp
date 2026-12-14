@@ -73,7 +73,7 @@ int main() {
     const int kinds[] = {0, 1, 2, 3, 2, 1, 5, 5, 5, 4, 4, 4, 4, 4, 4};
     for (int i = 0; i < 15; ++i) check(static_cast<int>(attack_kind(i)) == kinds[i], "attack kind as in the game's own table");
     check(attack_kind(15) == AttackKind::Unknown, "other kinds are unknown");
-    for (int cue = 0; cue <= static_cast<int>(Cue::Unblockable); ++cue) {
+    for (int cue = 0; cue <= static_cast<int>(Cue::ArenaObject); ++cue) {
         const std::vector<float> tone = make_tone(static_cast<Cue>(cue), -0.8f, 1, 1);
         float left = 0, right = 0;
         for (size_t i = 0; i + 1 < tone.size(); i += 2) { left = std::max(left, std::fabs(tone[i])); right = std::max(right, std::fabs(tone[i + 1])); }

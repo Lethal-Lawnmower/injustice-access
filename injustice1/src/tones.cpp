@@ -23,6 +23,8 @@ const std::vector<Note>& notes(Cue cue) {
     static const std::vector<Note> kOverhead = {{1700, 350, 0, 190, 0.1f, 0.7f}};
     static const std::vector<Note> kThrow = {{420, 420, 0, 45, 0.6f, 0.7f}, {420, 420, 60, 45, 0.6f, 0.7f}, {420, 420, 120, 45, 0.6f, 0.7f}};
     static const std::vector<Note> kUnblockable = {{900, 900, 0, 220, 0.9f, 0.6f}, {955, 955, 0, 220, 0.9f, 0.6f}};
+    // Rises where the overhead falls, and ends in a high ping that no other cue has.
+    static const std::vector<Note> kArenaObject = {{400, 1300, 0, 110, 0.3f, 0.8f}, {2200, 2200, 115, 110, 0.1f, 0.6f}};
     switch (cue) {
         case Cue::Distance: return kDistance;
         case Cue::SideSwitch: return kSide;
@@ -33,6 +35,7 @@ const std::vector<Note>& notes(Cue cue) {
         case Cue::Low: return kLow;
         case Cue::Overhead: return kOverhead;
         case Cue::Throw: return kThrow;
+        case Cue::ArenaObject: return kArenaObject;
         case Cue::Unblockable: break;
     }
     return kUnblockable;

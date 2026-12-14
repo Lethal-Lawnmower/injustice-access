@@ -9,6 +9,7 @@
 
 #include <MinHook.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdarg>
 #include <cstdio>
@@ -20,6 +21,7 @@
 #include "audio.h"
 #include "crash_log.h"
 #include "fight_reader.h"
+#include "arena_prompt.h"
 #include "log.h"
 #include "memory.h"
 #include "reader.h"
@@ -58,6 +60,8 @@ Reader g_reader([](const std::wstring& text, bool interrupt) {
 });
 FightCues g_cues([](Cue cue, float pan, float volume, float pitch) { audio::play(make_tone(cue, pan, volume, pitch)); },
                  [](const std::wstring& text) { speech::say(to_utf8(text), false); });
+ArenaPrompt g_arena[2];  // left and right player
+int g_player = 1, g_arena_volume = 0;  // whose prompt is heard, and how loud in percent
 std::atomic<bool> g_in_front = true;  // another program in front: no fight sounds
 FightRead g_fight;  // what the last tick saw
 
@@ -100,6 +104,7 @@ void setting_changed(const MenuRow& row);
 
 // As in Injustice 1, but this game shows who plays which fighter, so that is the standard.
 // A key of its own: "Player" was saved by earlier builds without anybody choosing it.
+constexpr wchar_t kArenaVolume[] = L"ArenaObjectVolume";
 std::vector<MenuRow> settings_rows() {
     std::vector<MenuRow> rows = default_settings();
     for (MenuRow& row : rows) {
@@ -110,6 +115,11 @@ std::vector<MenuRow> settings_rows() {
         row.help = L"Automatic finds out which fighter is yours, also online. With two players on this computer, choose your own side here. "
                    L"Health, meter, clashes and all fight sounds follow it.";
     }
+    const auto at = std::find_if(rows.begin(), rows.end(), [](const MenuRow& row) { return row.key == L"DistanceVolume"; });
+    rows.insert(at, {MenuRow::Slider, L"Fight", kArenaVolume, L"Arena object sound",
+                     L"A quick rising sweep and a high ping when you can use a part of the arena.", 60, 60, {}});
+    for (MenuRow& row : rows)
+        if (is_listen_row(row)) row.choices.push_back(L"Arena object");
     rows.push_back({MenuRow::Toggle, L"Text", L"OwnTextBox", L"Type names in the game's own box",
                     L"For loadout and guild names. In Big Picture the game opens Steam's keyboard, which this mod cannot read. With this on it opens its own box instead: "
                     L"type on a computer keyboard and hear the name. Off brings Steam's keyboard back.", 0, 0, {}});
@@ -140,6 +150,9 @@ void apply_options() {
     g_reader.set_options(speech);
     g_reader.set_sides(automatic && g_my_side, automatic && g_my_side && g_sides.online());
     g_cues.set_options(cues);
+    g_player = player;
+    for (const MenuRow& row : g_menu.rows())
+        if (row.key == kArenaVolume) g_arena_volume = row.value;
 }
 
 void find_my_side() {
@@ -158,10 +171,11 @@ void find_my_side() {
 void setting_changed(const MenuRow& row) {
     apply_options();
     if (is_listen_row(row)) {
-        static constexpr Cue kOrder[] = {Cue::SideSwitch, Cue::OwnWall, Cue::OtherWall, Cue::High, Cue::Mid, Cue::Low, Cue::Overhead, Cue::Throw, Cue::Unblockable, Cue::Distance};
+        static constexpr Cue kOrder[] = {Cue::SideSwitch, Cue::OwnWall, Cue::OtherWall, Cue::High, Cue::Mid, Cue::Low, Cue::Overhead, Cue::Throw, Cue::Unblockable, Cue::Distance, Cue::ArenaObject};
         play_sample(kOrder[row.value - row.first], 60, 1100);  // after the name
     } else if (row.kind == MenuRow::Slider && row.value) {
-        play_sample(row.key == L"WallVolume" ? Cue::OwnWall : row.key == L"HitHeightVolume" ? Cue::Mid : row.key == L"DistanceVolume" ? Cue::Distance : Cue::SideSwitch, row.value, 0);
+        play_sample(row.key == L"WallVolume" ? Cue::OwnWall : row.key == L"HitHeightVolume" ? Cue::Mid : row.key == L"DistanceVolume" ? Cue::Distance
+                    : row.key == kArenaVolume ? Cue::ArenaObject : Cue::SideSwitch, row.value, 0);
     }
 }
 
@@ -252,6 +266,15 @@ void on_text(uintptr_t element, const wchar_t* value) {
     g_reader.text_set(at.movie, at.name, at.path, text, GetTickCount());
 }
 
+// The prompt does not tell where the object is, so the sound comes from the middle.
+void on_arena_prompt(int side, bool on) {
+    if (!g_arena[side].shown(on, GetTickCount()) || side != g_player - 1) return;
+    if (!g_fight.view.live || g_fight.view.scene || !g_in_front) return;
+    static int logged = 0;
+    if (++logged <= 400) log_write("arena object, sound %d%%", g_arena_volume);
+    if (g_arena_volume) play_sample(Cue::ArenaObject, g_arena_volume, 0);
+}
+
 void on_call(uintptr_t element, const std::string& method, const std::string& argument) {
     Place at;
     if (!find_place(element, at)) return lost_event("call");
@@ -268,6 +291,9 @@ void on_call(uintptr_t element, const std::string& method, const std::string& ar
     const bool frame = !argument.empty() && argument.find_first_not_of("0123456789") == std::string::npos;
     const bool in_fight = movie.compare(0, 5, "ui_i_") == 0;
     if (!(frame && in_fight) && !is_account_name(path) && is_new(at.movie, path, argument)) log_write("call  %s | %s (%s)", movie.c_str(), path.c_str(), argument.c_str());
+    if (method == "gotoAndPlay" && (argument == "BuildOn" || argument == "BuildOff"))
+        for (int side = 0; side < 2; ++side)
+            if (at.path.ends_with(side ? "HUDBase.interactableRight" : "HUDBase.interactableLeft")) on_arena_prompt(side, argument == "BuildOn");
     g_reader.function_called(at.movie, at.name, path, argument, GetTickCount());
 }
 

@@ -3,6 +3,14 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Sound for arena objects, 2026-12-14 (asked for by the tester, passed on by the user; built, not heard in the game, not released)
+
+"an audio cue that is distinct to let you know about stage interactables." When the game's Interact prompt appears for the player: a quick rising sweep and a high ping,
+from the middle, because the prompt does not tell where the object is. F2 menu: "Arena object sound", 60 percent at first, 0 is off; also under "Listen to a sound".
+A prompt that returns within 0.3 s counts as the same object (`src/arena_prompt.h`). Not heard during scenes. The log says "arena object, sound 60%".
+
+Checked: tests for the prompt rule and the tone, build without warnings.
+
 ## Third report from the Windows tester, 2026-12-14 (passed on by the user; built, not heard in the game, not released)
 
 1. Comparing new gear after a fight said only one piece. Confirmed in our log of 2026-12-12: only the worn one was spoken. Now in one line:

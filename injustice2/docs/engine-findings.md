@@ -183,6 +183,11 @@ played fights it was on only then (c04 or 2c04; c08 between the two life bars, 1
 Each fighter has two life bars. Health falls from 1 to 0, a contact with damage 100 ends the bar, then health is 1 again. The display marks it with `RedOn` on
 `flawlessIndicator`. `leftComboCounter` and `rightComboCounter` stand on the side of the fighter who is hit: `Start`, texts, `Finish`, then the texts once more.
 
+## Arena objects (2026-12-13, from session logs)
+
+`HUDBase.interactableLeft` and `Right` get `BuildOn` when the player's prompt appears and `BuildOff` when it goes (306 times on the left in all
+logs; half of them last under 0.6 s). Where the object stands is not in the prompt.
+
 ## Anti-cheat (2026-12-12)
 
 The game folder has no files or strings of EasyAntiCheat, BattlEye or another known anti-cheat. The program holds a list of names of overlays and tools, "Cheat

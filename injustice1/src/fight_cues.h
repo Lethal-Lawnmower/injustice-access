@@ -21,7 +21,7 @@ enum class AttackKind { High, Mid, Low, Overhead, Throw, Unblockable, Unknown };
 // The game's own numbering; see "Attack kind" in docs/engine-findings.md.
 AttackKind attack_kind(uint32_t game_kind);
 
-enum class Cue { Distance, SideSwitch, OwnWall, OtherWall, High, Mid, Low, Overhead, Throw, Unblockable };
+enum class Cue { Distance, SideSwitch, OwnWall, OtherWall, High, Mid, Low, Overhead, Throw, Unblockable, ArenaObject };
 
 class FightCues {
 public:
