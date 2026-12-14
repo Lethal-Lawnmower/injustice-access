@@ -6,6 +6,8 @@ are written from the game's files and have not been tried in the game. One crash
 State: [docs/current-state.md](docs/current-state.md). How the game works: [docs/engine-findings.md](docs/engine-findings.md),
 [docs/screens.md](docs/screens.md).
 
+In tutorials, right stick up and down go through the text piece by piece, and right stick click (or F3) reads all of it.
+
 Outside fights, left stick click or F4 says how many credits, source crystals, regen tokens and guild credits you have.
 
 On Windows, if another accessibility mod for this game was installed before, "Remove Other Mod" from the releases page turns it off. It asks first and deletes no files.

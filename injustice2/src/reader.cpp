@@ -1276,7 +1276,7 @@ void Reader::tick(uint32_t now) {
 void Reader::speech_button(bool down, uint32_t now) {
     if (down == button_down_) return;
     button_down_ = down;
-    if (down) { button_since_ = now; button_used_ = false; return; }
+    if (down) { button_since_ = now; button_used_ = lesson_uses_select(); return; }  // the game shows its demonstration
     if (button_used_) return;
     const std::wstring status = is_fighting() ? fight_status() : L"";
     if (status.empty()) return repeat();
@@ -1284,7 +1284,7 @@ void Reader::speech_button(bool down, uint32_t now) {
 }
 
 void Reader::read_screen() {
-    if (read_document()) return;
+    if (read_document() || (!lesson_parts().empty() && lesson_command(LessonMove::All))) return;
     const auto m = movies_.find(last_focus_movie_);
     if (is_fighting())
         if (const auto moves = tagged_moves(); !moves.empty()) return say(L"Tagged moves: " + joined(moves), true);

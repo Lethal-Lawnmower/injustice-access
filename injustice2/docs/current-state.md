@@ -3,6 +3,18 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Tutorial texts cut off, and Select, 2026-12-14 (reported by the tester; built, not heard in the game, not released)
+
+"the tooltips giving information get interupted with the okay button. also while you can hold select to repeat the combo or move when performing, that activates the ai demonstration"
+User: "Could we bind the tutorial help stages and text to the right stick? And then right stick click in to repeat the entire screen, maybe? Well, the entire tutorial text?"
+
+- The log of 2026-12-13 has it in every lesson: the text, 1.2 seconds later "[A] OK" as a new instruction, which interrupted. The button is now queued behind the text.
+- While the line "[Select] View Demo" is shown the mod leaves Select alone, pressed or held. Elsewhere it works as before.
+- Right stick up and down: text, task, count, tip, tasks, steps of the combo, buttons, each with its place ("0 / 3, 2 of 3"). Right stick click, or F3: all of it. Said once after the first text.
+  Only while `ui_i_Tutorial` is open. The stick is not kept from the game: none of its lessons names it, and by the controller page nothing in a fight is on it.
+
+Checked: reader tests with sanitizers; replay of all logs: only "OK" and the new hint changed; 18 hook sites. Needs the game: the stick itself, and the combo lessons of the fighters, which no log of ours has.
+
 ## Another accessibility mod on the same PC, 2026-12-14 (user: "build the warn and the remover, as long as it's easy for them to do"; released in 0.1.7)
 
 Several Windows players had trouble while another mod for this game was still installed. That mod's public installer was read, not run, and nothing of it is used here: it writes

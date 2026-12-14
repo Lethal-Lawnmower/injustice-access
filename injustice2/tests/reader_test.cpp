@@ -637,7 +637,7 @@ int main() {
         g.wait(600);
         expect("lesson: the same instruction again, whole", {L"! ATTACK STRING, Press X then Toward, Y.", L"2/3"});
         g.reader.speech_button(true, g.now); g.wait(600); g.reader.speech_button(false, g.now);
-        expect("lesson: holding the button says what to do now", {L"! ATTACK STRING. Press X then Toward, Y. 2/3"});
+        expect("lesson: holding the button says what to do now", {L"! ATTACK STRING, Press X then Toward, Y. 2/3"});
         g.text("topMessage.SlideOutMoreInfo.msg.text", L"Hold away to block.");
         g.label("topMessage.SlideOutMoreInfo", "BuildOn");
         g.wait(600);
@@ -657,6 +657,46 @@ int main() {
         g.label("questTracker.questCount.quest2.summary", "Complete");
         g.wait(600);
         expect("lesson: tasks of the list before are not counted", {L"Jump, complete, 2 of 3"});
+    }
+    {
+        // Order and times from a log of 2026-12-13; reported by a tester on 2026-12-14.
+        Game g;
+        using Move = ija::Reader::LessonMove;
+        g.reader.set_button_hints(true);
+        if (g.reader.lesson_command(Move::All)) said.push_back(L"outside a tutorial");
+        g.open(1, "ui_i_Tutorial");
+        g.open(2, "ui_s_TutorialWindows");
+        g.use(1, "ui_i_Tutorial");
+        const auto message = [&](const wchar_t* text) {
+            g.text("mainMessage.promptText.text", L""); g.text("mainMessage.mainText.text", text); g.label("mainMessage", "BuildOn");
+            g.wait(1170);
+            g.text("mainMessage.promptText.text", L"[A] OK");
+            g.wait(1000);
+        };
+        message(L"Blocking is your most basic defensive technique.");
+        expect("lesson: the button does not cut the text off, and the stick is explained once",
+               {L"! Blocking is your most basic defensive technique.", L"A OK", L"Right stick up and down go through the text, right stick click reads all of it"});
+        message(L"Most attacks are Mid Attacks.");
+        expect("lesson: the next text", {L"! Most attacks are Mid Attacks.", L"A OK"});
+        g.reader.speech_button(true, g.now); g.wait(600); g.reader.speech_button(false, g.now);
+        expect("lesson: Select repeats while the game does not need it", {L"! Most attacks are Mid Attacks. A OK"});
+        g.label("mainMessage", "BuildOff");
+        g.reader.lesson_command(Move::All);
+        expect("lesson: between two texts", {L"! Nothing to read"});
+        g.text("topMessage.counter.counterText.text", L"0 / 3"); g.label("topMessage.counter", "BuildOn");
+        g.text("topMessage.title.text", L"Block 3 Mid Attacks"); g.text("topMessage.mainText.textScaler.text", L"[Away] Or [Down]");
+        g.label("topMessage", "BuildOn");
+        g.label("lowMsg.lowMsgVis", "BuildOn"); g.text("lowMsg.lowMsgVis.nav.Text", L"[Select] View Demo");
+        g.wait(600);
+        said.clear();
+        g.reader.speech_button(true, g.now); g.wait(600); g.reader.speech_button(false, g.now);
+        g.reader.speech_button(true, g.now); g.wait(100); g.reader.speech_button(false, g.now);
+        expect("lesson: Select is the game's while it shows the demonstration", {});
+        for (const Move move : {Move::Next, Move::Next, Move::Next, Move::Next, Move::Previous}) g.reader.lesson_command(move);
+        expect("lesson: piece by piece", {L"! Block 3 Mid Attacks, Away Or Down, 1 of 3", L"! 0 / 3, 2 of 3", L"! Select View Demo, 3 of 3", L"! Select View Demo, 3 of 3", L"! 0 / 3, 2 of 3"});
+        g.text("topMessage.counter.counterText.text", L"1 / 3"); g.wait(600); said.clear();
+        g.reader.lesson_command(Move::Next); g.reader.lesson_command(Move::All); g.reader.read_screen();
+        expect("lesson: keeps its place when the count changes; all of it", {L"! Select View Demo, 3 of 3", L"! Block 3 Mid Attacks, Away Or Down. 1 / 3. Select View Demo", L"! Block 3 Mid Attacks, Away Or Down. 1 / 3. Select View Demo"});
     }
     {
         Game g;
@@ -694,7 +734,7 @@ int main() {
         for (int i = 0; i < 3; ++i) g.text(row + std::to_string(i) + ".TextStateVis.hitText.Text", L"");
         result(0, "Success", L"HIT");
         g.reader.speech_button(true, g.now); g.wait(600); g.reader.speech_button(false, g.now);
-        expect("combo: next try, and the steps again", {L"! 1 HIT", L"! 1, X. 2, X. 3, Down, Toward, X"});
+        expect("combo: next try, and the steps again", {L"! 1 HIT", L"! Step 1, X. Step 2, X. Step 3, Down, Toward, X"});
     }
     {
         Game g;

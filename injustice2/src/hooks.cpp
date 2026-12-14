@@ -586,6 +586,17 @@ DWORD WINAPI h_get_pad_state(DWORD pad, XINPUT_STATE* state) {
         const bool stick_down = real.wButtons & XINPUT_GAMEPAD_LEFT_THUMB;
         if (stick_down && !stick_was_down[pad]) ask_currency();
         stick_was_down[pad] = stick_down;
+        static int right_was[XUSER_MAX_COUNT] = {};  // the right stick reads tutorials; the game uses it for nothing there
+        static bool right_was_down[XUSER_MAX_COUNT] = {};
+        const bool right_down = real.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB;
+        const int height = real.sThumbRY, limit = right_was[pad] ? 10000 : 20000;
+        const int right = height > limit ? 1 : height < -limit ? -1 : 0;
+        if (!g_menu_open) {
+            if (right_down && !right_was_down[pad]) g_reader.lesson_command(Reader::LessonMove::All);
+            else if (!right_down && right && right != right_was[pad]) g_reader.lesson_command(right > 0 ? Reader::LessonMove::Previous : Reader::LessonMove::Next);
+        }
+        right_was[pad] = right;
+        right_was_down[pad] = right_down;
         PadInput seen = {real.wButtons, real.bLeftTrigger, real.bRightTrigger, real.sThumbLX, real.sThumbLY, real.sThumbRX, real.sThumbRY};
         bool wants_open = false, refused = false;
         const auto command = g_pads.filter(static_cast<int>(pad), seen, now, g_menu_open, may_open(), wants_open, refused, chord);

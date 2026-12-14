@@ -35,6 +35,8 @@ LINUX
 
 KEYS
 Select in a fight: health, super meter and time. Hold it, or press it in menus: repeats the last speech.
+In tutorials: right stick up and down go through the text, right stick click reads all of it. Select is left to the game
+while it offers "View Demo".
 F3: reads the whole screen. In the licence agreement it reads on to the end; the right stick goes part by part.
 Left stick click, or F4, outside fights: how many credits, source crystals and other currency you have.
 Hold Select and press Start, or press F2: accessibility settings, in any menu or on the pause menu.

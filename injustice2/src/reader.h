@@ -50,6 +50,9 @@ public:
     void speech_button(bool down, uint32_t now);
     // Everything readable on the screen that had the focus last.
     void read_screen();
+    // Tutorials only: goes through the instruction piece by piece, or reads all of it. False: no tutorial is open.
+    enum class LessonMove { Previous, Next, All };
+    bool lesson_command(LessonMove move);
     void cancel_speech_button() { button_used_ = true; }
     void set_position_source(std::function<std::wstring()> source) { position_ = std::move(source); }
     // Health from the game's memory: part of the fight's starting health, below 0 when unknown.
@@ -141,7 +144,9 @@ private:
     void lesson_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
     void tick_lesson(Movie& movie, uint32_t now);
     std::vector<std::wstring> lesson_steps(const Movie& movie) const;
+    std::vector<std::wstring> lesson_parts() const;
     std::wstring lesson_now() const;
+    bool lesson_uses_select() const;
     bool in_lesson() const;
     // practice.cpp
     void practice_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
@@ -171,7 +176,8 @@ private:
     int last_cursor_side_ = 0;
     bool side_known_ = false, online_ = false;
     static constexpr int kLessonSteps = 5;
-    struct { uint32_t steps_due = 0; std::wstring steps_said, result_text; int result = -1; } lesson_;
+    struct { uint32_t steps_due = 0; std::wstring steps_said, result_text; int result = -1;
+             uint32_t hint_due = 0; bool hinted = false; int place = -1; size_t places = 0; std::wstring first; } lesson_;
     struct { uint32_t due = 0; std::string panel; std::wstring before[4]; } level_;  // a new level after a fight
     struct { uint32_t due = 0; std::string side; } compare_;  // new gear opened after a fight: "gearBaseLeft"
     PagedDocument document_;

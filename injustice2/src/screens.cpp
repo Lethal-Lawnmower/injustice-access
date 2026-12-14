@@ -68,7 +68,8 @@ const std::vector<TextGroup>& text_groups() {
         {G::Alert, "ui_i_Tutorial", {"topMessage.title.text", "topMessage.mainText.textScaler.text"}},
         {G::Screen, "ui_i_Tutorial", {"topMessage.counter.counterText.text"}},
         {G::Screen, "ui_i_Tutorial", {"topMessage.SlideOutMoreInfo.msg.text"}},
-        {G::Alert, "ui_i_Tutorial", {"mainMessage.mainText.text", "mainMessage.promptText.text"}},
+        {G::Alert, "ui_i_Tutorial", {"mainMessage.mainText.text"}},
+        {G::Screen, "ui_i_Tutorial", {"mainMessage.promptText.text"}},  // "[A] OK" comes a second later and must not cut the text off
         {G::Screen, "ui_i_Tutorial", {"lowMsg.lowMsgVis.nav.Text"}},
         {G::Screen, "ui_i_Tutorial", {"leftSmallNote.msg.leftNote.text"}},
         {G::Screen, "ui_i_Tutorial", {"questTracker.questCount.questHeader.headerText.Text", "questTracker.questCount.quest#.summary.color.Text"}},
