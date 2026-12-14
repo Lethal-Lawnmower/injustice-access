@@ -67,7 +67,7 @@ jobs:
           sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/tools/mingw-x86_64.cmake" -DCMAKE_BUILD_TYPE=Release
           cmake --build build
-          g++ -std=c++20 -Isrc -I../injustice1/src -o reader tests/reader_test.cpp src/reader.cpp src/lessons.cpp src/document.cpp src/move_list.cpp src/practice.cpp src/screens.cpp src/power.cpp ../injustice1/src/text.cpp ../injustice1/src/paged_document.cpp && ./reader
+          g++ -std=c++20 -Isrc -I../injustice1/src -o reader tests/reader_test.cpp src/reader.cpp src/lessons.cpp src/document.cpp src/move_list.cpp src/practice.cpp src/screens.cpp src/power.cpp src/stats.cpp ../injustice1/src/text.cpp ../injustice1/src/paged_document.cpp && ./reader
       - uses: actions/upload-artifact@v4
         with: { name: mod2, path: "injustice2/build/dinput8.dll\ninjustice2/build/load_test.exe", if-no-files-found: error }
   load:

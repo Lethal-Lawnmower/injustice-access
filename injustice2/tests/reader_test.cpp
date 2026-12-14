@@ -1076,6 +1076,74 @@ int main() {
         if (said.empty() || said[0].find(L"Cowl") == std::wstring::npos) { ++failed; std::puts("FAIL an unmarked item can still be read"); }
         said.clear();
     }
+    {   // reported by a tester, 2026-12-14: an ability only said what it replaces
+        Game g;
+        g.open(1, "ui_s_CAPCustomization");
+        const std::string vis = "BaseScreen.customizeMain.Parts.PartsGrid.gearModuleVis", card = vis + ".gearModule.module";
+        for (const char* clip : {"", "BaseScreen", "BaseScreen.customizeMain", "BaseScreen.customizeMain.Parts", "BaseScreen.customizeMain.Parts.PartsGrid"}) g.label(clip, "BuildOn");
+        g.text(card + ".statsLine.strStat.titleText.Text", L"STRENGTH");
+        g.label(vis, "BuildOn");
+        g.label(card, "AbilityExpanded");
+        g.text(card + ".gearName.Text", L"Dual Batarangs");
+        g.text(card + ".abilityDetailsAll.Text", L"Replaces Batarang.");
+        g.text(card + ".abilityShortText.Text", L"Batman flings two Batarangs straight ahead.");
+        g.wait(2000);
+        expect("an ability says what it does, then what it replaces", {L"Dual Batarangs, Batman flings two Batarangs straight ahead. Replaces Batarang."});
+        g.label(card, "Expanded");
+        g.text(card + ".gearName.Text", L"Cowl");
+        g.wait(2000);
+        expect("gear after an ability does not get its texts", {L"Cowl"});
+    }
+    const auto figures = [](Game& g, const std::string& panel, const wchar_t* level, std::vector<const wchar_t*> values) {
+        const char* stats[] = {"strStat", "ablStat", "defStat", "hrtStat"};
+        const wchar_t* names[] = {L"STR", L"ABL", L"DEF", L"HP"};
+        g.text(panel + ".charLevel.centerLevelText.levelValue", level);
+        for (int i = 0; i < 4; ++i) {
+            g.text(panel + ".stats." + stats[i] + ".centerText.statName", names[i]);
+            g.text(panel + ".stats." + stats[i] + ".valueCompare.centerText.statValue", values[i]);
+        }
+    };
+    {
+        Game g;
+        g.open(1, "ui_ps_CharGrid");
+        const std::string grid = "playerSelectPos.playerSelectGrid", side = grid + ".P1module", panel = side + ".charModVis.charModule";
+        for (const std::string& clip : {std::string("playerSelectPos"), grid, side, side + ".charNameVis", side + ".charModVis"}) g.label(clip, "BuildOn");
+        g.text(side + ".charNameVis.nameText.Text", L"BATMAN");
+        figures(g, panel, L"7", {L"1255", L"1406", L"1057", L"1129"});
+        g.wait(400);
+        expect("fighter select: level and figures", {L"! Player 1, BATMAN, level 7, STRENGTH 1255, ABILITY 1406, DEFENSE 1057, HEALTH 1129"});
+        g.label(side + ".CAPSelect", "BuildOn");
+        g.text(side + ".CAPSelect.panelHeader.headerText.Text", L"Loadout 2");
+        figures(g, panel, L"7", {L"1242", L"1325", L"1057", L"1120"});
+        g.wait(400);
+        expect("another loadout: the figures that change", {L"! Loadout 2, STRENGTH 1242, ABILITY 1325, HEALTH 1120"});
+        g.label(side + ".charModVis", "BuildOff");
+        g.text(side + ".charNameVis.nameText.Text", L"BANE");
+        g.wait(400);
+        expect("no figures while the panel is hidden", {L"! BANE"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_i_EndRound");
+        g.label("", "BuildOn");
+        for (const char* side : {"Left", "Right"}) {
+            const std::string base = std::string("characterModuleBase.module") + side, panel = base + ".module.module";
+            g.text(panel + ".CharacterNameVis.CharacterName.Text", side[0] == 'L' ? L"BATMAN" : L"BANE");
+            g.label(panel + ".CharacterNameVis", "On");
+            figures(g, panel, L"7", {L"1255", L"1406", L"1057", L"1129"});
+            g.label(base, "BuildOn");
+        }
+        g.wait(1000);
+        said.clear();
+        for (const char* side : {"Left", "Right"}) {  // only the own fighter's new level is news
+            const std::string panel = std::string("characterModuleBase.module") + side + ".module.module";
+            g.text(panel + ".charLevel.centerLevelText.levelValue", L"8");
+            g.label(panel + ".levelUp", "Flash");
+            figures(g, panel, L"8", {L"1283", L"1431", L"1080", L"1139"});
+        }
+        g.wait(1000);
+        expect("new level after a fight", {L"BATMAN, new level 8, STRENGTH 1283 (+28), ABILITY 1431 (+25), DEFENSE 1080 (+23), HEALTH 1139 (+10)"});
+    }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});

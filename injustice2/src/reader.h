@@ -95,7 +95,13 @@ private:
     void say_cards(Movie& m, uint32_t now);
     std::wstring opponent_found(Movie& m) const;
     bool gear_slot_empty(const Movie& m, const std::string& item) const;
-    void say_loadout(const Movie& m);
+    void say_loadout(Movie& m);
+    // stats.cpp
+    enum class StatsPart { WithLevel, Stats, Changed };  // Changed: only figures other than those last said
+    std::wstring panel_text(const Movie& m, const std::string& path) const;
+    std::wstring fighter_stats(Movie& m, const std::string& panel, StatsPart part);
+    void level_label(Movie& m, const std::string& clip, const std::string& label, uint32_t now);
+    void tick_level(Movie& m, uint32_t now);
     void add_details(uintptr_t id, Movie& m, std::vector<std::wstring>& parts, size_t place, uint32_t now);
     std::vector<std::wstring>* collect_ = nullptr;  // while set, say() puts its lines here instead of speaking them
     std::wstring gear_slot(const Movie& m, const std::string& item) const;
@@ -155,6 +161,7 @@ private:
     bool side_known_ = false, online_ = false;
     static constexpr int kLessonSteps = 5;
     struct { uint32_t steps_due = 0; std::wstring steps_said, result_text; int result = -1; } lesson_;
+    struct { uint32_t due = 0; std::string panel; std::wstring before[4]; } level_;  // a new level after a fight
     PagedDocument document_;
     uint32_t document_due_ = 0;
     struct { uint32_t recorder_due = 0, frames_due = 0; bool recording = false; } practice_;

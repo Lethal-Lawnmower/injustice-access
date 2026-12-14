@@ -3,6 +3,20 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Second report from the Windows tester, 2026-12-14 (passed on by the user; built, not heard in the game, not released)
+
+1. New abilities, and abilities to equip in Customize, only said what they replace. The mod read `abilityDetailsAll` but not `abilityShortText`, which holds what
+   the move does. Now: name, what it does, what it replaces. From the code only: no log of ours contains an ability with its text.
+   Other gear no longer gets the replacement text of the last ability, which the game leaves in the card.
+2. Strength, ability, defense and health were never read. Now (`src/stats.cpp`, places in screens.md):
+   - fighter select: "BATMAN, level 7, STRENGTH 1255, ABILITY 1406, DEFENSE 1057, HEALTH 1129"; another loadout says the figures that change
+   - Customize: each loadout with its figures; after equipping gear the figures that change
+   - after a fight, own fighter only: "BATMAN, new level 8, STRENGTH 1283 (+28), ..."
+   - loadout choice before a fight: code only, not in any log
+
+Checked: reader tests pass with sanitizers; replay of all session logs: only lines with these figures changed, three new-level lines are new.
+Open: hearing it in the game; whether the figures are too long on fighter select (they come after the name, and moving on cuts them off).
+
 ## Report from a Windows tester, 2026-12-13 (passed on by the user; mod version and screen reader not known yet)
 
 1. "it says the slot, but not what you already have in there" (customize). It can mean the loadouts or the places for gear; both changed:

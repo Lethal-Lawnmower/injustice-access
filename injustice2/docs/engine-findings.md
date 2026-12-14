@@ -139,6 +139,16 @@ Display: 0x6B8920 invokes `SetShield(0, a)` and `SetHealth(a, b)` on `shieldBar.
 
 Character power displays: 0x709380 to 0x70BB00, one function per fighter; labels in screens.md.
 
+## Fighter panel and ability card (2026-12-14, panel from the code and session logs; ability texts from the code only)
+
+Fighter panel, filled by 0xD508E0 (10 callers): `charLevel.centerLevelText.levelValue`, and under `stats`, for `strStat`, `ablStat`, `defStat`, `hrtStat`:
+`centerText.statName` and `valueCompare.centerText.statValue`. On fighter select the values come in the same frame as the name, in Customize in the same frame as
+the equipped gear. After a fight the panel counts the experience up; at a new level `levelUp` gets `Flash` and the new values follow in the same frame.
+
+Gear card, filled by 0xD67F10. For an ability (card +0x968 == 1) its frame is `AbilityExpanded` or `AbilityCollapsed`, otherwise `Expanded` or `Collapsed`.
+`abilityShortText.Text` is written by 0xD739C0 from the joined attribute descriptions (0xC9FEA0): what the move does. `abilityDetailsAll.Text` comes from 0xCABB30,
+key `%s_Flavor`: by the tester's report, what it replaces. Both fields keep their text when other gear is shown.
+
 ## Whose fighter (2026-12-13, from the code; partly seen in the running game)
 
 Player info +0x30 points to a controller slot, or is 0. Slots: 12 of 0x2B8 bytes at 0x445C730; +0 number, +0x10 linked slot, +0x18 flags (0x400: off), +0x20 time of the

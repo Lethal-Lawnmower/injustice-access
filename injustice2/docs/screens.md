@@ -57,6 +57,18 @@ Message boxes, tutorials, rewards, end of round, event results, chest contents, 
 their modifiers, gear card, practice help, connection messages. In a fight: centre message, notifications, small notes, challenge,
 clash, combo counters, meter bars, interactive objects.
 
+## Fighter panel (`src/stats.cpp`)
+
+| Screen | Panel | Spoken |
+|---|---|---|
+| `ui_ps_CharGrid` | `playerSelectPos.playerSelectGrid.P1module`, `P2module` + `.charModVis.charModule` | after the fighter's name; changed figures after the loadout |
+| `ui_s_CAPCustomization` | `BaseScreen.selectedCharacter.module.module` | after the loadout's name; changed figures after "equipped" |
+| `ui_i_EndRound` | `characterModuleBase.moduleLeft`, `moduleRight` + `.module.module` | own side, when `levelUp` gets `Flash` |
+| `ui_i_pauseLoadouts` | `pauseMods.charModVisP1`, `P2` + `.charModule` | after the loadout |
+| `ui_c_LoadScreen` | `loadStatsVis.pauseMods.charModVisP1`, `P2` + `.charModule` | not spoken |
+
+Nothing is said while the panel is hidden. "STR", "ABL", "DEF" and "HP" are spoken in full; other languages as the game writes them.
+
 ## Gaps known from the files
 
 - Pictures without text, read as their place only: guild banners. The "Fight!" animation has no text either.

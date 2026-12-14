@@ -220,7 +220,11 @@ std::vector<std::wstring> Reader::gear_card(const Movie& m, const std::string& c
         if (!figure.empty() && figure != L"0") out.push_back(title.empty() ? figure : title + L" " + figure);
     }
     if (!off("xStatTitle") && !value("xStatText.Text").empty()) { add("xStatTitle.titleText.Text"); add("xStatText.Text"); }
-    add("abilityDetailsAll.Text");
+    // An ability: what the move does, then "Replaces ...". The game keeps both texts of the last ability while it shows other gear.
+    const auto page = m.labels.find(card);
+    const bool ability = page != m.labels.end() && starts_with(page->second, "ability"), other = page != m.labels.end() && (starts_with(page->second, "expand") || starts_with(page->second, "collaps"));
+    if (ability) add("abilityShortText.Text");
+    if (!other) add("abilityDetailsAll.Text");
     if (!off("setTitle") && !value("setTitle.gearSetName.Text").empty()) {
         add("setTitle.titleText.Text");
         add("setTitle.gearSetName.Text");
@@ -520,6 +524,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     lesson_label(m, clip, label, changed, now);
     document_label(m, clip, label, changed, now);
     practice_label(m, clip, label, now);
+    level_label(m, clip, label, now);
     // The cursor's labels replace these on the same clip, so they are kept apart.
     if (label == "locked") m.labels[clip + ".locked"] = label;
     else if (label == "base" || label == "unlocked" || label == "show") m.labels.erase(clip + ".locked");
@@ -807,6 +812,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
             if (group.side && group.side != last_cursor_side_)
                 line = (!side_known_ ? L"Player " + std::to_wstring(group.side) : group.side - 1 == me() ? L"You" : L"Opponent") + L", " + line;
             if (group.side) last_cursor_side_ = group.side;
+            if (m.name == "ui_ps_CharGrid" && group.side)
+                if (const std::wstring stats = fighter_stats(m, "playerSelectPos.playerSelectGrid.P" + std::to_string(group.side) + "module.charModVis.charModule", StatsPart::WithLevel); !stats.empty()) line += L", " + stats;
             last_focus_movie_ = id;
             item_spoken_ = now;
             item_parts_.clear();
@@ -816,6 +823,13 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         const bool other = group.side && group.side - 1 != me();
         if (other && (group.kind == TextGroup::Fight || (m.name == "ui_i_EndRound" && group.kind == TextGroup::Screen))) line = L"Opponent: " + line;
         if (m.name == "ui_o_Connecting") line += opponent_found(m);
+        for (const char* player : {"1", "2"}) {  // another loadout, other figures
+            const bool select = m.name == "ui_ps_CharGrid", pause = m.name == "ui_i_pauseLoadouts";
+            if ((!select && !pause) || std::string(group.fields[0]).find(std::string(select ? "P" : "CAPSelectP") + player + (select ? "module.CAPSelect" : ".")) == std::string::npos) continue;
+            const std::wstring stats = select ? fighter_stats(m, std::string("playerSelectPos.playerSelectGrid.P") + player + "module.charModVis.charModule", StatsPart::Changed)
+                                              : fighter_stats(m, std::string("pauseMods.charModVisP") + player + ".charModule", StatsPart::WithLevel);
+            if (!stats.empty()) line += L", " + stats;
+        }
         say(line, (cursor && !(online_ && other)) || group.kind == TextGroup::Alert);
     }
     for (const std::string& clip : recheck) mark_groups(m, clip, true, now);
@@ -847,9 +861,12 @@ bool Reader::gear_slot_empty(const Movie& m, const std::string& item) const {
 }
 
 // Choosing a loadout: what is in it, which the page shows beside the list.
-void Reader::say_loadout(const Movie& m) {
+void Reader::say_loadout(Movie& m) {
     const std::string grid = "BaseScreen.customizeMain.Sections.grid.Cell_";
     if (m.name != "ui_s_CAPCustomization" || pending_.clips.empty() || !has_fragment(pending_.clips[0], "BaseScreen.loadoutModule.loadout#")) return;
+    const std::string loadout = pending_.clips[0].substr(0, pending_.clips[0].find('.', pending_.clips[0].find("loadoutModule.loadout") + 14));
+    if (m.labels.count(loadout + ".locked")) return;  // the page still shows the one before
+    if (const std::wstring stats = fighter_stats(m, "BaseScreen.selectedCharacter.module.module", StatsPart::Stats); !stats.empty()) say(stats, false);
     std::vector<std::wstring> worn;
     for (int i = 0; i < 8; ++i) {  // the ninth is the augment, which says only when it unlocks
         const std::string cell = grid + std::to_string(i);
@@ -921,7 +938,8 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
             if (text == m.texts.end() || !has_word(text->second.value)) return;
             item_parts_ = {text->second.value};
             item_spoken_ = now;
-            say(text->second.value + L", equipped", true);
+            const std::wstring stats = fighter_stats(m, "BaseScreen.selectedCharacter.module.module", StatsPart::Changed);
+            say(text->second.value + L", equipped" + (stats.empty() ? L"" : L", " + stats), true);
             return;
         }
         if (const auto text = m.texts.find(pending_.path); text != m.texts.end() && has_word(text->second.value)) {
@@ -1176,6 +1194,7 @@ void Reader::tick(uint32_t now) {
         if (m.name == "ui_s_TutorialWindows") tick_lesson(m, now);
         if (m.name == "ui_s_LegalDocumentViewer") tick_document(m, now);
         if (m.name == "ui_i_movelist") tick_moves(m, now);
+        tick_level(m, now);
         tick_practice(m, now);
     }
     if (box_closed_ && now - box_closed_ >= kBoxClosedMs) {  // back on the line where the box came up, unless it led somewhere else

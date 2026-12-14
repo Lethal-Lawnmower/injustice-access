@@ -101,7 +101,7 @@ const std::vector<TextGroup>& text_groups() {
         // The card with everything about a piece of gear. It is attached to several screens.
         {G::Detail, "*", {"gearModule.gearName.Text", "module.gearName.Text", "gearCard.gearName.Text", "gearModule.level.Text", "module.level.Text",
             "gearCard.level.Text", "rarityState.rarityText.Text", "statsLine.strStat", "statsLine.ablStat", "statsLine.defStat", "statsLine.hrtStat",
-            "xStatText.Text", "abilityDetailsAll.Text", "setBonuses.setBonus#.detailText.Text", "sellPrice.Text", "characterText.Text"}},
+            "xStatText.Text", "abilityShortText.Text", "abilityDetailsAll.Text", "setBonuses.setBonus#.detailText.Text", "sellPrice.Text", "characterText.Text"}},
 
         // Multiverse: the event under the cursor and its rules.
         {G::Detail, "ui_s_Towers", {"eventDetailsLocation.eventDetails.eventDesc.eventTitle.Text", "eventDetailsLocation.eventDetails.eventDesc.eventLoreText.Text",
