@@ -153,6 +153,13 @@ checksums. Next: the user updates through the manager; what happens when typing 
 game's label for epic is "Legendary"; "EPIC" came from the card's text. Now "epic", once; real legendary gear (label "Rarity4"), which had no word in the lists, says "legendary".
 Evidence: engine-findings.md, "Kinds of gear". Reader tests pass; in the replay of all logs only the epic piece changed.
 
+## Supers said only the first hits, 2026-12-14 (tester's report; fixed in the source after 0.1.5, not heard in the game)
+
+"if you hit a stage transition, it reads the damage ... the same isn't true of supers. it reads the first 5 hits or so, but at the end you don't see the full combo damage".
+The mod closed a combo after 3 s without a hit and ignored what came later. The scene of a super pauses up to 7.5 s between hits. The game ends every combo itself ("Finish" 376 times for 376 "Start" in all logs),
+so the mod waits for that; its own limit is now 30 s. Replay of all logs: only the 7 combos with such a pause changed, "2 HITS, 168.72 damage" became "18 HITS, 548.34 damage". Reader tests pass.
+The same report confirms in the game: fighters' figures, level-up changes, currency. Next: release, which needs the user's yes.
+
 ## Release 0.1.5, 2026-12-14
 
 `injustice2-v0.1.5` on GitHub and in the beta channel: only the epic and legendary fix. Without the vibration cues. Downloads checked against the catalog's checksums. Next: a tester with legendary gear says how it reads.

@@ -15,7 +15,7 @@ namespace {
 // The game sends several calls for one focus change; wait until they stop, but not for ever.
 constexpr uint32_t kSettleMs = 60, kMaxWaitMs = 250;
 constexpr uint32_t kGroupSettleMs = 200, kGroupMaxWaitMs = 1500;
-constexpr uint32_t kComboLostMs = 3000, kHealthSettleMs = 600, kMeterSettleMs = 300, kClashSettleMs = 120, kPowerHeldMs = 1000;
+constexpr uint32_t kComboLostMs = 30000, kHealthSettleMs = 600, kMeterSettleMs = 300, kClashSettleMs = 120, kPowerHeldMs = 1000;
 constexpr const char* kFigure = "StatTextInterface.Cell_";
 constexpr uint32_t kRepeatMs = 1500, kHoldMs = 450, kHistoryMs = 1000, kBoxClosedMs = 700;
 constexpr uint32_t kCountedMs = 700;      // a figure that counted up has stopped
@@ -1164,7 +1164,7 @@ void Reader::say_combo(Combo& combo, int side) {
 
 void Reader::tick_fight(Movie& m, uint32_t now) {
     for (int side = 0; side < 2; ++side)
-        if (m.combo[side].open && now - m.combo[side].last >= kComboLostMs) say_combo(m.combo[side], side);  // the game did not close it
+        if (m.combo[side].open && now - m.combo[side].last >= kComboLostMs) say_combo(m.combo[side], side);  // the game did not close it; scenes of supers pause for many seconds between hits
     if (!clash_due_ || now - clash_due_ < kClashSettleMs) return;
     clash_due_ = 0;
     if (!options_.clashes) return;

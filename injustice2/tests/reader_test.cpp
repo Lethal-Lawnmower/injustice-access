@@ -206,6 +206,12 @@ int main() {
         g.text("rightComboCounter.hitAmount.rightText.Text", L"5");  // the game writes it once more
         g.wait(4000);
         expect("own combo, once", {L"5 hits, 21.30% damage"});
+        g.text("rightComboCounter.hitAmount.rightText.Text", L"2 HITS"); g.text("rightComboCounter.damageAmount.rightText.Text", L"168.72");
+        g.label("rightComboCounter", "Start"); g.wait(7500);
+        expect("super: silent while its scene pauses between hits", {});
+        g.text("rightComboCounter.hitAmount.rightText.Text", L"18 HITS"); g.text("rightComboCounter.damageAmount.rightText.Text", L"548.34"); g.wait(400);
+        g.label("rightComboCounter", "Finish"); g.wait(100);
+        expect("super: the whole combo", {L"18 HITS, 548.34 damage"});
         g.text("leftComboCounter.hitAmount.leftText.Text", L"3 HITS");
         g.label("leftComboCounter", "Start");
         g.label("leftComboCounter", "Finish");
