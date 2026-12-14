@@ -3,6 +3,19 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## What the buttons do, and boxes that cannot be bought yet, 2026-12-14 (asked for by the tester; built, not heard in the game, not released)
+
+"you can equip stuff straight from the motherbox screen after opening. the mod didn't tell me that. another little thing where the controls on an item don't read yet."
+The button line of 14 pages is now read after the item (`src/button_line.cpp`): Vault, Customize, inventory, gear filter, arena select, guilds, Multiverse, towers, AI battles, leaderboard,
+Hero Card, options, brightness. Each button once for each visit of the page. In the Vault the Y button depends on the item, so "Y EQUIP CURRENT GEAR PIECE" and "Y BUY MOTHER BOX" come
+with every item that has them. Left out: B (always back) and the right stick (turns the picture). F2, "Say what buttons do", on at first.
+
+User, yes to the proposal: on a bronze, silver or gold box of which some are left, once for each visit: "open these before you can buy more". These are the mod's own words, for a rule the game
+does not state (0xF79A80, and the price in the logs comes only at 0). Not said for the other boxes: whether they are sold was not seen.
+
+Checked: reader tests with sanitizers; replay of all logs: only lines with these hints changed. Seen in logs: Vault, Customize, arena select, guilds, AI battles, Hero Card, a filter of the inventory.
+The inventory itself, Multiverse, towers, leaderboard, options and brightness are from the game's files only.
+
 ## How much currency you have, 2026-12-14 (asked for by the tester, key chosen by the user; built, not tried in the game, not released)
 
 "another thing I've found that doesn't read is the amount of credits you have overall. I wanted to buy some boxes but it only told me how much they cost."

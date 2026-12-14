@@ -105,7 +105,7 @@ void setting_changed(const MenuRow& row);
 
 // As in Injustice 1, but this game shows who plays which fighter, so that is the standard.
 // A key of its own: "Player" was saved by earlier builds without anybody choosing it.
-constexpr wchar_t kArenaVolume[] = L"ArenaObjectVolume";
+constexpr wchar_t kArenaVolume[] = L"ArenaObjectVolume", kButtonHints[] = L"ButtonHints";
 std::vector<MenuRow> settings_rows() {
     std::vector<MenuRow> rows = default_settings();
     for (MenuRow& row : rows) {
@@ -121,6 +121,8 @@ std::vector<MenuRow> settings_rows() {
                      L"A quick rising sweep and a high ping when you can use a part of the arena.", 60, 60, {}});
     for (MenuRow& row : rows)
         if (is_listen_row(row)) row.choices.push_back(L"Arena object");
+    rows.push_back({MenuRow::Toggle, L"Menus", kButtonHints, L"Say what buttons do",
+                    L"After an item: the button line of the page, each button once, and the buttons for gear and boxes in the Vault with every item.", 1, 1, {}});
     rows.push_back({MenuRow::Toggle, L"Text", L"OwnTextBox", L"Type names in the game's own box",
                     L"For loadout and guild names. In Big Picture the game opens Steam's keyboard, which this mod cannot read. With this on it opens its own box instead: "
                     L"type on a computer keyboard and hear the name. Off brings Steam's keyboard back.", 0, 0, {}});
@@ -152,8 +154,10 @@ void apply_options() {
     g_reader.set_sides(automatic && g_my_side, automatic && g_my_side && g_sides.online());
     g_cues.set_options(cues);
     g_player = player;
-    for (const MenuRow& row : g_menu.rows())
+    for (const MenuRow& row : g_menu.rows()) {
         if (row.key == kArenaVolume) g_arena_volume = row.value;
+        if (row.key == kButtonHints) g_reader.set_button_hints(row.value);
+    }
 }
 
 void find_my_side() {

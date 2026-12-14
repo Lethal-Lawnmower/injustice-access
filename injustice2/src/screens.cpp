@@ -41,7 +41,6 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_ps_CharGrid", {"P1module.comingSoonText.Text", "P1module.InstallStatus.Text"}},
         {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP1.panelHeader.headerText.Text"}, 1},
         {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP2.panelHeader.headerText.Text"}, 2},
-        {G::Detail, "ui_s_CAPCustomization", {"BaseScreen.navVis.navText.Text"}},  // only for the loadouts
         {G::Cursor, "ui_ps_ArenaSelect", {"p1ArenaName.arenaName.Text"}, 1},
         {G::Cursor, "ui_ps_ArenaSelect", {"p2ArenaName.arenaName.Text"}, 2},
         // Shaders, and the four turtles: pictures, and the name of the one under the cursor in the header.
@@ -225,6 +224,22 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_s_Towers", {"goalVis.goalText.Text", "goalVis.goalPercent.goalPercentText.Text", "goalVis.goal#.goalText.towerRewardHeader.Text", "goalVis.goal#.goalText.towerReward.Text",
             "goalVis.goal#.goalText.towerGoalText.Text", "goalVis.goal#.goalText.legendaryReward.event.Text", "goalVis.goal#.goalText.legendaryReward.nameText.Text", "goalVis.goal#.goalText.legendaryReward.rewardCount.Text", "goalVis.goal#.icon.goalCompletion.goalCounter.Text", "guildBanner.FocusElement.missionText.Text",
             "guildBanner.FocusElement.stageText.Text"}},
+
+        // What the buttons do, after everything else about an item. button_line.cpp has the same list and the rules.
+        {G::Detail, "ui_s_LootChestUnlock", {"buttons.navText.Text"}},
+        {G::Detail, "ui_s_CAPCustomization", {"BaseScreen.navVis.navText.Text"}},
+        {G::Detail, "ui_s_Inventory", {"inventoryPopup.navTextVis.navText.Text"}},
+        {G::Detail, "ui_s_GearFilter", {"gearFilterVis.gearFilter.navText.Text"}},
+        {G::Detail, "ui_ps_ArenaSelect", {"grid.navButtons.Text"}},
+        {G::Detail, "ui_s_Guilds", {"baseScreen.navText.navText.Text"}},
+        {G::Detail, "ui_s_Towers", {"navTextAnim.navText.text"}},
+        {G::Detail, "ui_s_TowersProgression", {"baseScreen.navVis.navText.Text"}},
+        {G::Detail, "ui_s_AIF_SelectOpponent", {"BaseGridSelect.Elements.GridSelectInterface.PromptTextVis.Text"}},
+        {G::Detail, "ui_s_AIF_BattleLog", {"BaseGridSelect.TextVis.ScreenTextVis.PromptTextVis.PromptText.Text"}},
+        {G::Detail, "ui_o_Leaderboard", {"leaderboard.NavButtonsElement.ButtonText.Text"}},
+        {G::Detail, "ui_k_KombatKard", {"BaseElements.NavButtonsElement.ButtonText.Text"}},
+        {G::Detail, "ui_s_Options", {"BaseOptionsScreen.Elements.GridSelectInterface.navButtons.buttonText.Text"}},
+        {G::Detail, "ui_s_Brightness", {"BaseBrightnessInterface.backing.navButtons.buttonText.Text"}},
     };
     return kGroups;
 }

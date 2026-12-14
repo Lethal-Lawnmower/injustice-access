@@ -23,6 +23,8 @@ namespace ija {
 // Whether a field of a move list row belongs to what the row is now.
 bool move_field_shown(const std::map<std::string, std::string>& labels, const std::string& path);
 
+std::string button_line_of(const std::string& movie);  // where it is, empty without one; button_line.cpp
+
 class Reader {
 public:
     using Say = std::function<void(const std::wstring& text, bool interrupt)>;
@@ -61,6 +63,7 @@ public:
     bool demo() const { return demo_; }  // the fights behind the title screen
     uint32_t menus_over_fight() const { return menus_over_fight_; }
     bool in_scene() const { return clash_open_; }
+    void set_button_hints(bool wanted) { button_hints_ = wanted; }
     void set_typing(bool typing) { typing_ = typing; }  // the game's own box for a name is open
 
 private:
@@ -79,7 +82,7 @@ private:
         Combo combo[2];
         std::pair<float, float> scroll = {0, 0};     // the part of a long list that is on the screen, in percent
         std::wstring hint;                           // button hint under a price, said once
-        std::set<std::wstring> hints;                // button hints of the loadout list, each said once
+        std::set<std::wstring> hints;                // what buttons do and other hints, each said once
         uint32_t opened = 0;                         // a page loaded earlier was opened, see page_of
         uint32_t power_since = 0;                    // an opponent's power that came on, not said yet
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
@@ -98,6 +101,7 @@ private:
     std::wstring opponent_found(Movie& m) const;
     bool gear_slot_empty(const Movie& m, const std::string& item) const;
     void say_loadout(Movie& m);
+    std::wstring button_hints(Movie& m);  // button_line.cpp
     std::wstring panel_gear(const Movie& m, const std::string& panel) const;  // in the loadout panel of fighter select and pause
     // stats.cpp
     enum class StatsPart { WithLevel, Stats, Changed };  // Changed: only figures other than those last said
@@ -174,7 +178,8 @@ private:
     std::vector<std::string> last_clips_;  // what was last said to have the cursor
     std::wstring move_heading_;
     uint32_t box_closed_ = 0;
-    uint32_t order_ = 0, item_spoken_ = 0;
+    uint32_t order_ = 0, item_spoken_ = 0, item_hint_ = 0;  // item_hint_: the item_spoken_ whose button was said
+    bool button_hints_ = true;
     std::vector<std::wstring> item_parts_;  // what was last said of the item under the cursor
     std::wstring challenges_said_;
     std::vector<std::wstring> history_;  // the last interrupting speech and what followed it

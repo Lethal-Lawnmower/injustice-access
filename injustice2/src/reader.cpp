@@ -558,7 +558,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
             for (const std::string& focused : m.focus)  // not the mother box, which keeps its cursor behind this page
                 if (starts_with(clip, focused + ".")) pending_ = {true, false, id, now, now, {focused}, {}};
     }
-    if (changed && is_shown_label(label) && !page_of(m.name).empty() && clip == page_of(m.name)) m.opened = now;
+    if (changed && is_shown_label(label) && !page_of(m.name).empty() && clip == page_of(m.name)) { m.opened = now; m.hints.clear(); }
     // A box closed over the fighters: the cursor is on the fighter again, so say and repeat that one.
     if (changed && m.name == "ui_ps_CharGrid" && label == "buildoff" && (leaf(clip) == "optionBox" || leaf(clip) == "CAPSelect") && parent(clip).find("module") != std::string::npos)
         mark_groups(m, parent(clip) + ".charNameVis", true, now);
@@ -686,9 +686,10 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     if (!figures.count(figure)) fresh.push_back(figure);
                     continue;
                 }
-                if (m.name == "ui_s_CAPCustomization" && path == "BaseScreen.navVis.navText.Text") {  // "Y CHANGE LOADOUT NAME"
-                    const bool list = !last_clips_.empty() && has_fragment(last_clips_[0], "BaseScreen.loadoutModule.loadout#");
-                    if (list && !collect_ && m.hints.insert(text.value).second) fresh.push_back(text.value);
+                if (path == button_line_of(m.name)) {
+                    const bool loadout = !last_clips_.empty() && has_fragment(last_clips_[0], "BaseScreen.loadoutModule.loadout#");
+                    if (loadout && collect_) continue;  // comes after what is in the loadout, see say_loadout
+                    if (const std::wstring hint = button_hints(m); !hint.empty()) fresh.push_back(hint);
                     continue;
                 }
                 if (ends_with(path, "Dyes.genMsgVis.message.descText") && is_shown(m, "BaseScreen.customizeMain.Dyes.priceVis")) {  // "X GET MORE SOURCE CRYSTALS"
@@ -817,6 +818,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
             last_focus_movie_ = id;
             item_spoken_ = now;
             item_parts_.clear();
+            if (!group.side || group.side - 1 == me())
+                if (const std::wstring hint = button_hints(m); !hint.empty()) line += L", " + hint;
             // Price and condition belong to this item, also when the last one had the same.
             if (m.name == "ui_s_CAPCustomization") recheck.insert(recheck.end(), {"BaseScreen.customizeMain.Dyes.genMsgVis", "BaseScreen.customizeMain.Dyes.priceVis"});
         }
@@ -890,7 +893,7 @@ void Reader::say_loadout(Movie& m) {
         if (name != m.texts.end() && has_word(name->second.value) && !gear_slot_empty(m, cell) && is_shown(m, name->first, cell)) worn.push_back(name->second.value);
     }
     if (!worn.empty()) say(L"Equipped: " + joined(worn), false);
-    if (const std::wstring hint = panel_text(m, "BaseScreen.navVis.navText.Text"); !hint.empty() && m.hints.insert(hint).second) say(hint, false);
+    if (const std::wstring hint = button_hints(m); !hint.empty()) say(hint, false);
 }
 
 // "MATCH FOUND": who it is, as far as the page tells. Once for each opponent.
@@ -1021,7 +1024,14 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     // A step of the ladder without its opponent is only the animation after a fight.
     if (!found || (m.name == "ui_s_TowersProgression" && std::none_of(parts.begin(), parts.end(), [](const std::wstring& p) { return has_letter(p) && p.find(L" of ") == std::wstring::npos; }))) return;
     item_spoken_ = now;
-    if (m.name == "ui_s_LootChestUnlock" && starts_with(pending_.clips[0], "chestSelect.cell")) mark_groups(m, "chestSelect.priceVis", true, now);
+    mark_groups(m, button_line_of(m.name), false, now);
+    if (const std::string& box = pending_.clips[0]; m.name == "ui_s_LootChestUnlock" && starts_with(box, "chestSelect.cell")) {
+        mark_groups(m, "chestSelect.priceVis", true, now);
+        // The game sells bronze, silver and gold boxes only when none of that kind is left, and does not say so.
+        const bool sold = box == "chestSelect.cell0" || box == "chestSelect.cell1" || box == "chestSelect.cell2";
+        if (const std::wstring left = panel_text(m, box + ".details.count.countText"); sold && button_hints_ && !left.empty() && left != L"0" && m.hints.insert(L"open first").second)
+            parts.insert(parts.begin() + static_cast<std::ptrdiff_t>(place++), L"open these before you can buy more");
+    }
     if (m.name == "ui_s_Towers")  // conditions and rewards belong to this event, also when the last one had the same
         mark_groups(m, has_fragment(pending_.clips[0], "towerSelect.menuNav") ? "baseScreen.towerSelect.eventDetailsLocation.eventDetails" : "baseScreen.portalDetails", true, now);
     add_details(pending_.movie, m, parts, place, now);

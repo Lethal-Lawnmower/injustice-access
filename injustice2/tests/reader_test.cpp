@@ -460,7 +460,7 @@ int main() {
         g.label("chestSelect.cell6", "LoseFocus");
         g.label("chestSelect.cell1", "GainFocus");
         g.wait(2000);
-        said.clear();
+        expect("boxes left to open", {L"! SILVER MOTHER BOX, 4, open these before you can buy more, 1 of 3"});
         const std::string cell = "lootDrops.lootDropCells.cell0", card = cell + ".cellVis.items.gearModule";
         g.text(card + ".xStatTitle.titleText.Text", L"AUGMENT");
         g.text(card + ".statsLine.strStat.titleText.Text", L"STRENGTH");
@@ -489,6 +489,27 @@ int main() {
         g.label("wallet", "BuildOn");
         g.wait(2000);
         expect("its details opened and closed", {line, line});
+        g.text("buttons.navText.Text", L"[Y] EQUIP CURRENT GEAR PIECE   [A] SHOW DETAILS   [B] BACK");
+        g.label("buttons", "BuildOn");
+        g.wait(1000);
+        expect("what the buttons do with gear from a box", {L"Y EQUIP CURRENT GEAR PIECE, A SHOW DETAILS"});
+        g.label(cell, "LoseFocus"); g.label(cell, "GainFocus");
+        g.wait(1000);
+        expect("equipping is said with every piece that allows it", {std::wstring(line) + L", Y EQUIP CURRENT GEAR PIECE"});
+        g.text("buttons.navText.Text", L"   [A] SHOW DETAILS   [B] BACK");
+        g.label(cell, "LoseFocus"); g.label(cell, "GainFocus");
+        g.wait(1000);
+        expect("and not with the others", {line});
+        g.label("buttons", "BuildOff"); g.label(cell, "LoseFocus");
+        g.text("buttons.navText.Text", L"");
+        g.label("chestSelect.cell1", "LoseFocus"); g.label("chestSelect.cell1", "GainFocus");
+        g.wait(1000);
+        expect("boxes left to open: the reminder came once", {L"! SILVER MOTHER BOX, 4, 1 of 3"});
+        g.text("buttons.navText.Text", L"[Y] BUY MOTHER BOX");
+        g.label("buttons", "BuildOn");
+        g.label("chestSelect.cell1", "LoseFocus"); g.label("chestSelect.cell2", "GainFocus");
+        g.wait(1000);
+        expect("a box to buy", {L"! GOLD MOTHER BOX, 0, Y BUY MOTHER BOX, 2 of 3"});
     }
     {
         Game g;
@@ -1170,7 +1191,7 @@ int main() {
         g.text(hint, L"[Y] CHANGE LOADOUT NAME  [X] COPY LOADOUT");
         g.label(loadout + "1", "GainFocus");
         g.wait(1000);
-        expect("loadout list: what the buttons do", {L"! Loadout 1, Y CHANGE LOADOUT NAME X COPY LOADOUT, 1 of 3"});
+        expect("loadout list: what the buttons do", {L"! Loadout 1, Y CHANGE LOADOUT NAME, X COPY LOADOUT, 1 of 3"});
         g.text(loadout + "1.loadoutText.Text", L"Zoner");
         g.wait(1000);
         expect("the new name of a loadout", {L"! Zoner"});
