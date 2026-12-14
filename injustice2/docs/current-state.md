@@ -14,7 +14,9 @@ Both mods then run together; if its files are deleted first, the entry stays. Wh
   After "No" the mod does not ask again (`other-mod-kept.txt`); the remover can still be opened by hand.
 - In the Windows package and the one by hand, not in the one for Proton.
 
-Checked: `tests/run_remover_test.sh` under Wine. The boxes and NVDA: `tests/remover_test.ps1` in the Windows workflow. Windows' own permission question cannot be tried there.
+Checked: `tests/run_remover_test.sh` under Wine. On Windows with NVDA, `tests/remover_test.ps1` in the workflow (run 49361660270): all
+questions and answers work and are spoken, and with the entry left behind and the launcher gone, the game's program does not start. Not tried: Windows' own permission question (that machine
+does not ask), the question after the real game closes, and a PC with the other mod really installed. Next: the user's yes for a release.
 
 ## Practice mode, from the user's session of 2026-12-14 (fixed in 0.1.4, not heard in the game)
 
