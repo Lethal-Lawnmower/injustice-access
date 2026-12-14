@@ -18,9 +18,11 @@ INSTALL
 
 ANOTHER ACCESSIBILITY MOD ON WINDOWS
 If you have used another accessibility mod for Injustice 2, turn it off first. Two at once can cause problems, and if you
-only deleted its files, the game may not start at all. Open "Remove Other Mod" in the InjusticeAccess folder, choose Yes,
-and choose Yes again when Windows asks for permission. It deletes no files. If there is nothing to turn off, it says so.
-If you forget, this mod tells you when the game starts and asks you when you close the game.
+only deleted its files, the game may not start at all. Use that mod's own uninstaller, or open "Remove Other Mod": it is in
+the InjusticeAccess folder if you installed by hand, and a download of its own on the releases page:
+https://github.com/Lethal-Lawnmower/injustice-access/releases
+Choose Yes, and Yes again when Windows asks for permission. It deletes no files. If there is nothing to turn off, it says so.
+If you forget, this mod tells you when the game starts.
 
 WINDOWS
 4. Start NVDA or your usual screen reader, then the game. You should hear "Injustice Access loaded".

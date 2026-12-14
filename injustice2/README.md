@@ -8,7 +8,7 @@ State: [docs/current-state.md](docs/current-state.md). How the game works: [docs
 
 Outside fights, left stick click or F4 says how many credits, source crystals, regen tokens and guild credits you have.
 
-On Windows, if another accessibility mod for this game was installed before, "Remove Other Mod" in the `InjusticeAccess` folder turns it off. It asks first and deletes no files.
+On Windows, if another accessibility mod for this game was installed before, "Remove Other Mod" from the releases page turns it off. It asks first and deletes no files.
 
 ## Build and test
 

@@ -13,7 +13,7 @@ Both mods then run together; if its files are deleted first, the entry stays. Wh
 - The remover (`remover/`) uses ordinary message boxes, asks, gets administrator rights through Windows, and removes that value only. Other programs' values, other settings and all files stay.
   After "No" the mod does not ask again (`other-mod-kept.txt`); the remover can still be opened by hand.
 - Wording from the user, 2026-12-14: "you might have another injustice mod installed. These mods will conflict with each other. Please remove the previous mod or something."
-- In the Windows package and the one by hand, not in the one for Proton.
+- User, 2026-12-14: "Don't put the remover on the manager." It is in the package by hand and a download of its own on GitHub. The manager's packages have the spoken warning only.
 
 Checked: `tests/run_remover_test.sh` under Wine. On Windows with NVDA, `tests/remover_test.ps1` in the workflow (run 49361660270): all
 questions and answers work and are spoken, and with the entry left behind and the launcher gone, the game's program does not start. Not tried: Windows' own permission question (that machine
@@ -139,7 +139,7 @@ Next: the user's choice of moments, then check which fight events the mod can re
 - User, 2026-12-14, after playing with the arena sound, currency and practice mode: "let's just release it. And yeah, it went great." Given for 0.1.4, without the vibration cues. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Okay, just push it out as an update when you're done with it." Given for the epic gear fix as 0.1.5. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Yep. Release it." to the question whether to release the fix for supers as 0.1.6. Same places. Later releases need a new yes.
-- User, 2026-12-14: "Yeah," to the question whether to release the warning and the remover as 0.1.7, on GitHub and the manager's beta channel, with the remover as its own small download too. Later releases need a new yes.
+- User, 2026-12-14: "Yeah," to the question whether to release the warning and the remover as 0.1.7, on GitHub and the manager's beta channel, with the remover as its own small download too. Then: "Don't put the remover on the manager." Later releases need a new yes.
 
 ## Release 0.1.0, 2026-12-13
 
