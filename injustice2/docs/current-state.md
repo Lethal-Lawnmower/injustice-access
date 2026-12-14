@@ -16,6 +16,15 @@
    Still lines of their own: page headings, button hints, daily challenges, frame data (waits on purpose), and text the game writes late.
    **Not heard in the game, released as 0.1.3; whether it cures the tester's problem is open.** Still wanted: their log, screen reader, mod version.
 
+## Idea: controller haptics, 2026-12-13 (user: "I just thought of a great idea ... haptic vibrations with haptic vision")
+
+Use the user's own project Haptic Vision (DualSense haptics, public, GPL 3,
+https://github.com/Lethal-Lawnmower/haptic-vision) in this mod. Nothing is designed, built or approved for
+release yet; the user has not said which moments should vibrate and can test from the morning of 2026-12-14.
+The session working on Haptic Vision was asked how to call its Windows library, how it behaves with Steam
+Input and the game's own rumble, and which effects suit a fighting game. No answer yet.
+Next: the user's choice of moments, then check which fight events the mod can read reliably.
+
 ## Approvals
 
 - User, 2026-12-12: do the same early research and development as for Injustice 1 and carry over as much as possible.
