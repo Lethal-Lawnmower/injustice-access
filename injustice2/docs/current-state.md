@@ -139,6 +139,7 @@ Next: the user's choice of moments, then check which fight events the mod can re
 - User, 2026-12-14, after playing with the arena sound, currency and practice mode: "let's just release it. And yeah, it went great." Given for 0.1.4, without the vibration cues. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Okay, just push it out as an update when you're done with it." Given for the epic gear fix as 0.1.5. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Yep. Release it." to the question whether to release the fix for supers as 0.1.6. Same places. Later releases need a new yes.
+- User, 2026-12-14: "Yeah," to the question whether to release the warning and the remover as 0.1.7, on GitHub and the manager's beta channel, with the remover as its own small download too. Later releases need a new yes.
 
 ## Release 0.1.0, 2026-12-13
 
