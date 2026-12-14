@@ -1,11 +1,11 @@
 Injustice 2 Access: a screen-reader mod for Injustice 2 (Steam)
 
 This is an early version and mostly a personal project. I play on Linux, with Proton Experimental and Orca.
-On Windows, the speech part was checked with NVDA, but nobody has tried the mod in the game there yet.
+On Windows, testing has only just begun.
 If something is silent or wrong, please say so: https://github.com/Lethal-Lawnmower/injustice-access/issues
 
 BEFORE YOU START
-The licence agreement, combo lessons, practice mode, creating a guild, story and the online lobby have not been
+The licence agreement, combo lessons, creating a guild, story and the online lobby have not been
 fully tried in the game with this version. They are written from the game's files and may be wrong or silent in places.
 The game closed once by itself during a fight. The cause is not known.
 Online fights work, but how the game's servers treat a modified game is not known. Playing online is at your own risk.
@@ -28,8 +28,9 @@ LINUX
 KEYS
 Select in a fight: health, super meter and time. Hold it, or press it in menus: repeats the last speech.
 F3: reads the whole screen. In the licence agreement it reads on to the end; the right stick goes part by part.
+Left stick click, or F4, outside fights: how many credits, source crystals and other currency you have.
 Hold Select and press Start, or press F2: accessibility settings, in any menu or on the pause menu.
-There you can change or turn off each fight sound.
+There you can change or turn off each fight sound, and what buttons do.
 
 UPDATE
 Copy the new files over the old ones. Your settings are kept.

@@ -1,12 +1,12 @@
 # Injustice Access for Injustice 2
 
-**Early version.** It speaks menus, fighter select, fights, results, gear, Mother Boxes, leaderboards and tower fights. The licence agreement, combo lessons, practice mode, guild creation, story and online lobby
+**Early version.** It speaks menus, fighter select, fights, results, gear, Mother Boxes, leaderboards and tower fights. The licence agreement, combo lessons, guild creation, story and online lobby
 are written from the game's files and have not been tried in the game. One crash in a fight is unexplained. Download and how to install: [releases](https://github.com/Lethal-Lawnmower/injustice-access/releases), "Injustice 2 Access".
 
 State: [docs/current-state.md](docs/current-state.md). How the game works: [docs/engine-findings.md](docs/engine-findings.md),
 [docs/screens.md](docs/screens.md).
 
-Outside fights, left stick click or F4 says how many credits, source crystals, regen tokens and guild credits you have (not in a release yet).
+Outside fights, left stick click or F4 says how many credits, source crystals, regen tokens and guild credits you have.
 
 ## Build and test
 

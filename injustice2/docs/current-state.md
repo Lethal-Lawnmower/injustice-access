@@ -120,6 +120,7 @@ Next: the user's choice of moments, then check which fight events the mod can re
 - User, 2026-12-13: "Okay, put out an update and I'll install from the mod manager." Given for 0.1.1 (Away, guild pages, item counts), same places.
 - User, 2026-12-13: "Yes." to the question whether to publish the fixes of the second session as 0.1.2 now. Same places. Later releases need a new yes.
 - User, 2026-12-13: "push it, and I'll let them know." to the question whether to release the Windows report's fixes as 0.1.3. Same places. Later releases need a new yes.
+- User, 2026-12-14, after playing with the arena sound, currency and practice mode: "let's just release it. And yeah, it went great." Given for 0.1.4, without the vibration cues. Same places. Later releases need a new yes.
 
 ## Release 0.1.0, 2026-12-13
 
