@@ -33,6 +33,20 @@ void Reader::practice_label(Movie& m, const std::string& clip, const std::string
     }
 }
 
+// Some options change another one: "BLOCK ESCAPE" on sets "BLOCK MODE" to "ALWAYS".
+std::wstring Reader::other_settings(Movie& m, const std::string& changed) {
+    if (m.name != "ui_i_PracticeOptions") return {};
+    std::wstring line;
+    for (const auto& [path, text] : m.texts) {
+        if (!has_fragment(path, "option#.ToggleValue.Value.Text") || !is_shown(m, path)) continue;
+        std::wstring& known = m.settings[path];
+        const auto title = m.texts.find(parent(parent(parent(path))) + ".ToggleElement.Title");
+        if (!known.empty() && known != text.value && path != changed && title != m.texts.end()) line += L", " + title->second.value + L" " + text.value;
+        known = text.value;
+    }
+    return line;
+}
+
 void Reader::practice_text(const Movie& m, const std::string& path, uint32_t now) {
     if (m.name != "ui_i_PracticeHUD" || !has_fragment(path, "frameData.Cell_#.Text1.Text")) return;
     if (starts_with(path, kElements + (me() ? "frameDataRight." : "frameDataLeft."))) practice_.frames_due = now;

@@ -51,22 +51,27 @@ std::vector<Piece> pieces_of(const std::wstring& line) {
 
 }  // namespace
 
-std::string button_line_of(const std::string& movie) {
-    const auto line = lines().find(movie);
+std::string Reader::button_line(const Movie& m) const {
+    if (m.name == "ui_i_PracticeOptions") {  // three pages in one movie, see practice_label
+        for (const char* page : {"aiOptions", "practiceOptions", "recordOptions"})
+            if (!m.invisible.count(page)) return std::string(page) + ".navText.text";
+        return {};
+    }
+    const auto line = lines().find(m.name);
     return line == lines().end() ? std::string() : line->second;
 }
 
 // What is new in the line. Most buttons are said once for each visit of the page. In the Vault the Y button depends on the
 // item (equip this piece, buy this box), so it is said with every item that has it.
 std::wstring Reader::button_hints(Movie& m) {
-    const std::string path = button_line_of(m.name);
+    const std::string path = button_line(m);
     if (!button_hints_ || path.empty()) return {};
     const std::wstring line = panel_text(m, path);
     const bool vault = m.name == "ui_s_LootChestUnlock";
     std::wstring out;
     for (const Piece& piece : pieces_of(line)) {
-        // B always goes back; the right stick only turns and zooms the picture.
-        if (piece.button == L"[B]" || piece.button == L"[Cancel]" || piece.button.compare(0, 7, L"[RThumb") == 0) continue;
+        // B always goes back; the right stick only turns and zooms the picture. In the practice options B throws the changes away.
+        if ((piece.button == L"[B]" && m.name != "ui_i_PracticeOptions") || piece.button == L"[Cancel]" || piece.button.compare(0, 7, L"[RThumb") == 0) continue;
         if (vault && piece.button == L"[Y]") {
             if (item_hint_ == item_spoken_) continue;  // this item has had it
             item_hint_ = item_spoken_;

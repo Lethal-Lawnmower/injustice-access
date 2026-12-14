@@ -23,7 +23,6 @@ namespace ija {
 // Whether a field of a move list row belongs to what the row is now.
 bool move_field_shown(const std::map<std::string, std::string>& labels, const std::string& path);
 
-std::string button_line_of(const std::string& movie);  // where it is, empty without one; button_line.cpp
 
 class Reader {
 public:
@@ -83,6 +82,8 @@ private:
         std::pair<float, float> scroll = {0, 0};     // the part of a long list that is on the screen, in percent
         std::wstring hint;                           // button hint under a price, said once
         std::set<std::wstring> hints;                // what buttons do and other hints, each said once
+        std::map<std::string, std::wstring> settings;  // practice options as last known, see other_settings
+        int first_side = 0;                          // fighter select: the side this player chose on first
         uint32_t opened = 0;                         // a page loaded earlier was opened, see page_of
         uint32_t power_since = 0;                    // an opponent's power that came on, not said yet
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
@@ -101,7 +102,8 @@ private:
     std::wstring opponent_found(Movie& m) const;
     bool gear_slot_empty(const Movie& m, const std::string& item) const;
     void say_loadout(Movie& m);
-    std::wstring button_hints(Movie& m);  // button_line.cpp
+    std::string button_line(const Movie& m) const;  // where the page has it, empty without one; button_line.cpp
+    std::wstring button_hints(Movie& m);
     std::wstring panel_gear(const Movie& m, const std::string& panel) const;  // in the loadout panel of fighter select and pause
     // stats.cpp
     enum class StatsPart { WithLevel, Stats, Changed };  // Changed: only figures other than those last said
@@ -143,6 +145,7 @@ private:
     bool in_lesson() const;
     // practice.cpp
     void practice_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
+    std::wstring other_settings(Movie& m, const std::string& changed);
     void practice_text(const Movie& movie, const std::string& path, uint32_t now);
     void tick_practice(const Movie& movie, uint32_t now);
     std::wstring frame_data(const Movie& movie) const;

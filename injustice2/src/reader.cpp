@@ -686,7 +686,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     if (!figures.count(figure)) fresh.push_back(figure);
                     continue;
                 }
-                if (path == button_line_of(m.name)) {
+                if (path == button_line(m)) {
                     const bool loadout = !last_clips_.empty() && has_fragment(last_clips_[0], "BaseScreen.loadoutModule.loadout#");
                     if (loadout && collect_) continue;  // comes after what is in the loadout, see say_loadout
                     if (const std::wstring hint = button_hints(m); !hint.empty()) fresh.push_back(hint);
@@ -802,6 +802,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         const bool echo = typing_ && m.name == "ui_c_MsgBox" && m.spoken.count("typing");
         if (m.name == "ui_c_MsgBox") { if (typing_) m.spoken["typing"] = L"1"; else m.spoken.erase("typing"); }
         std::wstring line = joined(group.whole && !echo ? all : fresh);
+        if (m.name == "ui_s_MainMenu" && !online_ && std::string(group.fields[0]) == "bottomLeftMsg.message.text")
+            if (const auto root = m.labels.find("_root"); root != m.labels.end() && starts_with(root->second, "pause")) continue;  // who paused: the only player
         if (m.name == "ui_s_MainMenuBanners") {  // the challenges come back with every return to the menu
             if (line == challenges_said_ || fresh.size() < 2) continue;
             challenges_said_ = line;
@@ -810,8 +812,12 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         if (cursor) {
             for (const std::string& clip : m.focus)
                 for (const std::wstring& state : states_of(m, clip)) line += L", " + state;
-            if (group.side && group.side != last_cursor_side_)
-                line = (!side_known_ ? L"Player " + std::to_wstring(group.side) : group.side - 1 == me() ? L"You" : L"Opponent") + L", " + line;
+            // Alone, the player chooses for both fighters, and for that moment the game gives them the other side.
+            if (side_known_ && group.side - 1 == me() && !m.first_side) m.first_side = group.side;
+            const bool for_opponent = side_known_ && !online_ && m.name == "ui_ps_CharGrid" && group.side && m.first_side && m.first_side != group.side;
+            const bool alone = side_known_ && m.name == "ui_ps_ArenaSelect" && group.side && panel_text(m, "grid.p" + std::to_string(3 - group.side) + "ArenaName.arenaName.Text").empty();
+            if (group.side && group.side != last_cursor_side_ && !alone)
+                line = (for_opponent ? L"Opponent" : !side_known_ ? L"Player " + std::to_wstring(group.side) : group.side - 1 == me() ? L"You" : L"Opponent") + L", " + line;
             if (group.side) last_cursor_side_ = group.side;
             if (m.name == "ui_ps_CharGrid" && group.side)
                 if (const std::wstring stats = fighter_stats(m, "playerSelectPos.playerSelectGrid.P" + std::to_string(group.side) + "module.charModVis.charModule", StatsPart::WithLevel); !stats.empty()) line += L", " + stats;
@@ -969,7 +975,7 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
             if (m.name == "ui_s_Options" && toggle != std::string::npos)
                 if (const auto about = m.texts.find(pending_.path.substr(0, toggle) + "AudioToggleInterface.Audio.AudioText.Text"); about != m.texts.end() && about != text && has_word(about->second.value))
                     line += L", " + about->second.value;
-            say(line, true);
+            say(line + other_settings(m, pending_.path), true);
         }
         return;
     }
@@ -1018,13 +1024,14 @@ void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
         place = parts.size();
         if (!position.empty()) add_part(parts, position);
     }
+    other_settings(m, {});  // what they are now
     item_parts_ = parts;
     last_clips_ = pending_.clips;
     last_focus_movie_ = pending_.movie;
     // A step of the ladder without its opponent is only the animation after a fight.
     if (!found || (m.name == "ui_s_TowersProgression" && std::none_of(parts.begin(), parts.end(), [](const std::wstring& p) { return has_letter(p) && p.find(L" of ") == std::wstring::npos; }))) return;
     item_spoken_ = now;
-    mark_groups(m, button_line_of(m.name), false, now);
+    mark_groups(m, button_line(m), false, now);
     if (const std::string& box = pending_.clips[0]; m.name == "ui_s_LootChestUnlock" && starts_with(box, "chestSelect.cell")) {
         mark_groups(m, "chestSelect.priceVis", true, now);
         // The game sells bronze, silver and gold boxes only when none of that kind is left, and does not say so.

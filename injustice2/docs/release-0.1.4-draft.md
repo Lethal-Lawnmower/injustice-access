@@ -13,5 +13,7 @@ A big update, mostly from a player's reports. Thank you!
 - Comparing gear after a fight says both pieces.
 - Mother Boxes: the mod tells you when you must open the ones you have before you can buy more.
 - Renaming loadouts: each letter is echoed if you turn on F2, "Type names in the game's own box", and use a computer keyboard. Steam's own keyboard in Big Picture cannot be read.
+- Practice mode: the option pages say which button keeps, cancels or resets your changes, and when one option changes another.
+- Choosing the opponent for practice now says "Opponent", not "You".
 
 To fill in before publishing: which of these were heard in the game.

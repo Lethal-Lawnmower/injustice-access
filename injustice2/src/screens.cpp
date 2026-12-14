@@ -227,6 +227,7 @@ const std::vector<TextGroup>& text_groups() {
 
         // What the buttons do, after everything else about an item. button_line.cpp has the same list and the rules.
         {G::Detail, "ui_s_LootChestUnlock", {"buttons.navText.Text"}},
+        {G::Detail, "ui_i_PracticeOptions", {"aiOptions.navText.text", "practiceOptions.navText.text", "recordOptions.navText.text"}},
         {G::Detail, "ui_s_CAPCustomization", {"BaseScreen.navVis.navText.Text"}},
         {G::Detail, "ui_s_Inventory", {"inventoryPopup.navTextVis.navText.Text"}},
         {G::Detail, "ui_s_GearFilter", {"gearFilterVis.gearFilter.navText.Text"}},

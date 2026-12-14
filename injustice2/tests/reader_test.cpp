@@ -847,7 +847,22 @@ int main() {
         g.label("", "BuildOnPractice");
         g.label("practiceOptions.option0", "GainFocus"); g.wait(600);
         g.label("practiceOptions.option0", "LoseFocus"); g.label("practiceOptions.option1", "GainFocus"); g.wait(600);
+        g.reader.set_button_hints(true);
         expect("practice: only the page that is open", {L"! PRACTICE OPTIONS, DAMAGE INFO, 1 of 2", L"! FRAME DATA, 2 of 2"});
+        g.open(4, "ui_i_PracticeOptions");
+        const wchar_t* titles[] = {L"BLOCK MODE:", L"BLOCK ESCAPE:"};
+        g.text("aiOptions.navText.text", L"[A] ACCEPT  [B] CANCEL  [Y] DEFAULT");
+        g.text("practiceOptions.navText.text", L"[A] ACCEPT  [B] CANCEL  [Y] DEFAULT");
+        for (int i = 0; i < 2; ++i) {
+            g.text("aiOptions.option" + std::to_string(i) + ".ToggleElement.Title", titles[i]);
+            g.text("aiOptions.option" + std::to_string(i) + ".ToggleValue.Value.Text", L"OFF");
+        }
+        g.label("aiOptions.option1", "GainFocus"); g.label("", "BuildOnAI"); g.wait(600);
+        expect("AI options: what the buttons do", {L"! BLOCK ESCAPE: OFF, A ACCEPT, B CANCEL, Y DEFAULT, 2 of 2"});
+        g.text("aiOptions.option0.ToggleValue.Value.Text", L"ALWAYS"); g.text("aiOptions.option1.ToggleValue.Value.Text", L"ON"); g.wait(600);
+        expect("AI options: one changes another", {L"! ON, BLOCK MODE: ALWAYS"});
+        g.text("aiOptions.option1.ToggleValue.Value.Text", L"OFF"); g.wait(600);
+        expect("AI options: nothing else changed", {L"! OFF"});
         g.open(2, "ui_i_Recorder");
         g.text("recorder.navText.text", L"[!Select] Stop");
         g.label("recorder.meterState", "Record"); g.label("", "BuildOn"); g.wait(600);

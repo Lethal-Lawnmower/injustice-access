@@ -3,6 +3,17 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Practice mode, from the user's session of 2026-12-14 (fixed in the source, not heard in the game)
+
+By the log, spoken for the first time: currency (main menu and practice), gear of both fighters in the pause menu, Y and X on arena select, figures of the fighters.
+- AI options were lost: the user set "BLOCK ESCAPE" and "THROW ESCAPE" to ON five times, and they were back at OFF. The page says "[A] ACCEPT [B] CANCEL [Y] DEFAULT" and the mod did not.
+  B throws the changes away, Y sets everything back. All three are now said when one of the option pages opens, B too, which is left out elsewhere.
+- "BLOCK ESCAPE" ON also sets "BLOCK MODE" to "ALWAYS"; that is now said with it: "ON, BLOCK MODE: ALWAYS".
+- The opponent chosen for practice was announced as "You, SUPERMAN": the game gives the player the other side for that moment. Now "Opponent, SUPERMAN". Alone on arena select there is no "You" before the arena.
+- The pause menu no longer says the player's own name after "MOVE LIST" (it says who paused; kept online).
+
+Checked: reader tests; replay of all logs: only these lines changed. "THROW ESCAPE" in the AI options is about the opponent escaping. To be thrown, the first lesson of BASIC MOVES has "Escape 2 Throws".
+
 ## What the buttons do, and boxes that cannot be bought yet, 2026-12-14 (asked for by the tester; built, not heard in the game, not released)
 
 "you can equip stuff straight from the motherbox screen after opening. the mod didn't tell me that. another little thing where the controls on an item don't read yet."
