@@ -27,7 +27,7 @@ does not state (0xF79A80, and the price in the logs comes only at 0). Not said f
 Checked: reader tests with sanitizers; replay of all logs: only lines with these hints changed. Seen in logs: Vault, Customize, arena select, guilds, AI battles, Hero Card, a filter of the inventory.
 The inventory itself, Multiverse, towers, leaderboard, options and brightness are from the game's files only.
 
-## How much currency you have, 2026-12-14 (asked for by the tester, key chosen by the user; built, not tried in the game, not released)
+## How much currency you have, 2026-12-14 (asked for by the tester, key chosen by the user; tried by the user, released in 0.1.4)
 
 "another thing I've found that doesn't read is the amount of credits you have overall. I wanted to buy some boxes but it only told me how much they cost."
 User: "I think we should map this to left stick click for currency". Left stick click, or F4, outside fights: "45,478 CREDITS, 2,700 SOURCE CRYSTALS, 4 REGEN TOKENS, 0 GUILD CREDITS".
