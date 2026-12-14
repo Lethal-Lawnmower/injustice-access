@@ -216,3 +216,9 @@ the texts of the event before. Evidence: frame labels in the movie and the calls
 
 `ui_s_GearCharacterSelect` calls `charSelectVis.scrollBar.meter.TweenScrollBar (from, to)`: the visible part in percent. Logged: (0, 44.7368) at the top, steps of 2.63158 per row,
 (55.2632, 100) at the end. 17 rows / 0.447368 = 38 fighters; from / 100 * 38 = first row on the screen. `ui_s_Inventory` calls the same function, but its rows hold several items, so it is not used there.
+
+## Kinds of gear
+
+The kinds 0 to 3 are written to the pages as the labels "Common", "Rare", "Legendary", "Rarity4" (0xA39100, 0xAE4210, 0xF7FDD0), but are common, rare, EPIC and LEGENDARY on the screen.
+Evidence: in all logs `rarityState (Legendary)` comes with the text "EPIC" (4 of 4); the gear filter (0xEFF740) and reward names (0x704F20) call kind 2 "Epic", and the filter calls kind 3 "Legendary".
+Only the filter page has labels with the real names. No log has a piece of kind 3 yet.

@@ -297,8 +297,14 @@ std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& i
         else if (name == "trainingprogress" && label == "complete") state = L"training complete";
         else if (name == "newindicator" && is_shown_label(label) && is_shown(m, parent(clip))) state = L"new";
         else if ((name == "equipped" || name == "equippedvis") && label == "selected") state = L"equipped";
-        else if ((name == "raritybacking" || name == "rarity") && (label == "common" || label == "rare" || label == "legendary") && is_shown(m, parent(clip)))
-            state = label == "common" ? L"common" : label == "rare" ? L"rare" : L"legendary";
+        else if ((name == "raritybacking" || name == "rarity") && is_shown(m, parent(clip))) {
+            // The label "Legendary" is the third of four kinds, "EPIC" on the screen; "Rarity4" is legendary gear. Only the filter page uses the real names.
+            const bool real_names = m.name == "ui_s_GearFilter";
+            if (label == "common") state = L"common";
+            else if (label == "rare") state = L"rare";
+            else if (label == "epic" || (label == "legendary" && !real_names)) state = L"epic";
+            else if (label == "rarity4" || label == "legendary") state = L"legendary";
+        }
         else if (m.name == "ui_s_TutorialHub" && name == "icon" && label == "trial") state = L"trial";
         else if (m.name == "ui_s_TutorialHub" && name == "checkmark" && leaf(parent(clip)) == "Icon") state = label == "on" ? L"complete" : L"not complete";
         else if (name == "afkstate" && label == "on") state = L"away";

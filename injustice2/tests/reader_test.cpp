@@ -840,6 +840,23 @@ int main() {
     }
     {
         Game g;
+        g.open(1, "ui_s_Inventory");
+        g.label("", "BuildOn"); g.label("inventoryPopup", "BuildOn");
+        const std::string cells = "inventoryPopup.gearGridSize.gearGrid.cell";
+        const char* kinds[] = {"Legendary", "Rarity4"};
+        for (int i = 0; i < 2; ++i) {
+            const std::string cell = cells + std::to_string(i);
+            g.text(cell + ".focus.details.gearName.Text", i ? L"Cowl" : L"Belt");
+            g.label(cell + ".focus.details.rarity", kinds[i]);
+        }
+        for (int i = 0; i < 2; ++i) {
+            if (i) g.label(cells + "0.focus", "LoseFocus");
+            g.label(cells + std::to_string(i) + ".focus", "GainFocus"); g.wait(1500);
+        }
+        expect("epic and legendary gear", {L"! Belt, epic, 1 of 2", L"! Cowl, legendary, 2 of 2"});
+    }
+    {
+        Game g;
         g.open(1, "ui_i_PracticeOptions");
         for (const char* page : {"aiOptions", "practiceOptions", "recordOptions"}) g.text(std::string(page) + ".Title.Text", page[0] == 'a' ? L"AI OPTIONS" : page[0] == 'p' ? L"PRACTICE OPTIONS" : L"RECORD OPTIONS");
         g.text("recordOptions.HelpText", L"Record the AI.");
