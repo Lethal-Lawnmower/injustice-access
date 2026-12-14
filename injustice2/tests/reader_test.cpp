@@ -3,6 +3,7 @@
 // The sequences are deduced from the game's files, not recorded from the running game.
 #include <cstdio>
 
+#include "wallet.h"
 #include "reader.h"
 #include "screens.h"
 
@@ -1237,6 +1238,8 @@ int main() {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});
     }
+    said = {wallet_text({{45478, 2700, 4, 0}}), wallet_text({{1000000, 999, 1000, 12}})};
+    expect("currency", {L"45,478 CREDITS, 2,700 SOURCE CRYSTALS, 4 REGEN TOKENS, 0 GUILD CREDITS", L"1,000,000 CREDITS, 999 SOURCE CRYSTALS, 1,000 REGEN TOKENS, 12 GUILD CREDITS"});
     std::printf(failed ? "%d failed\n" : "all passed\n", failed);
     return failed != 0;
 }

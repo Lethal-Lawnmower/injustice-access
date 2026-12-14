@@ -28,6 +28,7 @@
 #include "screens.h"
 #include "settings.h"
 #include "speech.h"
+#include "wallet.h"
 #include "tones.h"
 
 namespace ija {
@@ -275,9 +276,31 @@ void on_arena_prompt(int side, bool on) {
     if (g_arena_volume) play_sample(Cue::ArenaObject, g_arena_volume, 0);
 }
 
+// The currency is asked for in the pad hook or by a key, but only the thread of the window may call the game's
+// function. It also has to be the thread that fills the menus, which is checked rather than assumed.
+std::atomic<HWND> g_window = nullptr;
+std::atomic<DWORD> g_window_thread = 0;
+std::atomic<bool> g_menus_on_window_thread = false;
+const UINT kSayCurrency = RegisterWindowMessageW(L"InjusticeAccess.SayCurrency");
+
+void ask_currency() {
+    if (g_menu_open || g_reader.is_fighting() || !g_in_front) return;
+    if (const HWND window = g_window) PostMessageW(window, kSayCurrency, 0, 0);
+}
+
+void say_currency() {
+    Wallet wallet;
+    const bool known = g_menus_on_window_thread && read_wallet(wallet);
+    if (!g_menus_on_window_thread) log_write("currency: the menus are filled by another thread");
+    std::lock_guard lock(g_mutex);
+    if (known) log_write("currency: %d %d %d %d", wallet.amount[0], wallet.amount[1], wallet.amount[2], wallet.amount[3]);
+    speech::say(known ? to_utf8(wallet_text(wallet)) : "No currency to read", true);
+}
+
 void on_call(uintptr_t element, const std::string& method, const std::string& argument) {
     Place at;
     if (!find_place(element, at)) return lost_event("call");
+    if (GetCurrentThreadId() == g_window_thread) g_menus_on_window_thread = true;
     const std::string movie = short_movie_name(at.name), path = at.path + "." + method;
     if (is_typed(path)) return;
     std::lock_guard lock(g_mutex);
@@ -554,6 +577,10 @@ DWORD WINAPI h_get_pad_state(DWORD pad, XINPUT_STATE* state) {
     if (result == ERROR_SUCCESS && state) {
         XINPUT_GAMEPAD& real = state->Gamepad;
         down = real.wButtons & XINPUT_GAMEPAD_BACK;
+        static bool stick_was_down[XUSER_MAX_COUNT] = {};
+        const bool stick_down = real.wButtons & XINPUT_GAMEPAD_LEFT_THUMB;
+        if (stick_down && !stick_was_down[pad]) ask_currency();
+        stick_was_down[pad] = stick_down;
         PadInput seen = {real.wButtons, real.bLeftTrigger, real.bRightTrigger, real.sThumbLX, real.sThumbLY, real.sThumbRX, real.sThumbRY};
         bool wants_open = false, refused = false;
         const auto command = g_pads.filter(static_cast<int>(pad), seen, now, g_menu_open, may_open(), wants_open, refused, chord);
@@ -595,6 +622,9 @@ void menu_key(WPARAM key, bool repeated) {
 
 // This game takes its keys from the ordinary messages, so keeping one back is enough.
 LRESULT WINAPI h_window_proc(HWND window, UINT message, WPARAM wide, LPARAM data) {
+    g_window = window;
+    g_window_thread = GetCurrentThreadId();
+    if (message == kSayCurrency && kSayCurrency) { say_currency(); return 0; }
     if (message == WM_ACTIVATEAPP) { g_in_front = wide != 0; log_write("window %s", wide ? "in front" : "in the background"); }
     if (message == WM_CHAR && g_menu_open) return 0;
     if (message == WM_KEYDOWN || message == WM_KEYUP) {
@@ -604,8 +634,9 @@ LRESULT WINAPI h_window_proc(HWND window, UINT message, WPARAM wide, LPARAM data
             if (was_open) menu_key(wide, repeated);
             else if (wide == VK_F2 && !repeated) may_open() ? open_menu() : refuse_menu();
             else if (wide == VK_F3 && !repeated) g_reader.read_screen();
+            else if (wide == VK_F4 && !repeated) ask_currency();
         }
-        if (!g_keys.pass(static_cast<unsigned>(wide), up, was_open || wide == VK_F2 || wide == VK_F3)) return 0;
+        if (!g_keys.pass(static_cast<unsigned>(wide), up, was_open || wide == VK_F2 || wide == VK_F3 || wide == VK_F4)) return 0;
     }
     return o_window_proc(window, message, wide, data);
 }

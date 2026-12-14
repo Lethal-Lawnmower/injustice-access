@@ -183,6 +183,13 @@ played fights it was on only then (c04 or 2c04; c08 between the two life bars, 1
 Each fighter has two life bars. Health falls from 1 to 0, a contact with damage 100 ends the bar, then health is 1 again. The display marks it with `RedOn` on
 `flawlessIndicator`. `leftComboCounter` and `rightComboCounter` stand on the side of the fighter who is hit: `Start`, texts, `Finish`, then the texts once more.
 
+## Currency (2026-12-14, from the code)
+
+0xB39030 `int (controller, currency)` gives a balance; the vault (0xF936E0) writes its four results into `wallet.walletPos`, in the order of 0xF980A0:
+0 `entryCoins` (credits), 1 `entryPremium` (source crystals), 2 `entryRerollTokens` (regen tokens), 3 `entryGuildCoins` (guild credits).
+It adds a guarded number of the profile (entries 2, 5, 44, 3 of the table at profile + 0x4BD7D8) and one from the online service. It allocates and locks, so it must run on the game's own thread.
+Users: 0x43DC370 points to an array of pointers and a count. User +0 is the handle (its +8 is the controller number), +8 is -1 without a login, +0x20 the profile.
+
 ## Arena objects (2026-12-13, from session logs)
 
 `HUDBase.interactableLeft` and `Right` get `BuildOn` when the player's prompt appears and `BuildOff` when it goes (306 times on the left in all

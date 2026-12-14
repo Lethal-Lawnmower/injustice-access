@@ -3,6 +3,17 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## How much currency you have, 2026-12-14 (asked for by the tester, key chosen by the user; built, not tried in the game, not released)
+
+"another thing I've found that doesn't read is the amount of credits you have overall. I wanted to buy some boxes but it only told me how much they cost."
+User: "I think we should map this to left stick click for currency". Left stick click, or F4, outside fights: "45,478 CREDITS, 2,700 SOURCE CRYSTALS, 4 REGEN TOKENS, 0 GUILD CREDITS".
+In a fight and in the F2 menu it does nothing. The game still gets the click; no prompt in any of our logs uses it in a menu.
+The numbers come from the function the vault itself uses (`src/wallet.cpp`), called on the window's thread and only if the menus are filled by that thread. If they cannot be had, or all four
+are 0 (the profile may not be loaded), it says "No currency to read" and the log has the reason ("currency: ...").
+
+To check in the game: the log line "currency: ..." against the figures in the vault; that the two threads are the same.
+The same message: boxes can only be bought when none of that kind is left to open. That is the game's rule; the mod does not say it.
+
 ## Sound for arena objects, 2026-12-14 (asked for by the tester, passed on by the user; built, not heard in the game, not released)
 
 "an audio cue that is distinct to let you know about stage interactables." When the game's Interact prompt appears for the player: a quick rising sweep and a high ping,

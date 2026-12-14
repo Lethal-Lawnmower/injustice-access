@@ -6,6 +6,8 @@ are written from the game's files and have not been tried in the game. One crash
 State: [docs/current-state.md](docs/current-state.md). How the game works: [docs/engine-findings.md](docs/engine-findings.md),
 [docs/screens.md](docs/screens.md).
 
+Outside fights, left stick click or F4 says how many credits, source crystals, regen tokens and guild credits you have (not in a release yet).
+
 ## Build and test
 
 Needs CMake and MinGW-w64 for x86_64. Sources shared with the first game are used from `../injustice1`.
