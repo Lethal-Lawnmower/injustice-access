@@ -23,8 +23,8 @@ void warn(const std::wstring& folder) {
         CloseHandle(process.hThread);
         CloseHandle(process.hProcess);
     }
-    speech::say(started ? "Another accessibility mod is running too, which can cause problems. When you close the game, you will be asked whether to turn it off."
-                        : "Another accessibility mod is running too, which can cause problems. Please uninstall it.", false);
+    speech::say(started ? "You might have another Injustice 2 mod installed. These mods will conflict with each other. Please remove the other mod. When you close the game, you can choose Yes to turn it off."
+                        : "You might have another Injustice 2 mod installed. These mods will conflict with each other. Please remove the other mod.", false);
 }
 
 }  // namespace ija::other_mod

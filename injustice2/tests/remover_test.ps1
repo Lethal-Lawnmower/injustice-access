@@ -76,6 +76,6 @@ Answer 'Turn the other mod off?' $yes
 Answer 'Done.' $close; $p.WaitForExit()
 Check 'an empty key goes too' (-not (Test-Path $key))
 
-foreach ($line in 'nothing to remove', 'Turn the other mod off', 'no longer starts with Injustice 2', 'Another accessibility mod is running too') {
+foreach ($line in 'nothing to remove', 'Turn the other mod off', 'no longer starts with Injustice 2', 'These mods will conflict with each other. Please remove the other mod') {
   Check "NVDA said: $line" ([bool](Select-String -Path $NvdaLog -Pattern $line -SimpleMatch))
 }

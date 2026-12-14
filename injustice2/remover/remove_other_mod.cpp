@@ -82,7 +82,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR arguments, int) {
         if (!after_game) box(L"There is nothing to remove. No other accessibility mod is set to start with Injustice 2.", MB_ICONINFORMATION);
         return 0;
     }
-    std::wstring question = L"Another accessibility mod is set to start with Injustice 2. Two at once can cause problems, and if its files were deleted, the game cannot start.\n\n"
+    std::wstring question = L"You might have another Injustice 2 mod installed. These mods will conflict with each other. If you already deleted its files, the game cannot start until it is turned off.\n\n"
                             L"Turn the other mod off? Windows will then ask for permission. Injustice Access stays, and no files are deleted.";
     if (after_game) question += L"\n\nIf you choose No, you will not be asked again.";
     wchar_t self[MAX_PATH];

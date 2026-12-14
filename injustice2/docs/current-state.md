@@ -12,6 +12,7 @@ Both mods then run together; if its files are deleted first, the entry stays. Wh
 - The mod reads that value at start (`src/other_mod.cpp`). If it names that launcher, it says so and starts `Remove Other Mod.exe`, which asks once the game is closed.
 - The remover (`remover/`) uses ordinary message boxes, asks, gets administrator rights through Windows, and removes that value only. Other programs' values, other settings and all files stay.
   After "No" the mod does not ask again (`other-mod-kept.txt`); the remover can still be opened by hand.
+- Wording from the user, 2026-12-14: "you might have another injustice mod installed. These mods will conflict with each other. Please remove the previous mod or something."
 - In the Windows package and the one by hand, not in the one for Proton.
 
 Checked: `tests/run_remover_test.sh` under Wine. On Windows with NVDA, `tests/remover_test.ps1` in the workflow (run 49361660270): all
