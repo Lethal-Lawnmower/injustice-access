@@ -3,7 +3,7 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
-## Tutorial texts cut off, and Select, 2026-12-14 (reported by the tester; built, not heard in the game, not released)
+## Tutorial texts cut off, and Select, 2026-12-14 (reported by the tester; tried by the user, released in 0.1.8)
 
 "the tooltips giving information get interupted with the okay button. also while you can hold select to repeat the combo or move when performing, that activates the ai demonstration"
 User: "Could we bind the tutorial help stages and text to the right stick? And then right stick click in to repeat the entire screen, maybe? Well, the entire tutorial text?"
@@ -13,7 +13,8 @@ User: "Could we bind the tutorial help stages and text to the right stick? And t
 - Right stick up and down: text, task, count, tip, tasks, steps of the combo, buttons, each with its place ("0 / 3, 2 of 3"). Right stick click, or F3: all of it. Said once after the first text.
   Only while `ui_i_Tutorial` is open. The stick is not kept from the game: none of its lessons names it, and by the controller page nothing in a fight is on it.
 
-Checked: reader tests with sanitizers; replay of all logs: only "OK" and the new hint changed; 18 hook sites. Needs the game: the stick itself, and the combo lessons of the fighters, which no log of ours has.
+Checked: reader tests with sanitizers; replay of all logs: only "OK" and the new hint changed; 18 hook sites. In the game (user, log of 2026-12-14, first lesson): text, "A OK", the hint, every piece and
+the click. Pushing the stick down never counted as "Hold Duck", so it does not move the fighter. Not yet: the combo lessons of the fighters, and Select with "View Demo".
 
 ## Another accessibility mod on the same PC, 2026-12-14 (user: "build the warn and the remover, as long as it's easy for them to do"; released in 0.1.7)
 
@@ -152,6 +153,7 @@ Next: the user's choice of moments, then check which fight events the mod can re
 - User, 2026-12-14: "Okay, just push it out as an update when you're done with it." Given for the epic gear fix as 0.1.5. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Yep. Release it." to the question whether to release the fix for supers as 0.1.6. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Yeah," to the question whether to release the warning and the remover as 0.1.7, on GitHub and the manager's beta channel, with the remover as its own small download too. Then: "Don't put the remover on the manager." Later releases need a new yes.
+- User, 2026-12-14, after trying the tutorial: "Looks great. Push it, update it." Given for the tutorial texts and the right stick as 0.1.8. Same places. Later releases need a new yes.
 
 ## Release 0.1.0, 2026-12-13
 
