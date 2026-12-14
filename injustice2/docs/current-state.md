@@ -147,11 +147,15 @@ tries the guild page.
 `injustice2-v0.1.2` on GitHub and in the beta channel: guild cards, tutorial checklists, hero card positions, quieter tutorials, the Default button. Downloads checked against the catalog's
 checksums. Next: the user updates through the manager; what happens when typing a guild name is still to be found out.
 
-## Epic gear was called legendary, 2026-12-14 (tester's report; fixed in the source after 0.1.4, not heard in the game)
+## Epic gear was called legendary, 2026-12-14 (tester's report; fixed in 0.1.5, not heard in the game)
 
 "the game says when viewing gear legendary, when it should just say epic ... actually it says legendary and epic on the same piece". The mod spoke the label of the colour behind the piece, and the
 game's label for epic is "Legendary"; "EPIC" came from the card's text. Now "epic", once; real legendary gear (label "Rarity4"), which had no word in the lists, says "legendary".
-Evidence: engine-findings.md, "Kinds of gear". Reader tests pass; in the replay of all logs only the epic piece changed. Goes into the next release, which needs a new yes.
+Evidence: engine-findings.md, "Kinds of gear". Reader tests pass; in the replay of all logs only the epic piece changed.
+
+## Release 0.1.5, 2026-12-14
+
+`injustice2-v0.1.5` on GitHub and in the beta channel: only the epic and legendary fix. Without the vibration cues. Downloads checked against the catalog's checksums. Next: a tester with legendary gear says how it reads.
 
 ## Release 0.1.4, 2026-12-14
 
