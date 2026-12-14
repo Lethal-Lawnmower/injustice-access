@@ -3,7 +3,7 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
-## Practice mode, from the user's session of 2026-12-14 (fixed in the source, not heard in the game)
+## Practice mode, from the user's session of 2026-12-14 (fixed in 0.1.4, not heard in the game)
 
 By the log, spoken for the first time: currency (main menu and practice), gear of both fighters in the pause menu, Y and X on arena select, figures of the fighters.
 - AI options were lost: the user set "BLOCK ESCAPE" and "THROW ESCAPE" to ON five times, and they were back at OFF. The page says "[A] ACCEPT [B] CANCEL [Y] DEFAULT" and the mod did not.
@@ -14,7 +14,7 @@ By the log, spoken for the first time: currency (main menu and practice), gear o
 
 Checked: reader tests; replay of all logs: only these lines changed. "THROW ESCAPE" in the AI options is about the opponent escaping. To be thrown, the first lesson of BASIC MOVES has "Escape 2 Throws".
 
-## What the buttons do, and boxes that cannot be bought yet, 2026-12-14 (asked for by the tester; built, not heard in the game, not released)
+## What the buttons do, and boxes that cannot be bought yet, 2026-12-14 (asked for by the tester; released in 0.1.4, not heard in the game)
 
 "you can equip stuff straight from the motherbox screen after opening. the mod didn't tell me that. another little thing where the controls on an item don't read yet."
 The button line of 14 pages is now read after the item (`src/button_line.cpp`): Vault, Customize, inventory, gear filter, arena select, guilds, Multiverse, towers, AI battles, leaderboard,
@@ -38,7 +38,7 @@ are 0 (the profile may not be loaded), it says "No currency to read" and the log
 To check in the game: the log line "currency: ..." against the figures in the vault; that the two threads are the same.
 The same message: boxes can only be bought when none of that kind is left to open. That is the game's rule; the mod does not say it.
 
-## Sound for arena objects, 2026-12-14 (asked for by the tester, passed on by the user; built, not heard in the game, not released)
+## Sound for arena objects, 2026-12-14 (asked for by the tester, passed on by the user; released in 0.1.4, not heard in the game)
 
 "an audio cue that is distinct to let you know about stage interactables." When the game's Interact prompt appears for the player: a quick rising sweep and a high ping,
 from the middle, because the prompt does not tell where the object is. F2 menu: "Arena object sound", 60 percent at first, 0 is off; also under "Listen to a sound".
@@ -46,7 +46,7 @@ A prompt that returns within 0.3 s counts as the same object (`src/arena_prompt.
 
 Checked: tests for the prompt rule and the tone, build without warnings.
 
-## Third report from the Windows tester, 2026-12-14 (passed on by the user; built, not heard in the game, not released)
+## Third report from the Windows tester, 2026-12-14 (passed on by the user; released in 0.1.4, not heard in the game)
 
 1. Comparing new gear after a fight said only one piece. Confirmed in our log of 2026-12-12: only the worn one was spoken. Now in one line:
    "New: Durable Ultimate Savage Pauldrons, ... Equipped: Inlaid Shoulder Guard, ...". Opening the details without comparing says the new piece again.
@@ -57,7 +57,7 @@ Checked: tests for the prompt rule and the tone, build without warnings.
 
 Checked: reader tests with sanitizers; replay of all logs: only these lines are new.
 
-## Loadouts: what is in them, and their names, 2026-12-14 (reported by the user; built, not heard in the game, not released)
+## Loadouts: what is in them, and their names, 2026-12-14 (reported by the user; released in 0.1.4, not heard in the game)
 
 1. "when selecting a character, pressing square/x ... shows your loadout. currently what you have equipped in there doesn't read." Now "Loadout 2, STRENGTH 1242, ...,
    Equipped: Gotham Defender's Cowl, ...". Empty places are left out; a locked loadout says only "locked". The loadout choice before a fight has the same panel and code, but no log shows it.
@@ -71,7 +71,7 @@ Checked: reader tests with sanitizers; replay of all logs: only these lines are 
 
 Checked: reader tests with sanitizers, replay of all logs, 18 hook sites. The text entry itself, both ways, has **never been seen running**; whether the own box takes keys in Big Picture is open.
 
-## Second report from the Windows tester, 2026-12-14 (passed on by the user; built, not heard in the game, not released)
+## Second report from the Windows tester, 2026-12-14 (passed on by the user; released in 0.1.4, not heard in the game)
 
 1. New abilities, and abilities to equip in Customize, only said what they replace. The mod read `abilityDetailsAll` but not `abilityShortText`, which holds what
    the move does. Now: name, what it does, what it replaces. From the code only: no log of ours contains an ability with its text.
@@ -145,6 +145,12 @@ tries the guild page.
 
 `injustice2-v0.1.2` on GitHub and in the beta channel: guild cards, tutorial checklists, hero card positions, quieter tutorials, the Default button. Downloads checked against the catalog's
 checksums. Next: the user updates through the manager; what happens when typing a guild name is still to be found out.
+
+## Release 0.1.4, 2026-12-14
+
+`injustice2-v0.1.4` on GitHub and in the beta channel, built from `main`, so without the vibration cues: currency, what buttons do, arena object sound, fighters' figures, gear in the pause menu,
+loadouts on fighter select, abilities, gear compare, Mother Box reminder, renaming with a keyboard, practice options. Downloads checked against the catalog's checksums. The user tried currency, the
+arena sound, the figures and the pause menu ("it went great"). Not heard yet: the button line in the Vault, the reminder, the practice fixes. Next: the testers' reports on these.
 
 ## Release 0.1.3, 2026-12-13
 
