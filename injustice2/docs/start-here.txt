@@ -16,6 +16,12 @@ INSTALL
    It is the one that holds Injustice2.exe.
 3. Copy everything inside "Copy into game folder" there. If dinput8.dll already exists, another mod uses it: stop.
 
+ANOTHER ACCESSIBILITY MOD ON WINDOWS
+If you have used another accessibility mod for Injustice 2, turn it off first. Two at once can cause problems, and if you
+only deleted its files, the game may not start at all. Open "Remove Other Mod" in the InjusticeAccess folder, choose Yes,
+and choose Yes again when Windows asks for permission. It deletes no files. If there is nothing to turn off, it says so.
+If you forget, this mod tells you when the game starts and asks you when you close the game.
+
 WINDOWS
 4. Start NVDA or your usual screen reader, then the game. You should hear "Injustice Access loaded".
 

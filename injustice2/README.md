@@ -8,6 +8,8 @@ State: [docs/current-state.md](docs/current-state.md). How the game works: [docs
 
 Outside fights, left stick click or F4 says how many credits, source crystals, regen tokens and guild credits you have.
 
+On Windows, if another accessibility mod for this game was installed before, "Remove Other Mod" in the `InjusticeAccess` folder turns it off. It asks first and deletes no files.
+
 ## Build and test
 
 Needs CMake and MinGW-w64 for x86_64. Sources shared with the first game are used from `../injustice1`.
@@ -22,6 +24,7 @@ g++ -std=c++20 -Isrc -I../injustice1/src -o reader_test tests/reader_test.cpp sr
 - Screens where the cursor stays silent: `tests/focus_sweep.cpp` with the output of `tools/screen_map.py`.
 - Speech files: `../injustice1/tools/build_prism_linux.sh WORK_DIR 64`, then copy `WORK_DIR/out` into `third_party/prism`.
 - Loading and speech: `IJA_PRISM=$PWD/third_party/prism ../injustice1/tests/run_speech_test.sh build PROTON_DIR`
+- Turning off another mod: `tests/run_remover_test.sh build PROTON_DIR`; its message boxes are tried on Windows by the workflow.
 - Hook sites against your own copy of the game, without running it: `tests/run_site_test.sh build PATH/Injustice2.exe PROTON_DIR`
 
 `tools/` holds the scripts for studying your own copy of the game. Nothing from the game is in this repository.

@@ -33,6 +33,8 @@ bridge = {
     'InjusticeAccess/wine/prism_orca_bridge.dll.so': prism / 'wine/prism_orca_bridge.dll.so',
 }
 
+windows_only = {'InjusticeAccess/Remove Other Mod.exe': root / 'build/Remove Other Mod.exe'}
+
 
 def content(target, source):  # Windows line ends, for older Notepads
     data = source.read_bytes()
@@ -41,14 +43,14 @@ def content(target, source):  # Windows line ends, for older Notepads
 
 name = f'InjusticeAccess2-{version}'
 by_hand = {'Start Here.txt': root / 'docs/start-here.txt'}
-by_hand |= {f'Copy into game folder/{target}': source for target, source in (mod | bridge).items()}
+by_hand |= {f'Copy into game folder/{target}': source for target, source in (mod | bridge | windows_only).items()}
 by_hand['Copy into game folder/InjusticeAccess/injustice2-access-proton.sh'] = root / 'tools/injustice2-access-proton.sh'
 with zipfile.ZipFile(out / f'{name}.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     for target, source in by_hand.items(): z.writestr(f'{name}/{target}', content(target, source))
 
 game = 'Binaries/Retail'
 managed = mod | {'InjusticeAccess/README.txt': root / 'docs/start-here.txt'}
-for system, files in (('windows', managed), ('proton', managed | bridge)):
+for system, files in (('windows', managed | windows_only), ('proton', managed | bridge)):
     for target, source in files.items():
         place = out / system / game / target
         place.parent.mkdir(parents=True, exist_ok=True)
@@ -62,4 +64,4 @@ for system, files in (('windows', managed), ('proton', managed | bridge)):
     'wineDllOverrides': ['dinput8=n,b'],
     'wineDllProxyPaths': {'dinput8': f'{game}/dinput8.dll'},
 }, indent=2))
-print(out.relative_to(root), len(by_hand), 'files by hand,', len(managed), 'for Windows,', len(managed | bridge), 'for Proton')
+print(out.relative_to(root), len(by_hand), 'files by hand,', len(managed | windows_only), 'for Windows,', len(managed | bridge), 'for Proton')

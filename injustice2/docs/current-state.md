@@ -3,6 +3,19 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Another accessibility mod on the same PC, 2026-12-14 (user: "build the warn and the remover, as long as it's easy for them to do"; built, not released)
+
+Several Windows players had trouble while another mod for this game was still installed. That mod's public installer was read, not run, and nothing of it is used here: it writes
+`Debugger` below `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Injustice2.exe`, so that Windows starts `Injustice2_Launcher.exe` instead of the game.
+Both mods then run together; if its files are deleted first, the entry stays. Whether this caused all of the reports is not known.
+
+- The mod reads that value at start (`src/other_mod.cpp`). If it names that launcher, it says so and starts `Remove Other Mod.exe`, which asks once the game is closed.
+- The remover (`remover/`) uses ordinary message boxes, asks, gets administrator rights through Windows, and removes that value only. Other programs' values, other settings and all files stay.
+  After "No" the mod does not ask again (`other-mod-kept.txt`); the remover can still be opened by hand.
+- In the Windows package and the one by hand, not in the one for Proton.
+
+Checked: `tests/run_remover_test.sh` under Wine. The boxes and NVDA: `tests/remover_test.ps1` in the Windows workflow. Windows' own permission question cannot be tried there.
+
 ## Practice mode, from the user's session of 2026-12-14 (fixed in 0.1.4, not heard in the game)
 
 By the log, spoken for the first time: currency (main menu and practice), gear of both fighters in the pause menu, Y and X on arena select, figures of the fighters.

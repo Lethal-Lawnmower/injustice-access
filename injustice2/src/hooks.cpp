@@ -24,6 +24,7 @@
 #include "arena_prompt.h"
 #include "log.h"
 #include "memory.h"
+#include "other_mod.h"
 #include "reader.h"
 #include "screens.h"
 #include "settings.h"
@@ -744,6 +745,7 @@ bool install(const std::wstring& settings_file) {
     apply_options();
     g_reader.set_position_source([] { return g_cues.position(); });
 
+    other_mod::warn(settings_file.substr(0, settings_file.find_last_of(L"\\/")));
     if (!known_build()) { log_write("hooks: unknown game build; nothing was hooked"); return false; }
     const uintptr_t base = game_slide();
     for (const Site& site : kSites)
