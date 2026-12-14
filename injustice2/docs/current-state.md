@@ -3,7 +3,7 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
-## Another accessibility mod on the same PC, 2026-12-14 (user: "build the warn and the remover, as long as it's easy for them to do"; built, not released)
+## Another accessibility mod on the same PC, 2026-12-14 (user: "build the warn and the remover, as long as it's easy for them to do"; released in 0.1.7)
 
 Several Windows players had trouble while another mod for this game was still installed. That mod's public installer was read, not run, and nothing of it is used here: it writes
 `Debugger` below `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Injustice2.exe`, so that Windows starts `Injustice2_Launcher.exe` instead of the game.
@@ -17,7 +17,7 @@ Both mods then run together; if its files are deleted first, the entry stays. Wh
 
 Checked: `tests/run_remover_test.sh` under Wine. On Windows with NVDA, `tests/remover_test.ps1` in the workflow (run 49361660270): all
 questions and answers work and are spoken, and with the entry left behind and the launcher gone, the game's program does not start. Not tried: Windows' own permission question (that machine
-does not ask), the question after the real game closes, and a PC with the other mod really installed. Next: the user's yes for a release.
+does not ask), the question after the real game closes, and a PC with the other mod really installed. Released 2026-12-14 as `injustice2-v0.1.7` and in the catalog's beta channel; downloads match the built files and the catalog's checksums.
 
 ## Practice mode, from the user's session of 2026-12-14 (fixed in 0.1.4, not heard in the game)
 
