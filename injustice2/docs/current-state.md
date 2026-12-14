@@ -161,6 +161,7 @@ Next: the user's choice of moments, then check which fight events the mod can re
 - User, 2026-12-14: "Yep. Release it." to the question whether to release the fix for supers as 0.1.6. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Yeah," to the question whether to release the warning and the remover as 0.1.7, on GitHub and the manager's beta channel, with the remover as its own small download too. Then: "Don't put the remover on the manager." Later releases need a new yes.
 - User, 2026-12-14, after trying the tutorial: "Looks great. Push it, update it." Given for the tutorial texts and the right stick as 0.1.8. Same places. Later releases need a new yes.
+- User, 2026-12-14: "Yeah, go ahead." to the question whether to release the guild countdown fix now as 0.1.9 or wait. Same places. Later releases need a new yes.
 
 ## Release 0.1.0, 2026-12-13
 
