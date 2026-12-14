@@ -3,6 +3,7 @@
 // evidence: "Fighter panel" in docs/engine-findings.md.
 #include "reader.h"
 
+#include <algorithm>
 #include <cstdlib>
 
 #include "paths.h"
@@ -72,6 +73,22 @@ void Reader::tick_level(Movie& m, uint32_t now) {
         if (const int more = level_.before[i].empty() ? 0 : number(value) - number(level_.before[i]); more > 0) line += L" (+" + std::to_wstring(more) + L")";
     }
     say(line, false);
+}
+
+// New gear after a fight, opened on its own or beside what is worn in its place: the new piece first.
+void Reader::tick_compare(Movie& m, uint32_t now) {
+    if (m.name != "ui_i_EndRound" || !compare_.due || now - compare_.due < kLevelSettleMs) return;
+    compare_.due = 0;
+    const auto focused = std::find_if(m.focus.begin(), m.focus.end(), [&](const std::string& clip) { return starts_with(clip, compare_.side + ".gearVis"); });
+    if (focused == m.focus.end()) return;
+    const std::string fresh = *focused + ".gearVis.gearCard.module", beside = compare_.side + ".compareModule.compareSide";
+    std::wstring line = joined(gear_card(m, fresh));
+    const auto open = m.labels.find(beside);
+    if (open != m.labels.end() && open->second == "buildon") {
+        const std::wstring worn = joined(gear_card(m, beside + ".gearCard.module"));
+        line = (line.empty() ? L"" : L"New: " + line + L". ") + (worn.empty() ? L"" : L"Equipped: " + worn);
+    }
+    if (!line.empty()) say(line, true);
 }
 
 }  // namespace ija

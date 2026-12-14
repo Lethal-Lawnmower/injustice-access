@@ -31,16 +31,6 @@ void add_part(std::vector<std::wstring>& parts, const std::wstring& text) {
     parts.push_back(text);
 }
 
-std::wstring joined(const std::vector<std::wstring>& parts) {
-    std::wstring line;
-    for (const std::wstring& part : parts) {
-        if (part.empty()) continue;
-        if (!line.empty()) line += std::wstring(L".:!?").find(line.back()) != std::wstring::npos ? L" " : L", ";
-        line += part;
-    }
-    return line;
-}
-
 // "Req2" on a list shows its first two lines; the others stay transparent and keep old texts.
 // Checked against the movies with tools/label_check.py.
 bool beyond_count(const std::map<std::string, std::string>& labels, const std::string& clip) {
@@ -525,6 +515,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     document_label(m, clip, label, changed, now);
     practice_label(m, clip, label, now);
     level_label(m, clip, label, now);
+    if (changed && m.name == "ui_i_EndRound" && label == "buildon" && ends_with(clip, ".compareModule.compareSide")) compare_ = {now ? now : 1, parent(parent(clip))};
     // The cursor's labels replace these on the same clip, so they are kept apart.
     if (label == "locked") m.labels[clip + ".locked"] = label;
     else if (label == "base" || label == "unlocked" || label == "show") m.labels.erase(clip + ".locked");
@@ -595,6 +586,7 @@ void Reader::function_called(uintptr_t id, const std::string& name, const std::s
     }
     if (document_scrolled(m, method, now)) return;
     if (m.name == "ui_i_HUD_Health" && (method == "SetHealth" || method == "SetShield")) { fighting_ = true; return; }
+    if (m.name == "ui_i_EndRound" && method == "ExpandModule") { compare_ = {now ? now : 1, canonical(clip)}; return; }
     if (method == "PlayBuildOnGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOn", now);
     if (method == "PlayBuildOffGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOff", now);
     for (const char* side : {"Left", "Center", "Right"}) {
@@ -830,6 +822,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         }
         const bool other = group.side && group.side - 1 != me();
         if (other && (group.kind == TextGroup::Fight || (m.name == "ui_i_EndRound" && group.kind == TextGroup::Screen))) line = L"Opponent: " + line;
+        if (m.name == "ui_i_pauseLoadouts" && group.side) line = (group.side - 1 == me() ? L"You: " : L"Opponent: ") + line;
         if (m.name == "ui_o_Connecting") line += opponent_found(m);
         for (const char* player : {"1", "2"}) {  // another loadout, other figures
             const bool select = m.name == "ui_ps_CharGrid", pause = m.name == "ui_i_pauseLoadouts";
@@ -922,7 +915,7 @@ std::wstring Reader::opponent_found(Movie& m) const {
 // The card with everything about a piece of gear, beside a list or in a message.
 void Reader::say_cards(Movie& m, uint32_t now) {
     for (const auto& [path, text] : m.texts) {
-        if (!ends_with(path, ".gearName.Text") || (m.name == "ui_s_LootChestUnlock" && has_fragment(path, "lootDropCells.cell#")) || (m.name == "ui_i_EndRound" && has_fragment(path, "gearVis#"))) continue;  // the cursor reads those
+        if (!ends_with(path, ".gearName.Text") || (m.name == "ui_s_LootChestUnlock" && has_fragment(path, "lootDropCells.cell#")) || m.name == "ui_i_EndRound") continue;  // the cursor reads those, and tick_compare
         const std::string card = parent(parent(path)), kind = leaf(card), key = "card:" + card;
         if (kind != "gearModule" && kind != "module" && kind != "gearCard") continue;
         if (!has_word(text.value) || !is_shown(m, path)) { m.spoken.erase(key); continue; }
@@ -1219,6 +1212,7 @@ void Reader::tick(uint32_t now) {
         if (m.name == "ui_s_LegalDocumentViewer") tick_document(m, now);
         if (m.name == "ui_i_movelist") tick_moves(m, now);
         tick_level(m, now);
+        tick_compare(m, now);
         tick_practice(m, now);
     }
     if (box_closed_ && now - box_closed_ >= kBoxClosedMs) {  // back on the line where the box came up, unless it led somewhere else

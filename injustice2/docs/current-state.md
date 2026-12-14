@@ -3,6 +3,17 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Third report from the Windows tester, 2026-12-14 (passed on by the user; built, not heard in the game, not released)
+
+1. Comparing new gear after a fight said only one piece. Confirmed in our log of 2026-12-12: only the worn one was spoken. Now in one line:
+   "New: Durable Ultimate Savage Pauldrons, ... Equipped: Inlaid Shoulder Guard, ...". Opening the details without comparing says the new piece again.
+2. The gear of both fighters in the pause menu was silent, because the mod took the panel for hidden (`pauseMods` rests on "Off" and no label is ever logged).
+   Now after the first line of the pause menu: "You: BATMAN, level 7, STRENGTH ..., Equipped: ...", then "Opponent: ...". Once for each match; moving the cursor cuts it off.
+   How the game opens the panel was not found in the code. That it can be seen comes from the tester; its texts are written at the pause.
+3. Speech and sounds must stay an option when vibrations come. They do: the vibrations are separate sliders and replace nothing.
+
+Checked: reader tests with sanitizers; replay of all logs: only these lines are new.
+
 ## Loadouts: what is in them, and their names, 2026-12-14 (reported by the user; built, not heard in the game, not released)
 
 1. "when selecting a character, pressing square/x ... shows your loadout. currently what you have equipped in there doesn't read." Now "Loadout 2, STRENGTH 1242, ...,

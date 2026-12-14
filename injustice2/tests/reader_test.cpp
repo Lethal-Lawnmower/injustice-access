@@ -1195,6 +1195,44 @@ int main() {
         g.wait(300);
         expect("typing says only the name", {L"! Z", L"! Z1", L"! Z2"});
     }
+    {   // the calls of a logged session; only the gear that was worn had been said
+        Game g;
+        g.open(1, "ui_i_EndRound");
+        g.label("", "BuildOn");
+        const std::string base = "gearBaseLeft", fresh = base + ".gearVis0.gearVis.gearCard.module", worn = base + ".compareModule.compareSide.gearCard.module";
+        g.label(base + ".gearVis0.gearVis", "BuildOn");
+        g.text(fresh + ".gearName.Text", L"Savage Pauldrons");
+        g.text(fresh + ".level.Text", L"1");
+        g.label(base + ".gearVis0", "GainFocus");
+        g.wait(1000);
+        said.clear();
+        g.call(base + ".ExpandModule", "(0, 2, 0, 0)");
+        g.label(base + ".compareModule.compareSide", "BuildOn");
+        g.label(worn, "Expanded");
+        g.text(worn + ".gearName.Text", L"Inlaid Shoulder Guard");
+        g.text(worn + ".level.Text", L"1");
+        g.wait(1000);
+        expect("compare: the new gear and the worn one", {L"! New: Savage Pauldrons, level 1. Equipped: Inlaid Shoulder Guard, level 1"});
+        g.call(base + ".CollapseModule", "(0, 2, 0, 0)");
+        g.label(base + ".compareModule.compareSide", "BuildOff");
+        g.call(base + ".ExpandModule", "(0, 2, 0, 0)");
+        g.wait(1000);
+        expect("details of the new gear alone", {L"! Savage Pauldrons, level 1"});
+    }
+    {   // the pause panel shows itself without a label
+        Game g;
+        g.open(1, "ui_i_pauseLoadouts");
+        for (const char* player : {"1", "2"}) {
+            const std::string panel = std::string("pauseMods.CAPSelectP") + player;
+            g.text(panel + ".panelHeader.headerText.Text", player[0] == '1' ? L"BATMAN" : L"SUPERMAN");
+            figures(g, std::string("pauseMods.charModVisP") + player + ".charModule", L"7", {L"1255", L"1406", L"1057", L"1129"});
+            g.text(panel + ".Cell_0.gearName.Text", L"Cape");
+            g.text(panel + ".Cell_0.rarityIcon.levelText", L"1");
+        }
+        g.wait(1000);
+        const std::wstring rest = L", level 7, STRENGTH 1255, ABILITY 1406, DEFENSE 1057, HEALTH 1129, Equipped: Cape";
+        expect("pause: the gear of both fighters", {L"You: BATMAN" + rest, L"Opponent: SUPERMAN" + rest});
+    }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});

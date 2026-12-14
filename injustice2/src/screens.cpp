@@ -39,8 +39,8 @@ const std::vector<TextGroup>& text_groups() {
         {G::Cursor, "ui_ps_CharGrid", {"difficultySelect.titleBox.titleText", "difficultySelect.optionBox.optionText"}},
         {G::Detail, "ui_ps_CharGrid", {"AIFighterVis.leftBackingVis.helpText.Text"}},
         {G::Detail, "ui_ps_CharGrid", {"P1module.comingSoonText.Text", "P1module.InstallStatus.Text"}},
-        {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP1.panelHeader.headerText.Text"}},
-        {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP2.panelHeader.headerText.Text"}},
+        {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP1.panelHeader.headerText.Text"}, 1},
+        {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP2.panelHeader.headerText.Text"}, 2},
         {G::Detail, "ui_s_CAPCustomization", {"BaseScreen.navVis.navText.Text"}},  // only for the loadouts
         {G::Cursor, "ui_ps_ArenaSelect", {"p1ArenaName.arenaName.Text"}, 1},
         {G::Cursor, "ui_ps_ArenaSelect", {"p2ArenaName.arenaName.Text"}, 2},

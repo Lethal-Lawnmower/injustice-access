@@ -118,7 +118,6 @@
 "ui_i_movelist:QuickMoveListBaseLayer",
 "ui_i_movelist:QuickMoveListBaseLayer.Elements.QuickMovesLeftLayer.Cell_#.FocusElement.favStar",
 "ui_i_movelist:QuickMoveListBaseLayer.Elements.QuickMovesRightLayer.Cell_#.FocusElement.favStar",
-"ui_i_pauseLoadouts:pauseMods",
 "ui_i_pauseLoadouts:pauseMods.AILoadoutP#",
 "ui_k_KombatKard:BaseElements.CustomizePageInterface",
 "ui_k_KombatKard:BaseElements.CustomizePageInterface.CustomizePageElementsInterface",

@@ -39,6 +39,8 @@ own, clips = check('--own'), check('--start')
 own |= {f'ui_c_LoadScreen:{tip}.tipVis' for tip in ('textOnlyTip', 'clashTip', 'controllerTip')}
 # The logs show these pages in use without any label on the root.
 own |= {'ui_s_Guilds:_root', 'ui_s_Inventory:_root'}
+# Seen by players in the pause menu; its texts are written at the pause and no label was ever logged.
+own |= {'ui_i_pauseLoadouts:pauseMods'}
 for name, (found, texts) in movies.items():
     for clip, kind in found:
         if kind == 'B' or any(t.startswith(clip + '.') for t in texts): clips.add(f'{name}:{clip}')

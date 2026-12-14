@@ -40,6 +40,7 @@
 "ui_i_TestYourLuck:pauseMods.modifierList#.modifier#.diamondAnim",
 "ui_i_Tutorial:questTracker.questCount.quest#",
 "ui_i_Tutorial:questTracker.questCount.questHeader",
+"ui_i_pauseLoadouts:pauseMods",
 "ui_i_pauseLoadouts:pauseMods.AILoadoutP#.Cell_#",
 "ui_i_pauseLoadouts:pauseMods.CAPSelectP#.Cell_#",
 "ui_o_ChatLobby:BaseElementInterface.Elements.PlayerListInterfaceElement.PlayerListContainerElement.ChatInterfaceElement_Anim.ChatInterfaceElement",

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cwctype>
 #include <string>
+#include <vector>
 
 // Names of clips, "a.b.c", and what their frame labels mean.
 namespace ija {
@@ -22,6 +23,16 @@ inline std::string small(const std::string& label) {
 }
 inline bool has_word(const std::wstring& s) { return std::any_of(s.begin(), s.end(), [](wchar_t c) { return std::iswalnum(c); }); }
 inline bool has_letter(const std::wstring& s) { return std::any_of(s.begin(), s.end(), [](wchar_t c) { return std::iswalpha(c); }); }
+// Parts of one spoken line.
+inline std::wstring joined(const std::vector<std::wstring>& parts) {
+    std::wstring line;
+    for (const std::wstring& part : parts) {
+        if (part.empty()) continue;
+        if (!line.empty()) line += std::wstring(L".:!?").find(line.back()) != std::wstring::npos ? L" " : L", ";
+        line += part;
+    }
+    return line;
+}
 
 // Frame labels after which a clip no longer shows what is in it.
 inline bool is_hidden_label(const std::string& l) {
