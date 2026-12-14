@@ -108,6 +108,9 @@ Spoken: "Left: X, Right: Y" and then the game's prompt (names first since this p
 | `ISteamUtils` +0x88 (overlay enabled) and +0xD0 (Steam in Big Picture), tests at 0x85173B and 0x85175D | Steam's own text entry, `ISteamUtils` +0xA0 `ShowGamepadTextInput`. Drawn by the Steam overlay, not by the game, so the mod cannot read it. If Steam refuses, the entry ends as cancelled and nothing is said |
 | otherwise (0x85184B) | the game's message box with title, text and an accept button. Keys come from the physical keyboard (handler 0x83B830), the text of the box is renewed after every key, and the game waits in a loop until it closes |
 
+Loadout names use it too (texts `ChangeLoadoutNameTitle`, `ChangeLoadoutNameDesc`; which function calls it there was not traced). Arguments: object, most letters, mode, title (pointer to a string object), unknown, present text.
+The mod hooks 0x8515F0 and, if the setting asks for it, turns the `je` at 0x85175F into `jmp`, so the Big Picture test always leads to the own box. The box loop runs inside the function, Steam's way returns at once with state 1.
+
 Method names by their place in the `ISteamUtils` interface; the code was read, the second way has not been seen running. State at 0x43CEE08: 1 open, 3 and 4 finished; +0x7C of the object: cancelled.
 
 ## Fight

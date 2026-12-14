@@ -41,6 +41,7 @@ const std::vector<TextGroup>& text_groups() {
         {G::Detail, "ui_ps_CharGrid", {"P1module.comingSoonText.Text", "P1module.InstallStatus.Text"}},
         {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP1.panelHeader.headerText.Text"}},
         {G::Screen, "ui_i_pauseLoadouts", {"pauseMods.CAPSelectP2.panelHeader.headerText.Text"}},
+        {G::Detail, "ui_s_CAPCustomization", {"BaseScreen.navVis.navText.Text"}},  // only for the loadouts
         {G::Cursor, "ui_ps_ArenaSelect", {"p1ArenaName.arenaName.Text"}, 1},
         {G::Cursor, "ui_ps_ArenaSelect", {"p2ArenaName.arenaName.Text"}, 2},
         // Shaders, and the four turtles: pictures, and the name of the one under the cursor in the header.

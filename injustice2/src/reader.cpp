@@ -694,6 +694,11 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     if (!figures.count(figure)) fresh.push_back(figure);
                     continue;
                 }
+                if (m.name == "ui_s_CAPCustomization" && path == "BaseScreen.navVis.navText.Text") {  // "Y CHANGE LOADOUT NAME"
+                    const bool list = !last_clips_.empty() && has_fragment(last_clips_[0], "BaseScreen.loadoutModule.loadout#");
+                    if (list && !collect_ && m.hints.insert(text.value).second) fresh.push_back(text.value);
+                    continue;
+                }
                 if (ends_with(path, "Dyes.genMsgVis.message.descText") && is_shown(m, "BaseScreen.customizeMain.Dyes.priceVis")) {  // "X GET MORE SOURCE CRYSTALS"
                     if (m.hint == text.value) continue;
                     m.hint = text.value;
@@ -760,7 +765,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 std::wstring& before = m.spoken[path];
                 if (before == text.value && (!cursor || path.find("titleBox") != std::string::npos)) continue;
                 if (!cursor && now - item_spoken_ < kRepeatMs && std::find(item_parts_.begin(), item_parts_.end(), text.value) != item_parts_.end()) { before = text.value; continue; }  // the item said so already
-                if (m.name == "ui_c_MsgBox" && differs_only_in_numbers(before, text.value)) { before = text.value; continue; }
+                if (m.name == "ui_c_MsgBox" && !typing_ && differs_only_in_numbers(before, text.value)) { before = text.value; continue; }
                 before = text.value;
                 if (match_option && path.find("switchModule_P") != std::string::npos) {
                     // Each option has its own button instead of a cursor, level with it at the side of the panel.
@@ -800,7 +805,10 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
         // What is left once the item's own words are gone, a bare "1", says nothing.
         if (group.kind == TextGroup::Detail && now - item_spoken_ < kRepeatMs && std::none_of(fresh.begin(), fresh.end(), has_letter)) continue;
         if (group.kind == TextGroup::Fight && (demo_ || !options_.fight_messages)) continue;
-        std::wstring line = joined(group.whole ? all : fresh);
+        // While a name is typed the box writes it again with every key; the rest of the box has been said.
+        const bool echo = typing_ && m.name == "ui_c_MsgBox" && m.spoken.count("typing");
+        if (m.name == "ui_c_MsgBox") { if (typing_) m.spoken["typing"] = L"1"; else m.spoken.erase("typing"); }
+        std::wstring line = joined(group.whole && !echo ? all : fresh);
         if (m.name == "ui_s_MainMenuBanners") {  // the challenges come back with every return to the menu
             if (line == challenges_said_ || fresh.size() < 2) continue;
             challenges_said_ = line;
@@ -829,6 +837,8 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
             const std::wstring stats = select ? fighter_stats(m, std::string("playerSelectPos.playerSelectGrid.P") + player + "module.charModVis.charModule", StatsPart::Changed)
                                               : fighter_stats(m, std::string("pauseMods.charModVisP") + player + ".charModule", StatsPart::WithLevel);
             if (!stats.empty()) line += L", " + stats;
+            const std::wstring gear = panel_gear(m, select ? std::string("playerSelectPos.playerSelectGrid.P") + player + "module.CAPSelect" : std::string("pauseMods.CAPSelectP") + player);
+            if (!gear.empty()) line += L", " + gear;
         }
         say(line, (cursor && !(online_ && other)) || group.kind == TextGroup::Alert);
     }
@@ -860,6 +870,19 @@ bool Reader::gear_slot_empty(const Movie& m, const std::string& item) const {
     return rest != m.texts.end() && rest->second.value.empty() && same(name->second.value, ability ? L"Ability" : slot);
 }
 
+// Cells 0 to 4 are gear, which always has a level, 5 and 6 abilities, 7 the shader; the ninth is the augment.
+std::wstring Reader::panel_gear(const Movie& m, const std::string& panel) const {
+    if (const auto lock = m.labels.find(panel + ".panelHeader.lockState"); lock != m.labels.end() && lock->second == "locked") return {};
+    std::vector<std::wstring> worn;
+    for (int i = 0; i < 8; ++i) {
+        const std::string cell = panel + ".Cell_" + std::to_string(i);
+        const std::wstring name = panel_text(m, cell + ".gearName.Text");
+        if (name.empty() || (i < 5 && panel_text(m, cell + ".rarityIcon.levelText").empty()) || ((i == 5 || i == 6) && name == L"Ability")) continue;
+        worn.push_back(name);
+    }
+    return worn.empty() ? std::wstring() : L"Equipped: " + joined(worn);
+}
+
 // Choosing a loadout: what is in it, which the page shows beside the list.
 void Reader::say_loadout(Movie& m) {
     const std::string grid = "BaseScreen.customizeMain.Sections.grid.Cell_";
@@ -874,6 +897,7 @@ void Reader::say_loadout(Movie& m) {
         if (name != m.texts.end() && has_word(name->second.value) && !gear_slot_empty(m, cell) && is_shown(m, name->first, cell)) worn.push_back(name->second.value);
     }
     if (!worn.empty()) say(L"Equipped: " + joined(worn), false);
+    if (const std::wstring hint = panel_text(m, "BaseScreen.navVis.navText.Text"); !hint.empty() && m.hints.insert(hint).second) say(hint, false);
 }
 
 // "MATCH FOUND": who it is, as far as the page tells. Once for each opponent.

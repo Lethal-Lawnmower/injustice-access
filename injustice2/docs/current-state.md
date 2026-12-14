@@ -3,6 +3,20 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Loadouts: what is in them, and their names, 2026-12-14 (reported by the user; built, not heard in the game, not released)
+
+1. "when selecting a character, pressing square/x ... shows your loadout. currently what you have equipped in there doesn't read." Now "Loadout 2, STRENGTH 1242, ...,
+   Equipped: Gotham Defender's Cowl, ...". Empty places are left out; a locked loadout says only "locked". The loadout choice before a fight has the same panel and code, but no log shows it.
+2. "you can rename loadouts in customise, yes you can with y/triangle. haven't check if that reads yet." By the code it uses the same text entry as guild names:
+   in Big Picture Steam's keyboard, which the mod cannot read. New:
+   - the loadout list says its buttons once: "Y CHANGE LOADOUT NAME X COPY LOADOUT"; also "X PASTE LOADOUT B CANCEL" while copying
+   - when Steam's keyboard opens, the mod says the prompt and that it cannot read this keyboard
+   - F2 menu, "Type names in the game's own box", **off** at first: the game's own box opens in Big Picture too, for a computer keyboard. The name is spoken after every key and not logged.
+     This answers the open decision under "Typing a guild name" with a setting the user can try
+   - the new name is spoken when it appears in the list
+
+Checked: reader tests with sanitizers, replay of all logs, 18 hook sites. The text entry itself, both ways, has **never been seen running**; whether the own box takes keys in Big Picture is open.
+
 ## Second report from the Windows tester, 2026-12-14 (passed on by the user; built, not heard in the game, not released)
 
 1. New abilities, and abilities to equip in Customize, only said what they replace. The mod read `abilityDetailsAll` but not `abilityShortText`, which holds what

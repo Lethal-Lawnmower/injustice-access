@@ -110,6 +110,9 @@ std::vector<MenuRow> settings_rows() {
         row.help = L"Automatic finds out which fighter is yours, also online. With two players on this computer, choose your own side here. "
                    L"Health, meter, clashes and all fight sounds follow it.";
     }
+    rows.push_back({MenuRow::Toggle, L"Text", L"OwnTextBox", L"Type names in the game's own box",
+                    L"For loadout and guild names. In Big Picture the game opens Steam's keyboard, which this mod cannot read. With this on it opens its own box instead: "
+                    L"type on a computer keyboard and hear the name. Off brings Steam's keyboard back.", 0, 0, {}});
     return rows;
 }
 
@@ -211,6 +214,7 @@ bool find_place(uintptr_t element, Place& out) {
 
 // The game repeats some calls every frame; log only what differs per target.
 std::map<std::pair<uintptr_t, std::string>, std::string> g_logged;
+std::atomic<bool> g_typing = false;  // a name is being entered: nothing of the box goes into the log
 
 bool is_new(uintptr_t movie, const std::string& path, const std::string& value) {
     std::string& last = g_logged[{movie, path}];
@@ -237,7 +241,7 @@ void on_text(uintptr_t element, const wchar_t* value) {
     const bool paused_by = g_fight.state == 7 && at.path.find("bottomLeftMsg.message") != std::string::npos;
     // One of the profile figures is the name of another player.
     const bool figure = at.path.find("StatTextInterface.Cell_") != std::string::npos && at.path.find("value.ValueText") != std::string::npos;
-    const bool guild_entry = is_guild_entry(at.path);
+    const bool guild_entry = is_guild_entry(at.path) || (g_typing && movie == "ui_c_MsgBox");
     const bool account_name = paused_by || figure || is_account_name(at.path) || guild_entry;
     if (account_name) {
         const std::string value = to_utf8(clean_text(text));
@@ -465,6 +469,49 @@ uintptr_t h_contact(uintptr_t victim, float scale, float damage, float extra, ui
     return o_contact(victim, scale, damage, extra, attacker, blocked, move, kind, hit, flag, a, b);
 }
 
+// Entering a name, see "Text entry" in engine-findings.md. The game's own box keeps this function busy until it
+// closes; Steam's keyboard only starts here.
+using TextEntry = uintptr_t (*)(uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t, uintptr_t);
+TextEntry o_text_entry;
+constexpr uintptr_t kNoBigPicture = 0x85175F, kEntryState = 0x43CEE08;  // the jump to the own box; 1: open, 4: refused
+
+// "je" or "jmp" to the same place.
+void choose_text_box(bool own) {
+    static const uint8_t kAsked[] = {0x0F, 0x84}, kAlways[] = {0x90, 0xE9};
+    const uintptr_t address = game_slide() + kNoBigPicture;
+    uint8_t now[2] = {};
+    DWORD before = 0;
+    if (!read_bytes(address, now, 2) || (memcmp(now, kAsked, 2) && memcmp(now, kAlways, 2))) return log_write("text entry: unexpected code, the choice of the box is left alone");
+    const uint8_t* const wanted = own ? kAlways : kAsked;
+    if (!memcmp(now, wanted, 2) || !VirtualProtect(reinterpret_cast<void*>(address), 2, PAGE_EXECUTE_READWRITE, &before)) return;
+    memcpy(reinterpret_cast<void*>(address), wanted, 2);
+    VirtualProtect(reinterpret_cast<void*>(address), 2, before, &before);
+    FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(address), 2);
+}
+
+uintptr_t h_text_entry(uintptr_t self, uintptr_t length, uintptr_t mode, uintptr_t title, uintptr_t a, uintptr_t text, uintptr_t b, uintptr_t c) {
+    std::wstring prompt;
+    read_string(read_pointer(title), prompt);
+    {
+        std::lock_guard lock(g_mutex);
+        bool own = false;
+        for (const MenuRow& row : g_menu.rows()) if (row.key == L"OwnTextBox") own = row.value;
+        choose_text_box(own);
+        g_typing = true;
+        g_reader.set_typing(true);
+        log_write("text entry \"%s\", up to %u letters, own box %s", to_utf8(prompt).c_str(), static_cast<unsigned>(length), own ? "wanted" : "not wanted");
+    }
+    const uintptr_t result = o_text_entry(self, length, mode, title, a, text, b, c);
+    uint32_t state = 0;
+    read_bytes(game_slide() + kEntryState, &state, 4);
+    std::lock_guard lock(g_mutex);
+    g_typing = false;
+    g_reader.set_typing(false);
+    log_write("text entry returned, state %u", state);
+    if (state == 1) speech::say(to_utf8(clean_text(prompt)) + (prompt.empty() ? "" : ", ") + "Steam's keyboard is open. This mod cannot read it.", true);
+    return result;
+}
+
 using GetPadState = DWORD(WINAPI*)(DWORD, XINPUT_STATE*);
 GetPadState o_get_pad_state;
 PadRouter g_pads;
@@ -562,6 +609,7 @@ const Site kSites[] = {
     {"DestroyMovie", 0x100B440, "40 57 48 83 EC 30 48 C7 44 24 20 FE FF FF FF 48 89 5C 24 48 48 89 6C 24", (void*)h_destroy_movie, (void**)&o_destroy_movie},
     {"ReplaceTokens", 0x5687C0, "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 48 8B DA 48 8B F1 48 8B CB", (void*)h_replace_tokens, (void**)&o_replace_tokens, true},
     {"Contact", 0x941A00, "40 53 56 57 41 54 41 56 48 83 EC 70 0F 29 74 24 60 48 8B F1 0F 29 7C 24", (void*)h_contact, (void**)&o_contact, true},
+    {"TextEntry", 0x8515F0, "40 55 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 10 FE FF FF 48 81 EC F0 02 00 00", (void*)h_text_entry, (void**)&o_text_entry, true},
     {"GetPadState", 0x2CBBB2C, "FF 25 8E C5 3F 00 FF 25 90 C5 3F 00 FF 25 92 C5 3F 00", (void*)h_get_pad_state, (void**)&o_get_pad_state, true},
     {"WindowProc", 0x2322FB0, "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83", (void*)h_window_proc, (void**)&o_window_proc, true},
 };

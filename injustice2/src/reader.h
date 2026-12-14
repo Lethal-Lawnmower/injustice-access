@@ -61,6 +61,7 @@ public:
     bool demo() const { return demo_; }  // the fights behind the title screen
     uint32_t menus_over_fight() const { return menus_over_fight_; }
     bool in_scene() const { return clash_open_; }
+    void set_typing(bool typing) { typing_ = typing; }  // the game's own box for a name is open
 
 private:
     struct Text { std::wstring value; uint32_t order = 0; };
@@ -78,6 +79,7 @@ private:
         Combo combo[2];
         std::pair<float, float> scroll = {0, 0};     // the part of a long list that is on the screen, in percent
         std::wstring hint;                           // button hint under a price, said once
+        std::set<std::wstring> hints;                // button hints of the loadout list, each said once
         uint32_t opened = 0;                         // a page loaded earlier was opened, see page_of
         uint32_t power_since = 0;                    // an opponent's power that came on, not said yet
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
@@ -96,6 +98,7 @@ private:
     std::wstring opponent_found(Movie& m) const;
     bool gear_slot_empty(const Movie& m, const std::string& item) const;
     void say_loadout(Movie& m);
+    std::wstring panel_gear(const Movie& m, const std::string& panel) const;  // in the loadout panel of fighter select and pause
     // stats.cpp
     enum class StatsPart { WithLevel, Stats, Changed };  // Changed: only figures other than those last said
     std::wstring panel_text(const Movie& m, const std::string& path) const;
@@ -165,7 +168,7 @@ private:
     PagedDocument document_;
     uint32_t document_due_ = 0;
     struct { uint32_t recorder_due = 0, frames_due = 0; bool recording = false; } practice_;
-    bool moves_due_ = false;
+    bool moves_due_ = false, typing_ = false;
     std::vector<std::string> last_clips_;  // what was last said to have the cursor
     std::wstring move_heading_;
     uint32_t box_closed_ = 0;

@@ -1144,6 +1144,57 @@ int main() {
         g.wait(1000);
         expect("new level after a fight", {L"BATMAN, new level 8, STRENGTH 1283 (+28), ABILITY 1431 (+25), DEFENSE 1080 (+23), HEALTH 1139 (+10)"});
     }
+    {   // reported by the user, 2026-12-14
+        Game g;
+        g.open(1, "ui_ps_CharGrid");
+        const std::string grid = "playerSelectPos.playerSelectGrid", side = grid + ".P1module", panel = side + ".CAPSelect";
+        for (const std::string& clip : {std::string("playerSelectPos"), grid, side, panel}) g.label(clip, "BuildOn");
+        const auto cell = [&](int i, const wchar_t* name, const wchar_t* level) { g.text(panel + ".Cell_" + std::to_string(i) + ".gearName.Text", name); g.text(panel + ".Cell_" + std::to_string(i) + ".rarityIcon.levelText", level); };
+        cell(0, L"Cowl", L"6"); cell(1, L"Torso", L""); cell(5, L"Ability", L""); cell(6, L"Depth Charge", L""); cell(7, L"The Gotham Knight", L""); cell(8, L"Augment", L"");
+        g.label(panel + ".panelHeader.lockState", "Unlocked");
+        g.text(panel + ".panelHeader.headerText.Text", L"Loadout 1");
+        g.wait(400);
+        expect("fighter select: what is in the loadout", {L"! Loadout 1, Equipped: Cowl, Depth Charge, The Gotham Knight"});
+        g.label(panel + ".panelHeader.lockState", "Locked");
+        g.text(panel + ".panelHeader.headerText.Text", L"Loadout 4");
+        g.wait(400);
+        expect("nothing is in a locked loadout", {L"! Loadout 4, locked"});
+    }
+    {
+        Game g;
+        g.open(1, "ui_s_CAPCustomization");
+        const std::string loadout = "BaseScreen.loadoutModule.loadout", hint = "BaseScreen.navVis.navText.Text";
+        for (const char* clip : {"BaseScreen", "BaseScreen.loadoutModule", "BaseScreen.navVis"}) g.label(clip, "BuildOn");
+        for (int i = 1; i < 4; ++i) g.text(loadout + std::to_string(i) + ".loadoutText.Text", (L"Loadout " + std::to_wstring(i)).c_str());
+        g.text(hint, L"[Y] CHANGE LOADOUT NAME  [X] COPY LOADOUT");
+        g.label(loadout + "1", "GainFocus");
+        g.wait(1000);
+        expect("loadout list: what the buttons do", {L"! Loadout 1, Y CHANGE LOADOUT NAME X COPY LOADOUT, 1 of 3"});
+        g.text(loadout + "1.loadoutText.Text", L"Zoner");
+        g.wait(1000);
+        expect("the new name of a loadout", {L"! Zoner"});
+        g.text(hint, L"");
+        g.label(loadout + "1", "LoseFocus");
+        g.text(hint, L"[Y] CHANGE LOADOUT NAME  [X] COPY LOADOUT");
+        g.label(loadout + "2", "GainFocus");
+        g.wait(1000);
+        expect("the buttons only once", {L"! Loadout 2, 2 of 3"});
+        g.reader.set_typing(true);
+        g.open(2, "ui_c_MsgBox");
+        g.text("msgBoxAnim.FrameTop.Pos.title.text", L"LOADOUT NAME");
+        g.text("msgBoxAnim.navigationGroup.Pos.optionCenter", L"ACCEPT");
+        g.label("msgBoxAnim.FrameTop.Pos", "TitleOn");
+        g.call("PlayBuildOnGeneric");
+        g.wait(1000);
+        expect("a name box opens", {L"! LOADOUT NAME, ACCEPT"});
+        g.text("msgBoxAnim.mainText.messaging", L"Z");
+        g.wait(300);
+        g.text("msgBoxAnim.mainText.messaging", L"Z1");
+        g.wait(300);
+        g.text("msgBoxAnim.mainText.messaging", L"Z2");
+        g.wait(300);
+        expect("typing says only the name", {L"! Z", L"! Z1", L"! Z2"});
+    }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});
