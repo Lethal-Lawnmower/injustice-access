@@ -899,7 +899,7 @@ int main() {
             if (i) g.label(cells + "0.focus", "LoseFocus");
             g.label(cells + std::to_string(i) + ".focus", "GainFocus"); g.wait(1500);
         }
-        expect("epic and legendary gear", {L"! Belt, epic, 1 of 2", L"! Cowl, legendary, 2 of 2"});
+        expect("epic and legendary gear", {L"! Belt, epic", L"! Cowl, legendary"});  // no position: the grid scrolls
     }
     {
         Game g;
@@ -1350,6 +1350,58 @@ int main() {
         g.wait(1000);
         const std::wstring rest = L", level 7, STRENGTH 1255, ABILITY 1406, DEFENSE 1057, HEALTH 1129, Equipped: Cape";
         expect("pause: the gear of both fighters", {L"You: BATMAN" + rest, L"Opponent: SUPERMAN" + rest});
+    }
+    {
+        // Gear inventory (Customize, INVENTORY page): the cells have a picture and a level, the card beside them the name.
+        // The labels of the cells come from the movie; nobody has been recorded marking gear yet.
+        Game g;
+        g.open(1, "ui_s_CAPCustomization");
+        g.open(2, "ui_s_Inventory");
+        const std::string grid = "inventoryPopup.gearGridSize.gearGrid.", card = "inventoryPopup.gearCardScreenBuildOn.gearCardCodeVis.gearCard.";
+        g.text(grid + "itemCountVis.itemCount.Text", L"84 ITEMS");
+        g.text("inventoryPopup.navTextVis.navText.Text", L"[Y] FAVORITE   [A] MARK FOR SALE   [X] BULK MARK");
+        for (int i = 0; i < 3; ++i) {
+            const std::string c = grid + "cell" + std::to_string(i);
+            g.label(c, "UnMarked");
+            g.label(c + ".focus.details", i == 2 ? "Empty" : "Gear");
+            g.label(c + ".focus.details.rarity", "Common");
+            g.text(c + ".focus.details.levelText.Text", i == 2 ? L"" : L"5");
+        }
+        g.wait(600);
+        expect("inventory: loaded with the customize page", {L"84 ITEMS"});
+        g.label("inventoryPopup.navTextVis", "BuildOn");
+        g.label(grid + "cell0.focus", "GainFocus");
+        g.text(card + "gearName.Text", L"Ocean Wave Strap");
+        g.text(card + "level.Text", L"5");
+        g.text(card + "sellPrice.Text", L"SELL PRICE: 44");
+        g.wait(600);
+        expect("inventory: name first, no position, the buttons", {L"! Ocean Wave Strap, level 5, common, SELL PRICE: 44, Y FAVORITE, A MARK FOR SALE, X BULK MARK"});
+        g.label(grid + "cell0", "BuildOnMarked");
+        g.label(grid + "priceVis", "BuildOn");  // a guess: the total is hidden until something is marked
+        g.text(grid + "priceVis.price.descText", L"PRICE:");
+        g.text(grid + "priceVis.price.priceColor.priceText", L"44");
+        g.wait(600);
+        g.label(grid + "cell0", "Marked");
+        g.wait(100);
+        expect("inventory: A marks the piece", {L"! marked for sale", L"PRICE: 44"});
+        g.label(grid + "cell0.focus", "LoseFocus");
+        g.label(grid + "cell1.focus", "GainFocus");
+        g.text(card + "gearName.Text", L"Ocean Wave Mail");
+        g.wait(600);
+        expect("inventory: the next piece is not marked", {L"! Ocean Wave Mail, level 5, common, SELL PRICE: 44"});
+        g.label(grid + "cell1.focus", "LoseFocus");
+        g.label(grid + "cell0.focus", "GainFocus");
+        g.text(card + "gearName.Text", L"Ocean Wave Strap");
+        g.wait(600);
+        expect("inventory: back on the marked piece", {L"! Ocean Wave Strap, level 5, common, marked for sale, SELL PRICE: 44"});
+        g.label(grid + "cell0", "BuildOffMarked");
+        g.wait(100);
+        g.label(grid + "cell0", "UnMarked");
+        g.wait(600);
+        expect("inventory: A again takes the mark away", {L"! not marked for sale"});
+        g.label(grid + "cell1", "BuildOnMarked");
+        g.wait(600);
+        expect("inventory: a mark away from the cursor is silent", {});
     }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};

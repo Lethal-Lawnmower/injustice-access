@@ -113,6 +113,7 @@ private:
     std::wstring panel_text(const Movie& m, const std::string& path) const;
     std::wstring fighter_stats(Movie& m, const std::string& panel, StatsPart part);
     void level_label(Movie& m, const std::string& clip, const std::string& label, uint32_t now);
+    void sale_label(Movie& m, const std::string& cell, const std::string& label, bool changed);
     void tick_level(Movie& m, uint32_t now);
     void tick_compare(Movie& m, uint32_t now);
     void add_details(uintptr_t id, Movie& m, std::vector<std::wstring>& parts, size_t place, uint32_t now);

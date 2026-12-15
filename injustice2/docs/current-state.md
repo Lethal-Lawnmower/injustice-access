@@ -3,6 +3,17 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Selling gear, 2026-12-14 (asked for by the user and a second tester; not released, not heard in the game)
+
+User: "is there any chance of making the screens in Injustice where you sell gear more accessible? Right now it's not really explained how to do it." The tester's own words did not come through.
+Selling is on the INVENTORY page of Customize Characters (LB/RB from EQUIP GEAR, SUMMARY): the movie `ui_s_Inventory`, a grid of 54 cells (`gearGrid.cell#`) beside a gear card. Its button line is
+"[Y] FAVORITE   [A] MARK FOR SALE   [X] BULK MARK" (logged). The movie loads hidden with the customize page; **no log of ours has anyone moving in that grid**, so the order of the game's calls is deduced from the movie's labels only.
+What the mod said before, by a synthetic test: "level 5, common, Ocean Wave Strap, ..., 1 of 3": level before the name, a position counted over the 54 cells instead of all gear, and no word about marks.
+Changed (`reader.cpp`): the cell takes its name from the card (`gearCard.gearName.Text`), then its level; no position in that grid; a cell playing `BuildOnMarked` or `Marked` is "marked for sale", said with the piece;
+A on the piece under the cursor says "marked for sale" or "not marked for sale" (only `BuildOnMarked` / `BuildOffMarked`, so scrolling stays silent); the button line is said again each time the grid gets the cursor.
+Not known: what X (bulk mark) opens, how the sale is confirmed, what "PRICE:" in the grid adds up, how the rows scroll (for a position). Next: a log of the user's own game with this build: open INVENTORY, move, A on a piece, A again,
+X and back out, without selling. Checked: reader tests with sanitizers (new: 6 inventory steps), replay of all 10 logs unchanged.
+
 ## Guild page counts down aloud, 2026-12-14 (reported by the tester; released in 0.1.9, not heard in the game)
 
 "the guild page reads the timer in seconds by the way. so that needs fixing haha."

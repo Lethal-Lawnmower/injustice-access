@@ -232,6 +232,18 @@ bool Reader::is_gear_card(const Movie& m, const std::string& card) const {
 }
 
 std::vector<std::wstring> Reader::texts_under(const Movie& m, const std::string& clip) const {
+    // Gear inventory: a cell only has a picture and the level; the card beside the grid names the piece under the cursor.
+    if (m.name == "ui_s_Inventory" && has_fragment(clip, "gearGrid.cell#.focus") && leaf(clip) == "focus") {
+        const std::string card = "inventoryPopup.gearCardScreenBuildOn.gearCardCodeVis.gearCard";
+        const auto name = m.texts.find(card + ".gearName.Text"), level = m.texts.find(clip + ".details.levelText.Text");
+        const auto kind = m.labels.find(clip + ".details");
+        if (kind != m.labels.end() && kind->second == "empty") return {};
+        if (name != m.texts.end() && has_word(name->second.value) && is_shown(m, name->first)) {
+            std::vector<std::wstring> out = {name->second.value};
+            if (level != m.texts.end() && has_word(level->second.value)) out.push_back(L"level " + level->second.value);
+            return out;
+        }
+    }
     if (m.name == "ui_i_EndRound" && has_fragment(clip, "gearVis#"))
         if (const std::string card = clip + ".gearVis.gearCard.module"; is_gear_card(m, card)) return gear_card(m, card);
     if (m.name == "ui_s_LootChestUnlock") {
@@ -308,6 +320,7 @@ std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& i
         else if (m.name == "ui_s_TutorialHub" && name == "icon" && label == "trial") state = L"trial";
         else if (m.name == "ui_s_TutorialHub" && name == "checkmark" && leaf(parent(clip)) == "Icon") state = label == "on" ? L"complete" : L"not complete";
         else if (name == "afkstate" && label == "on") state = L"away";
+        else if (name == "sale" && label == "marked") state = L"marked for sale";
         else if ((name == "favstar" || name == "favoritevis") && is_shown_label(label)) state = m.name == "ui_i_movelist" ? L"tagged" : L"favorite";
         if (state && std::find(out.begin(), out.end(), state) == out.end()) out.push_back(state);
     };
@@ -418,6 +431,7 @@ std::wstring Reader::position_of(const Movie& m, const std::string& clip) const 
     if (used.empty() && text_of_cursor(m.name)) return {};
     for (const char* rows : {"PlayerListGridSelectElement.Cell_#", "RoomListGridSelectElement.Cell_#", "leaderboard.cells.cell#"})
         if (has_fragment(clip, rows)) return {};  // nine or ten rows of a longer list
+    if (m.name == "ui_s_Inventory" && has_fragment(clip, "gearGrid.cell#")) return {};  // 54 cells show part of the gear; how the rows scroll is not known
     // Hero card: the cursor stays on the first cell and the list moves under it; how long it is, is not shown.
     if (m.name == "ui_k_KombatKard")
         for (const char* rows : {"BackgroundSelectInterface.Cell_#", "IconSelectInterface.Cell_#", "moduleList.moduleLineItem#"})
@@ -526,6 +540,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     if (label == "locked") m.labels[clip + ".locked"] = label;
     else if (label == "base" || label == "unlocked" || label == "show") m.labels.erase(clip + ".locked");
     if (label == "openslot" || label == "closedslot") m.labels[clip + ".slot"] = label;
+    if (m.name == "ui_s_Inventory" && has_fragment(clip, "gearGrid.cell#") && leaf(clip).rfind("cell", 0) == 0) sale_label(m, clip, label, changed);
     if (m.name == "ui_k_KombatKard" && leaf(clip) == "CharacterListElements" && (label == "scrollup" || label == "scrolldown")) history_edge_ = {id, now, label == "scrollup" ? 0 : 8};
     if (changed && m.name == "ui_s_EventResults" && clip == "panelPos.panel3" && starts_with(label, "award")) {  // the goals lit up one by one before
         std::vector<std::wstring> reached;
@@ -961,8 +976,22 @@ void Reader::add_details(uintptr_t id, Movie& m, std::vector<std::wstring>& part
     parts.insert(parts.begin() + static_cast<std::ptrdiff_t>(place), details.begin(), details.end());
 }
 
+// Gear inventory: A marks the piece under the cursor for sale, X marks many. Cells play "BuildOnMarked", "Marked",
+// "BuildOffMarked" and "UnMarked" (see the movie's labels); the cursor has labels of its own on "cell#.focus".
+void Reader::sale_label(Movie& m, const std::string& cell, const std::string& label, bool changed) {
+    const bool on = label == "buildonmarked" || label == "marked";
+    if (on) m.labels[cell + ".focus.sale"] = "marked";
+    else if (label == "unmarked" || label == "buildoffmarked") m.labels.erase(cell + ".focus.sale");
+    else return;
+    const bool toggled = label == "buildonmarked" || label == "buildoffmarked";
+    if (!changed || !toggled || pending_.active || std::find(m.focus.begin(), m.focus.end(), cell + ".focus") == m.focus.end()) return;
+    say(on ? L"marked for sale" : L"not marked for sale", true);
+}
+
 void Reader::announce(Movie& m, uint32_t now, bool interrupt) {
     std::vector<std::wstring> parts;
+    // The gear inventory is loaded with the customize page and hidden; its buttons are news when its grid gets the cursor.
+    if (m.name == "ui_s_Inventory" && last_focus_movie_ != pending_.movie) m.hints.clear();
     if (pending_.value) {
         // A piece was put on: its name went to the list behind, which still has its cursor.
         if (m.name == "ui_s_CAPCustomization" && starts_with(pending_.path, "BaseScreen.customizeMain.Sections.grid.")) {
