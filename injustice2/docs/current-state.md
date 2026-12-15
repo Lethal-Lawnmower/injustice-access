@@ -5,7 +5,7 @@
 
 ## Selling gear, 2026-12-14 (asked for by the user and a second tester; not released, not heard in the game)
 
-User: "is there any chance of making the screens in Injustice where you sell gear more accessible? Right now it's not really explained how to do it." The tester's own words did not come through.
+User, passing on the second tester's words: "is there any chance of making the screens in Injustice where you sell gear more accessible? Right now it's not really explained how to do it."
 Selling is on the INVENTORY page of Customize Characters (LB/RB from EQUIP GEAR, SUMMARY): the movie `ui_s_Inventory`, a grid of 54 cells (`gearGrid.cell#`) beside a gear card. Its button line is
 "[Y] FAVORITE   [A] MARK FOR SALE   [X] BULK MARK" (logged). The movie loads hidden with the customize page; **no log of ours has anyone moving in that grid**, so the order of the game's calls is deduced from the movie's labels only.
 What the mod said before, by a synthetic test: "level 5, common, Ocean Wave Strap, ..., 1 of 3": level before the name, a position counted over the 54 cells instead of all gear, and no word about marks.
