@@ -66,6 +66,10 @@ public:
     uint32_t menus_over_fight() const { return menus_over_fight_; }
     bool in_scene() const { return clash_open_; }
     void set_button_hints(bool wanted) { button_hints_ = wanted; }
+    void set_timer_calls(bool wanted) { timer_calls_ = wanted; }
+    void set_single_hits(bool wanted) { single_hits_ = wanted; }
+    // A hit landed on `victim` (0 left, 1 right); `damage` is the part of one life bar it took, as the game's contact function gets it.
+    void contact(int victim, float damage, bool blocked, uint32_t now);
     void set_typing(bool typing) { typing_ = typing; }  // the game's own box for a name is open
 
 private:
@@ -92,6 +96,8 @@ private:
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
         int side = 0;                                // super meter and power display: whose it is
         PowerDisplay power;
+        int timer_start = -1, timer_last = -1;       // fight HUD: the round timer's first and last value
+        std::set<int> timer_said;                    // the calls of this round said already
     };
     struct Pending { bool active = false, value = false; uintptr_t movie = 0; uint32_t since = 0, last = 0; std::vector<std::string> clips; std::string path; };
 
@@ -130,6 +136,7 @@ private:
     void mark_groups(Movie& movie, const std::string& path, bool whole_clip, uint32_t now);
     void tick_groups(uintptr_t id, Movie& movie, uint32_t now);
     void fight_text(Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
+    void round_timer(Movie& movie, const std::string& path, const std::wstring& value);
     void fight_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
     void power_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
     void tick_fight(Movie& movie, uint32_t now);
@@ -190,6 +197,10 @@ private:
     uint32_t box_closed_ = 0;
     uint32_t order_ = 0, item_spoken_ = 0, item_hint_ = 0;  // item_hint_: the item_spoken_ whose button was said
     bool button_hints_ = true;
+    bool timer_calls_ = true;  // round timer: half time, 10, 5, 3, 2, 1
+    bool single_hits_ = false;  // the damage of a hit that is not part of a combo
+    struct LoneHit { uint32_t since = 0, last = 0; int hits = 0; float damage = 0; };
+    LoneHit lone_hit_[2];  // by victim
     std::vector<std::wstring> item_parts_;  // what was last said of the item under the cursor
     std::wstring challenges_said_;
     std::vector<std::wstring> history_;  // the last interrupting speech and what followed it

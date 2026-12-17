@@ -41,6 +41,11 @@ bool beyond_count(const std::map<std::string, std::string>& labels, const std::s
     if (name == "chesttext") return l == "rewards4size" || l == "rewards5size";
     if (name == "scoretext") return l == "rewards5size";
     if (name == "scoretextcenter") return l == "rewards3size" || l == "rewards4size";
+    // Multiverse objectives (Y): every row has all parts; its label says which one shows.
+    if (name == "towergoaltext") return l != "complete" && l != "incomplete";
+    if (name == "towerreward") return l != "reward";
+    if (name == "towerrewardheader") return l != "header" && l != "rarity4reward";
+    if (name == "legendaryreward") return l != "rarity4reward";
     const size_t digits = name.find_last_not_of("0123456789") + 1;
     if (digits == name.size()) return false;
     const std::string list = name.substr(0, digits);
@@ -48,7 +53,7 @@ bool beyond_count(const std::map<std::string, std::string>& labels, const std::s
     if (list == "rewarditem") return ends_with(l, "rewards") && is_digit(l[0]) && index >= std::atoi(l.c_str());  // "3Rewards"
     if (list == "modifier_" && index > 5) --index;  // there is no modifier_5
     struct Count { const char* list; const char* word; };
-    for (const Count& count : {Count{"eventline", "req"}, {"eventline", "bonus"}, {"chestreward", "reward"}, {"row", "cols"}, {"header", "cols"}, {"modifier_", "mod"}, {"modifier", "modifier"}, {"quest", "quests"}}) {
+    for (const Count& count : {Count{"eventline", "req"}, {"eventline", "bonus"}, {"chestreward", "reward"}, {"row", "cols"}, {"header", "cols"}, {"modifier_", "mod"}, {"modifier", "modifier"}, {"quest", "quests"}, {"cell", "cells"}}) {
         const size_t size = std::string(count.word).size();
         if (list == count.list && starts_with(l, count.word) && l.size() > size && is_digit(l[size])) return index >= std::atoi(l.c_str() + size);
     }
@@ -57,6 +62,7 @@ bool beyond_count(const std::map<std::string, std::string>& labels, const std::s
         const int frame = std::atoi(l.c_str());
         return frame > 11 || index >= frame - 1;
     }
+    if (list == "goal" && (l == "collapse" || l == "base")) return true;  // the objectives list is closed
     return list == "eventline" && l == "nodetails";
 }
 
@@ -218,7 +224,11 @@ std::vector<std::wstring> Reader::gear_card(const Movie& m, const std::string& c
     if (!off("setTitle") && !value("setTitle.gearSetName.Text").empty()) {
         add("setTitle.titleText.Text");
         add("setTitle.gearSetName.Text");
-        for (int i = 0; i < 6; ++i) add("setBonuses.setBonus" + std::to_string(i) + ".detailText.Text");
+        for (int i = 0; i < 6; ++i) {  // "+20 Strength [1/2]": the bonus and how many pieces of the set it needs
+            const std::string bonus = "setBonuses.setBonus" + std::to_string(i);
+            const std::wstring detail = value(bonus + ".detailText.Text"), pieces = value(bonus + ".completionText.Text");
+            if (!detail.empty()) add_part(out, pieces.empty() ? detail : detail + L" " + pieces);
+        }
     }
     add("overflow.Text.Text");
     add("sellPrice.Text");
@@ -292,6 +302,8 @@ std::vector<std::wstring> Reader::states_of(const Movie& m, const std::string& i
     std::vector<std::wstring> out;
     const std::string inside = item + ".";
     const bool mother_box = m.name == "ui_s_LootChestUnlock" && starts_with(item, "chestSelect.cell");  // "Locked" there only means none left
+    if (m.name == "ui_s_Inventory" && has_fragment(item, "gearGrid.cell#.focus"))  // an empty cell keeps the rarity of its last piece
+        if (const auto kind = m.labels.find(item + ".details"); kind != m.labels.end() && kind->second == "empty") return {L"empty"};
     const auto look = [&](const std::string& clip, const std::string& label) {
         if (mother_box && label == "locked") return;
         const std::string name = small(leaf(clip));
@@ -563,7 +575,10 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
         if (changed && !pending_.active && last_focus_movie_ == id && has_fragment(clip, "GridSelectInterface.Cell_#.FocusElement") && leaf(clip) == "FocusElement" &&
             std::find(m.focus.begin(), m.focus.end(), parent(clip)) != m.focus.end()) pending_ = {true, false, id, now, now, {parent(clip)}, {}};
     }
-    if (m.name == "ui_i_UniversalUnlock" && clip == "unlockPopUpKrypt" && ends_with(label, "buildon")) mark_groups(m, clip, true, now);  // the same reward can come twice
+    if (m.name == "ui_i_UniversalUnlock" && clip == "unlockPopUpKrypt" && ends_with(label, "buildon")) mark_groups(m, clip, true, now);
+    // "You cannot mark equipped gear for sale": written once, then played with "Trigger" at every try.
+    if (m.name == "ui_s_Inventory" && leaf(clip) == "warningMessage" && label == "trigger") mark_groups(m, clip, true, now);
+    if (changed && m.name == "ui_s_Towers" && leaf(clip) == "goalVis" && (label == "expand" || label == "expanded")) mark_groups(m, clip, true, now);  // Y: the objectives  // the same reward can come twice
     if (changed && m.name == "ui_c_MsgBox" && clip == "msgBoxAnim") {  // a box without an answer leads somewhere else
         box_closed_ = 0;
         for (const char* option : {"optionLeft", "optionCenter", "optionRight"})
@@ -608,6 +623,12 @@ void Reader::function_called(uintptr_t id, const std::string& name, const std::s
     if (document_scrolled(m, method, now)) return;
     if (m.name == "ui_i_HUD_Health" && (method == "SetHealth" || method == "SetShield")) { fighting_ = true; return; }
     if (m.name == "ui_i_EndRound" && method == "ExpandModule") { compare_ = {now ? now : 1, canonical(clip)}; return; }
+    // A Mother Box opened: the engine says how many items came out. The movie lays out five as six (ArrangeDropCells:
+    // "if(param1 == 5) param1 = 6"), and the sixth cell keeps the text of an earlier box, so counting cells can say 6.
+    if (m.name == "ui_s_LootChestUnlock" && method == "ArrangeDropCells") {
+        if (const size_t digits = argument.find_first_of("0123456789"); digits != std::string::npos) m.labels[canonical(clip)] = "cells" + std::to_string(std::atoi(argument.c_str() + digits));
+        return;
+    }
     if (method == "PlayBuildOnGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOn", now);
     if (method == "PlayBuildOffGeneric") return label_played(id, name, "msgBoxAnim", "genericBuildOff", now);
     for (const char* side : {"Left", "Center", "Right"}) {
@@ -707,6 +728,14 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     if (!figures.count(figure)) fresh.push_back(figure);
                     continue;
                 }
+                // Gear inventory while marking: the credits and, in brackets, what the marked gear adds ("45,884 (+2,058)").
+                if (m.name == "ui_s_Inventory" && ends_with(path, "walletVis.wallet.color.Text")) {
+                    const auto mode = m.labels.find(parent(parent(path)));
+                    if (mode == m.labels.end() || mode->second != "positive" || text.value.find(L'(') == std::wstring::npos || m.spoken[path] == text.value) { m.spoken[path] = text.value; continue; }
+                    m.spoken[path] = text.value;
+                    fresh.push_back(L"Credits " + text.value);
+                    continue;
+                }
                 if (path == button_line(m)) {
                     const bool loadout = !last_clips_.empty() && has_fragment(last_clips_[0], "BaseScreen.loadoutModule.loadout#");
                     if (loadout && collect_) continue;  // comes after what is in the loadout, see say_loadout
@@ -780,8 +809,9 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 if (before == text.value && (!cursor || path.find("titleBox") != std::string::npos)) continue;
                 if (!cursor && now - item_spoken_ < kRepeatMs && std::find(item_parts_.begin(), item_parts_.end(), text.value) != item_parts_.end()) { before = text.value; continue; }  // the item said so already
                 if (m.name == "ui_c_MsgBox" && !typing_ && differs_only_in_numbers(before, text.value)) { before = text.value; continue; }
-                // The time left for a guild challenge counts down every second; it is said with the challenge, then only F3 reads it.
-                if (ends_with(path, ".challengeTimeRemaining") && !before.empty() && fresh.empty()) { before = text.value; continue; }
+                // Times left count down every second: a guild challenge, a Multiverse event, a locked tower. Said with their item, then only F3 reads them.
+                const bool countdown = ends_with(path, ".challengeTimeRemaining") || ends_with(path, "portalDetails.titleModule.timerText.Text") || ends_with(path, "lockStates.timerState.timerText.Text");
+                if (countdown && !before.empty() && fresh.empty()) { before = text.value; continue; }
                 before = text.value;
                 if (match_option && path.find("switchModule_P") != std::string::npos) {
                     // Each option has its own button instead of a cursor, level with it at the side of the panel.
@@ -1088,6 +1118,7 @@ void Reader::fight_text(Movie& m, const std::string& path, const std::wstring& v
     if (m.name == "ui_i_HUD_Health") {
         const auto known = m.texts.find(path);
         if (ends_with(path, "timerVis.timer.text") && known != m.texts.end() && known->second.order && known->second.value != value) fighting_ = true;
+        if (ends_with(path, "timerVis.timer.text")) round_timer(m, path, value);
         return;
     }
     for (int side = 0; side < 2; ++side) {
@@ -1099,6 +1130,33 @@ void Reader::fight_text(Movie& m, const std::string& path, const std::wstring& v
         else return;
         combo.last = now;
     }
+}
+
+// The round timer, as the user chose (2026-12-16): half time, 10 seconds, 5 seconds, then 3, 2, 1, nothing else.
+// Each HUD movie is one match; its first value is the start (240 in versus and towers, 120 in AI battles, 0 and hidden in practice).
+// The timer stops during intros, supers and clashes, so a call is made when a value goes past its mark, once a round.
+void Reader::round_timer(Movie& m, const std::string& path, const std::wstring& value) {
+    if (value.empty() || !std::all_of(value.begin(), value.end(), [](wchar_t c) { return c >= L'0' && c <= L'9'; })) return;
+    const int now_left = std::stoi(value);
+    if (m.timer_last < 0 || now_left > m.timer_last) {  // a new match or round
+        m.timer_start = now_left;
+        m.timer_last = now_left;
+        m.timer_said.clear();
+        return;
+    }
+    const int before = m.timer_last;
+    m.timer_last = now_left;
+    const auto shown = m.labels.find(parent(parent(path)));  // "timerVis": "Off" in practice
+    if (now_left == before || now_left == 0 || !timer_calls_ || demo_ || in_lesson() || (shown != m.labels.end() && is_hidden_label(shown->second))) return;
+    const int half = m.timer_start > 21 ? m.timer_start / 2 : -1;
+    int mark = -1;  // the lowest mark passed by this step
+    for (int at : {half, 10, 5, 3, 2, 1})
+        if (at > 0 && before > at && now_left <= at && !m.timer_said.count(at)) mark = mark < 0 || at < mark ? at : mark;
+    if (mark < 0) return;
+    for (int at : {half, 10, 5, 3, 2, 1}) if (at >= mark) m.timer_said.insert(at);
+    if (mark == half) say(L"Half time, " + std::to_wstring(now_left) + L" seconds", false);
+    else if (mark >= 5) say(std::to_wstring(mark) + L" seconds", false);
+    else say(std::to_wstring(mark), false);
 }
 
 void Reader::fight_label(Movie& m, const std::string& clip, const std::string& label, uint32_t now) {
@@ -1241,7 +1299,31 @@ std::wstring Reader::fight_status() const {
 
 // ---- timing and the speech button --------------------------------------------
 
+// The damage of a single hit (asked for by a tester, 2026-12-16; off by default). The game's combo counter starts at the
+// second hit, so a hit is said when no other unblocked hit on the same fighter follows within 1.4 seconds (logs: the
+// second hit of a combo came at most 1.3 seconds after the first). Blocked hits and the hit that ends a life bar
+// (the game passes 100 then) are not said.
+constexpr uint32_t kComboGapMs = 1400;
+void Reader::contact(int victim, float damage, bool blocked, uint32_t now) {
+    if (victim < 0 || victim > 1 || blocked) return;
+    LoneHit& hit = lone_hit_[victim];
+    if (hit.hits && now - hit.last < kComboGapMs) ++hit.hits;
+    else hit = {now, now, 1, damage};
+    hit.last = now;
+}
+
 void Reader::tick(uint32_t now) {
+    for (int victim = 0; victim < 2; ++victim) {
+        LoneHit& hit = lone_hit_[victim];
+        if (!hit.hits || now - hit.last < kComboGapMs) continue;
+        const bool lone = hit.hits == 1 && hit.damage > 0 && hit.damage < 1.5f;
+        const float damage = hit.damage;
+        hit = {};
+        if (!lone || !single_hits_ || demo_) continue;
+        wchar_t figure[48];
+        std::swprintf(figure, 48, L"%.1f percent", damage * 100);
+        say((victim == me() ? L"Opponent's hit, " : L"Hit, ") + std::wstring(figure), false);
+    }
     if (pending_.active && (now - pending_.last >= kSettleMs || now - pending_.since >= kMaxWaitMs)) {
         const auto m = movies_.find(pending_.movie);
         if (m != movies_.end()) {

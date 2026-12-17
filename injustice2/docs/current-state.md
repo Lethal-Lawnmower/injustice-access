@@ -3,18 +3,32 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
-## Reports from the second tester, passed on 2026-12-16 (not started)
+## Reports from the second tester, passed on 2026-12-16 (built, not released, not heard in the game)
 
-1. Mother boxes: the number of items said when a box opens is right most of the time, but for gold boxes and better it sometimes says 6 when there were 5. Never wrong below 6.
-2. Multiverse timers, both regular and guild events, are read counting down every second. Wanted: not that.
-   User, same day, for timers during a fight: "that would get cluttered real fast. So probably have one at halftime, 10 seconds left, 5 seconds left, and then a 3, 2, 1 countdown."
-   (Today the round timer is only said on request, with the fight status; `timerVis.timer.text` in the fight HUD.)
-3. Not read: the special objectives (bonus rewards) of a tower, opened with Y in the list of towers of a multiverse, before choosing the event.
-4. Damage of single hits, asked for by the tester ("could we maybe get an option in practice mode for example to have damage of single hits read? would be good for projectiles for example. especially as your damage changes with gear you where").
-   User: "Let's have this an option." Today the mod says combo hits and damage (setting "Combo hits and damage"); whether the game shows that counter for a single hit is not checked yet (the code would say "1 hit").
-5. Gear sets: "after getting a gear piece which is part of a set, it doesn't seem to tell you what set it's a part of" (a piece of Green Lantern's Intergalactic Pilot set).
-   The card reader says the set (`setTitle.gearSetName.Text` with its bonuses) only when that text has words and `setTitle` is not "disabled". In all our logs `gearSetName` is empty: no set piece was
-   ever logged, so where the game puts the name for one is not known. Where the tester got it (reward screen after a fight, mother box, inventory) is not known either.
+The user asked for a deep pass with 10 subagents (2026-12-16); their findings are static (movies, program, logs) unless said otherwise. Built into the user's game from `haptics`.
+
+1. **Mother boxes say 6 for 5 items.** Cause found: the mod counted cells with text. The movie lays out a five-item box as six (`ArrangeDropCells`: `if(param1 == 5) param1 = 6`),
+   and the sixth cell keeps text of an earlier box. The engine passes the real number in `lootDrops.lootDropCells.ArrangeDropCells (N)` (logged with 2, 3 and 4). Now that number is the count, and cells past it are hidden.
+   Not seen with a five-item box yet.
+2. **Multiverse timers count down aloud.** `ui_s_Towers` `portalDetails.titleModule.timerText.Text` (and `ui_s_TowersProgression` `lockStates.timerState.timerText.Text`) are rewritten
+   about every frame; in our logs always empty, so their look and which one the tester heard are inferred. Both now follow the guild rule: said with their event, then only F3 reads them.
+   Fight timer, user's design: "one at halftime, 10 seconds left, 5 seconds left, and then a 3, 2, 1 countdown". The HUD timer (`ui_i_HUD_Health` `HUDBase.top.timerVis.timer.text`) starts at 240 (versus,
+   towers, online), 120 (AI battles), 0 and hidden in practice; each match is a new HUD movie. Now: "Half time, 120 seconds" (half of the first value), "10 seconds", "5 seconds", "3", "2", "1",
+   once a round, not interrupting, also when a stop skips a value; setting "Round timer" (Fight, on). Replay: the only change in all logs is "Half time, 120 seconds" in long fights.
+3. **Objectives of a multiverse (Y).** The list is `portalDetails.titleModule.portalAlign.goalVisPos.goalVis` ("OBJECTIVES", "2/3"): rows `goal#` only show on `Expand`/`Expanded`,
+   and nothing read them then. Now Y reads them all: "OBJECTIVES, 2/3, COMPLETE FIRST EVENT, complete, 1/1, ..., REWARD: ACCESS TO THE MULTIVERSE!". Each row shows only the part its label
+   (Complete, Incomplete, Header, Reward, Rarity4Reward) shows; Collapse hides them again. The label Y plays is inferred (no log of a Y press); the tester may mean another panel.
+4. **Damage of single hits** ("could we maybe get an option in practice mode ... to have damage of single hits read?"; user: "Let's have this an option.").
+   The combo counter starts at the second hit (never "1 HIT" in any log), so the source is the contact hook: its damage is the part of one life bar (0.0661 took health 1.000 to 0.934).
+   Setting "Damage of single hits" (Fight, off): "Hit, 6.6 percent" or "Opponent's hit, 5.0 percent", 1.4 s after a hit no other unblocked hit followed (logs: second hit of a combo at most 1.3 s later).
+   Blocked hits and the hit that ends a life bar (damage 100) are silent. Not in the game's own units: the health per bar (949 to 1129 in logs) is not found.
+5. **Gear sets** ("it doesn't seem to tell you what set it's a part of"). The program (0xD67F10) writes `setTitle.gearSetName.Text` and the bonuses on every card through hooked calls,
+   so the reader already had them; a test of a set piece from a Mother Box says "Pilot Helmet, level 2, SET BONUS, Intergalactic Pilot, +20 Strength 1/2" (the pieces needed are new).
+   Why the tester heard nothing is not found: where they got it is not known (reward after a fight, the pop-up, the inventory). Next: a log with a set piece.
+
+Also from the pass (selling, see below): marking mode, warnings and the credits while marking. Not done, from the coverage audit: guild info panel (A on a guild: ID, trophies, join message),
+headings of the guild list columns (OPEN SLOTS, LVL REQ) and of the event details (REQUIREMENTS, PERFORMANCE REWARDS, COMPLETION REWARDS), the number of boxes left in the Vault (`curChestBalance`),
+the stats of the SUMMARY page slots. A position in the inventory grid (9 columns, 6 rows, scroll bar = 600 / rows) waits for a log of scrolling.
 
 ## Selling gear, 2026-12-14 (asked for by the user and a second tester; not released, not heard in the game)
 
@@ -24,8 +38,12 @@ Selling is on the INVENTORY page of Customize Characters (LB/RB from EQUIP GEAR,
 What the mod said before, by a synthetic test: "level 5, common, Ocean Wave Strap, ..., 1 of 3": level before the name, a position counted over the 54 cells instead of all gear, and no word about marks.
 Changed (`reader.cpp`): the cell takes its name from the card (`gearCard.gearName.Text`), then its level; no position in that grid; a cell playing `BuildOnMarked` or `Marked` is "marked for sale", said with the piece;
 A on the piece under the cursor says "marked for sale" or "not marked for sale" (only `BuildOnMarked` / `BuildOffMarked`, so scrolling stays silent); the button line is said again each time the grid gets the cursor.
-Not known: what X (bulk mark) opens, how the sale is confirmed, what "PRICE:" in the grid adds up, how the rows scroll (for a position). Next: a log of the user's own game with this build: open INVENTORY, move, A on a piece, A again,
-X and back out, without selling. Checked: reader tests with sanitizers (new: 6 inventory steps), replay of all 10 logs unchanged.
+From the program (2026-12-16, subagent): A starts marking (`gearGrid.backing` "EnterMarking"); the button line becomes "[Y] Lock [A] MarkForSale [Start] SellMarked [B] ClearMark" (key names; English assumed),
+so Start sells and B takes the marks away (B is now said there). The wallet shows "%s (+%s)" with label "Positive": credits and what the marked gear adds; now said as "Credits 48,006 (+44)".
+Confirming: a yes/no box with `ManageInventoryConfirmSellFormatted` and that total. Warnings ("cannot mark equipped/favorite/legendary gear") play "Trigger" at every try; now said every time.
+An empty cell now says "empty" (it said the old rarity). X (bulk mark) most likely opens `ui_s_GearFilter` (inferred). Review findings left open: the card's name could belong to the previous piece if the game
+writes it more than 60 ms after the cursor moves (not seen either way). Next: a log of the user's own game: INVENTORY, move, A, A again, X and back, Start and say no.
+Checked: reader tests with sanitizers, replay of all logs.
 
 ## Guild page counts down aloud, 2026-12-14 (reported by the tester; released in 0.1.9, not heard in the game)
 

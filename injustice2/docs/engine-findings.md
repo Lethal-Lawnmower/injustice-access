@@ -222,3 +222,14 @@ the texts of the event before. Evidence: frame labels in the movie and the calls
 The kinds 0 to 3 are written to the pages as the labels "Common", "Rare", "Legendary", "Rarity4" (0xA39100, 0xAE4210, 0xF7FDD0), but are common, rare, EPIC and LEGENDARY on the screen.
 Evidence: in all logs `rarityState (Legendary)` comes with the text "EPIC" (4 of 4); the gear filter (0xEFF740) and reward names (0x704F20) call kind 2 "Epic", and the filter calls kind 3 "Legendary".
 Only the filter page has labels with the real names. No log has a piece of kind 3 yet.
+
+## Mother box count, timers, objectives, selling, single hits (2026-12-16, subagents; static unless said)
+
+- `ui_s_LootChestUnlock` `lootDrops.lootDropCells.ArrangeDropCells (N)`: the number of items (logged 2, 3, 4). Its ActionScript lays out 5 as 6 (`LootDropNavigationCells_8.as`). The reader keeps N as label "cellsN" of `lootDropCells`.
+- Fight timer `ui_i_HUD_Health` `HUDBase.top.timerVis.timer.text`: one value a second (logged); first value 240 (versus, towers, online), 120 (AI battles), 600 (benchmark), "0" with `timerVis` Off in practice and lessons. New HUD movie per match; stops for about 16 s when a life bar ends, during supers and clashes. No time-out logged.
+- Multiverse objectives: `portalDetails.titleModule.portalAlign.goalVisPos.goalVis` labels Expand, Expanded, Collapse; rows `goal#` (19) On/Off, `goal#.goalText` Incomplete/Complete/Reward/Header/Rarity4Reward decides which of towerGoalText, towerReward, towerRewardHeader, legendaryReward shows (movie frames). `reqModule` is never named by the program.
+- Multiverse time: `portalDetails.titleModule.timerText.Text` rewritten about every 16 ms (590 writes in one log, all empty).
+- Gear inventory: grid of 9 columns and 6 rows (cells 0-53, 112 px apart, `ui_s_Inventory` sprite 147); `scrollBar.meter.TweenScrollBar (from, to)` with to - from = 600 / rows (64 items: 75; 84: 60). Button masks (0x1411F5BB0): 0x10 Y, 0x20 A, 0x40 X, 0x80 B, 0x100 Start, 0x200 Select. Marking: flag +0xEC, `backing` EnterMarking/ExitMarking; wallet "%s (+%s)" label Positive (sum at 0x140F03570); confirm box `ManageInventoryConfirmSellFormatted` with the total; warnings written to `warningMessage.msg.Text`, then "Trigger".
+- Gear card (0xD67F10, 7 callers): writes `setTitle.gearSetName.Text` empty, plays `setTitle` Disabled/Enabled/ShowSetName and `setBonuses.setBonus#` Hidden/Incomplete, then writes the set name, `gearSetList.*`, `setBonus#.completionText.Text` ("[n/m]") and `.detailText.Text`. The name shows on screen only on an expanded card.
+- Contact (0x941A00): the second float is the damage as part of one life bar (0.0661, health 1.000 to 0.934); 100.0 marks the hit that ends a bar. The HUD combo damage is that times the fighter's health per bar (949 to 1129, not found in memory). The combo counter starts at the second hit (no "1 HIT" in any log; second hit at most 1300 ms after the first in 177 combos).
+

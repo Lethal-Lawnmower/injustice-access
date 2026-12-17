@@ -70,8 +70,9 @@ std::wstring Reader::button_hints(Movie& m) {
     const bool vault = m.name == "ui_s_LootChestUnlock";
     std::wstring out;
     for (const Piece& piece : pieces_of(line)) {
-        // B always goes back; the right stick only turns and zooms the picture. In the practice options B throws the changes away.
-        if ((piece.button == L"[B]" && m.name != "ui_i_PracticeOptions") || piece.button == L"[Cancel]" || piece.button.compare(0, 7, L"[RThumb") == 0) continue;
+        // B always goes back; the right stick only turns and zooms the picture. In the practice options B throws the changes away,
+        // in the gear inventory it takes all marks away.
+        if ((piece.button == L"[B]" && m.name != "ui_i_PracticeOptions" && m.name != "ui_s_Inventory") || piece.button == L"[Cancel]" || piece.button.compare(0, 7, L"[RThumb") == 0) continue;
         if (vault && piece.button == L"[Y]") {
             if (item_hint_ == item_spoken_) continue;  // this item has had it
             item_hint_ = item_spoken_;

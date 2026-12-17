@@ -106,7 +106,7 @@ void setting_changed(const MenuRow& row);
 
 // As in Injustice 1, but this game shows who plays which fighter, so that is the standard.
 // A key of its own: "Player" was saved by earlier builds without anybody choosing it.
-constexpr wchar_t kArenaVolume[] = L"ArenaObjectVolume", kButtonHints[] = L"ButtonHints";
+constexpr wchar_t kArenaVolume[] = L"ArenaObjectVolume", kButtonHints[] = L"ButtonHints", kTimerCalls[] = L"TimerCalls", kSingleHits[] = L"SingleHits";
 std::vector<MenuRow> settings_rows() {
     std::vector<MenuRow> rows = default_settings();
     for (MenuRow& row : rows) {
@@ -122,6 +122,12 @@ std::vector<MenuRow> settings_rows() {
                      L"A quick rising sweep and a high ping when you can use a part of the arena.", 60, 60, {}});
     for (MenuRow& row : rows)
         if (is_listen_row(row)) row.choices.push_back(L"Arena object");
+    const auto combos = std::find_if(rows.begin(), rows.end(), [](const MenuRow& row) { return row.key == L"Combos"; });
+    rows.insert(combos == rows.end() ? rows.end() : combos + 1, {MenuRow::Toggle, L"Fight", kTimerCalls, L"Round timer",
+                L"Says half time, 10 seconds and 5 seconds left, then 3, 2, 1.", 1, 1, {}});
+    const auto timer = std::find_if(rows.begin(), rows.end(), [](const MenuRow& row) { return row.key == kTimerCalls; });
+    rows.insert(timer + 1, {MenuRow::Toggle, L"Fight", kSingleHits, L"Damage of single hits",
+                L"A hit that does not start a combo, a projectile for example: its damage in percent of a life bar, said a moment later.", 0, 0, {}});
     rows.push_back({MenuRow::Toggle, L"Menus", kButtonHints, L"Say what buttons do",
                     L"After an item: the button line of the page, each button once, and the buttons for gear and boxes in the Vault with every item.", 1, 1, {}});
     rows.push_back({MenuRow::Toggle, L"Text", L"OwnTextBox", L"Type names in the game's own box",
@@ -158,6 +164,8 @@ void apply_options() {
     for (const MenuRow& row : g_menu.rows()) {
         if (row.key == kArenaVolume) g_arena_volume = row.value;
         if (row.key == kButtonHints) g_reader.set_button_hints(row.value);
+        if (row.key == kTimerCalls) g_reader.set_timer_calls(row.value);
+        if (row.key == kSingleHits) g_reader.set_single_hits(row.value);
     }
 }
 
@@ -519,6 +527,7 @@ uintptr_t h_contact(uintptr_t victim, float scale, float damage, float extra, ui
         static int logged = 0;
         if (++logged <= 400) log_write("contact player %d damage %.4f %.4f kind %u blocked %u, %s", player + 1, scale, damage, (unsigned)height, (unsigned)static_cast<uint32_t>(blocked), describe(g_fight).c_str());
         if (player >= 0) g_cues.contact(player, attack_kind_2(height), held, GetTickCount());
+        if (player >= 0) g_reader.contact(player, damage, held, GetTickCount());
     }
     return o_contact(victim, scale, damage, extra, attacker, blocked, move, kind, hit, flag, a, b);
 }

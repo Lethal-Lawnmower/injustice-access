@@ -989,6 +989,49 @@ int main() {
         g.reader.read_screen();
         expect("guild challenges: F3 has the time", {L"! First, 1/9, Second, 2/9, 5:00:31, 5:00:31"});
     }
+    {   // reported by a tester, 2026-12-16: Multiverse timers counted down aloud. The look of the time is assumed; no log has one.
+        Game g;
+        g.open(1, "ui_s_Towers");
+        const std::string title = "baseScreen.portalDetails.titleModule.";
+        for (const char* clip : {"", "baseScreen", "baseScreen.portalDetails"}) g.label(clip, "BuildOn");
+        g.text(title + "titleText.Text", L"BRAINIAC'S ARMY");
+        g.text(title + "timerText.Text", L"2H 10M 40S");
+        g.wait(1000);
+        expect("multiverse: event with its time", {L"BRAINIAC'S ARMY, 2H 10M 40S"});
+        for (int left = 39; left > 30; --left) { g.text(title + "timerText.Text", (L"2H 10M " + std::to_wstring(left) + L"S").c_str()); g.wait(1000); }
+        expect("multiverse: the time does not count aloud", {});
+        g.text(title + "titleText.Text", L"STORM WARNING");
+        g.text(title + "timerText.Text", L"5H 0M 0S");
+        g.wait(1000);
+        expect("multiverse: another event says its time", {L"STORM WARNING, 5H 0M 0S"});
+    }
+    {   // reported by a tester, 2026-12-16: Y in the list of towers opens the objectives. Texts and labels as logged; the Y press itself is not logged.
+        Game g;
+        g.open(1, "ui_s_Towers");
+        const std::string goals = "baseScreen.portalDetails.titleModule.portalAlign.goalVisPos.goalVis.";
+        for (const char* clip : {"", "baseScreen", "baseScreen.portalDetails", "baseScreen.portalDetails.titleModule.portalAlign.goalVisPos"}) g.label(clip, "BuildOn");
+        g.text(goals + "goalText.Text", L"OBJECTIVES");
+        g.text(goals + "goalPercent.goalPercentText.Text", L"2/3");
+        const wchar_t* names[] = {L"COMPLETE FIRST EVENT", L"COMPLETE SECOND EVENT", L"COMPLETE THIRD EVENT"};
+        for (int i = 0; i < 5; ++i) {
+            const std::string row = goals + "goal" + std::to_string(i);
+            g.text(row + ".goalText.towerRewardHeader.Text", L"REWARD:");
+            if (i < 3) g.text(row + ".goalText.towerGoalText.Text", names[i]);
+            if (i < 3) g.text(row + ".icon.goalCompletion.goalCounter.Text", i == 2 ? L"0/1" : L"1/1");
+            if (i == 4) g.text(row + ".goalText.towerReward.Text", L"ACCESS TO THE MULTIVERSE!");
+            g.label(row, "On");
+            g.label(row + ".goalText", i < 2 ? "Complete" : i == 2 ? "Incomplete" : i == 3 ? "Header" : "Reward");
+        }
+        g.label(goals + "goal5", "Off");
+        g.wait(1000);
+        expect("objectives: closed, only the count", {L"OBJECTIVES, 2/3"});
+        g.label(goals.substr(0, goals.size() - 1), "Expand");
+        g.wait(1000);
+        expect("objectives: Y opens them", {L"OBJECTIVES, 2/3, COMPLETE FIRST EVENT, complete, 1/1, COMPLETE SECOND EVENT, complete, 1/1, COMPLETE THIRD EVENT, not complete, 0/1, REWARD: ACCESS TO THE MULTIVERSE!"});
+        g.label(goals.substr(0, goals.size() - 1), "Collapse");
+        g.reader.read_screen();
+        expect("objectives: closed again, F3 leaves the rows out", {L"! OBJECTIVES, 2/3"});
+    }
     {   // online as player 2; as logged 2026-12-13
         Game g;
         Reader::Options second;
@@ -1352,6 +1395,88 @@ int main() {
         expect("pause: the gear of both fighters", {L"You: BATMAN" + rest, L"Opponent: SUPERMAN" + rest});
     }
     {
+        // Round timer, as the user chose 2026-12-16; values and labels as logged (240 at the start, one value a second).
+        Game g;
+        g.open(1, "ui_i_HUD_Health");
+        const std::string timer = "HUDBase.top.timerVis.timer.text";
+        const auto count = [&](int from, int to) { for (int left = from; left >= to; --left) { g.text(timer, std::to_wstring(left).c_str()); g.text(timer, std::to_wstring(left).c_str()); g.wait(30); } };
+        g.text(timer, L"240");
+        g.call("HUDBase.top.timerVis.gotoAndStop", "On");
+        count(239, 0);
+        expect("round timer: half time, 10, 5, 3, 2, 1", {L"Half time, 120 seconds", L"10 seconds", L"5 seconds", L"3", L"2", L"1"});
+        g.text(timer, L"120");
+        count(119, 58);
+        expect("round timer: a new round starts again, at its own half", {L"Half time, 60 seconds"});
+        count(57, 12);
+        g.text(timer, L"9");
+        g.wait(30);
+        expect("round timer: a stop that jumps past 10 still says it", {L"10 seconds"});
+        g.reader.set_timer_calls(false);
+        count(8, 0);
+        expect("round timer: setting off", {});
+        g.reader.set_timer_calls(true);
+        g.open(2, "ui_i_HUD_Health");
+        g.text(timer, L"0");
+        g.call("HUDBase.top.timerVis.gotoAndStop", "Off");
+        g.wait(1000);
+        expect("round timer: practice has none", {});
+    }
+    {
+        // Damage of single hits (asked for 2026-12-16, off by default); figures as logged: 0.0661 of a life bar.
+        Game g;
+        g.reader.contact(1, 0.0661f, false, g.now);
+        g.wait(2000);
+        expect("single hit: off by default", {});
+        g.reader.set_single_hits(true);
+        g.reader.contact(1, 0.0661f, false, g.now);
+        g.wait(2000);
+        expect("single hit: your hit", {L"Hit, 6.6 percent"});
+        g.reader.contact(0, 0.05f, false, g.now);
+        g.wait(2000);
+        expect("single hit: the opponent's", {L"Opponent's hit, 5.0 percent"});
+        g.reader.contact(1, 0.0661f, false, g.now); g.wait(400);
+        g.reader.contact(1, 0.0561f, false, g.now); g.wait(2000);
+        expect("single hit: a combo is left to the combo counter", {});
+        g.reader.contact(1, 0.002f, true, g.now); g.wait(2000);
+        g.reader.contact(1, 100.0f, false, g.now); g.wait(2000);
+        expect("single hit: blocked, and the end of a life bar, are silent", {});
+    }
+    {
+        // A piece of a set from a Mother Box: the order of writes as in the program (0xD67F10), no set piece was ever logged.
+        Game g;
+        g.open(1, "ui_s_LootChestUnlock");
+        const std::string cell = "lootDrops.lootDropCells.cell0", card = cell + ".cellVis.items.gearModule";
+        g.text(card + ".setTitle.titleText.Text", L"SET BONUS");
+        g.label(card + ".setTitle", "Enabled");
+        for (int i = 0; i < 3; ++i) g.label(card + ".setBonuses.setBonus" + std::to_string(i), i ? "Hidden" : "Incomplete");
+        g.text(card + ".gearName.Text", L"Pilot Helmet");
+        g.text(card + ".level.Text", L"2");
+        g.text(card + ".setTitle.gearSetName.Text", L"Intergalactic Pilot");
+        g.text(card + ".setBonuses.setBonus0.completionText.Text", L"[1/2]");
+        g.text(card + ".setBonuses.setBonus0.detailText.Text", L"+20 Strength");
+        g.text(card + ".setBonuses.setBonus1.detailText.Text", L"Old bonus");
+        g.label(cell + ".cellVis", "On");
+        g.label(cell, "GainFocus");
+        g.wait(2000);
+        expect("gear set: its name and bonus", {L"! Pilot Helmet, level 2, SET BONUS, Intergalactic Pilot, +20 Strength 1/2"});
+    }
+    {
+        // A Mother Box with five items: the movie lays out six cells, the sixth keeps a piece of an earlier box.
+        Game g;
+        g.open(1, "ui_s_LootChestUnlock");
+        for (int i = 0; i < 6; ++i) {
+            const std::string cell = "lootDrops.lootDropCells.cell" + std::to_string(i), card = cell + ".cellVis.items.gearModule";
+            g.text(card + ".gearName.Text", i == 5 ? L"Old Cowl" : (L"Piece " + std::to_wstring(i + 1)).c_str());
+            g.text(card + ".level.Text", L"2");
+            g.label(cell + ".cellVis", "On");
+            g.label(cell + ".cellVis.items", "ShowGear");
+        }
+        g.call("lootDrops.lootDropCells.ArrangeDropCells", "5");
+        g.label("lootDrops.lootDropCells.cell0", "GainFocus");
+        g.wait(2000);
+        expect("mother box: the engine's count, not the cells", {L"! Piece 1, level 2, 1 of 5"});
+    }
+    {
         // Gear inventory (Customize, INVENTORY page): the cells have a picture and a level, the card beside them the name.
         // The labels of the cells come from the movie; nobody has been recorded marking gear yet.
         Game g;
@@ -1376,14 +1501,16 @@ int main() {
         g.text(card + "sellPrice.Text", L"SELL PRICE: 44");
         g.wait(600);
         expect("inventory: name first, no position, the buttons", {L"! Ocean Wave Strap, level 5, common, SELL PRICE: 44, Y FAVORITE, A MARK FOR SALE, X BULK MARK"});
+        // Marking mode, from the program (button masks, "%s (+%s)" with "Positive"); the English of the new buttons is assumed.
+        g.label(grid + "backing", "EnterMarking");
         g.label(grid + "cell0", "BuildOnMarked");
-        g.label(grid + "priceVis", "BuildOn");  // a guess: the total is hidden until something is marked
-        g.text(grid + "priceVis.price.descText", L"PRICE:");
-        g.text(grid + "priceVis.price.priceColor.priceText", L"44");
+        g.text("inventoryPopup.navTextVis.navText.Text", L"[Y] FAVORITE   [A] MARK FOR SALE   [Start] SELL MARKED   [B] CLEAR MARK");
+        g.label(grid + "walletVis.wallet", "Positive");
+        g.text(grid + "walletVis.wallet.color.Text", L"48,006 (+44)");
         g.wait(600);
         g.label(grid + "cell0", "Marked");
         g.wait(100);
-        expect("inventory: A marks the piece", {L"! marked for sale", L"PRICE: 44"});
+        expect("inventory: A marks the piece, with the new buttons and the credits", {L"! marked for sale", L"Credits 48,006 (+44)", L"Start SELL MARKED, B CLEAR MARK"});
         g.label(grid + "cell0.focus", "LoseFocus");
         g.label(grid + "cell1.focus", "GainFocus");
         g.text(card + "gearName.Text", L"Ocean Wave Mail");
@@ -1402,6 +1529,16 @@ int main() {
         g.label(grid + "cell1", "BuildOnMarked");
         g.wait(600);
         expect("inventory: a mark away from the cursor is silent", {});
+        g.label(grid + "cell0.focus", "LoseFocus");
+        g.label(grid + "cell2.focus", "GainFocus");
+        g.wait(600);
+        expect("inventory: an empty cell", {L"! empty"});
+        for (int i = 0; i < 2; ++i) {
+            g.text(grid + "warningMessage.msg.Text", L"You cannot mark equipped gear for sale.");
+            g.label(grid + "warningMessage", "Trigger");
+            g.wait(600);
+        }
+        expect("inventory: a warning at every try", {L"You cannot mark equipped gear for sale.", L"You cannot mark equipped gear for sale."});
     }
     for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
         said = {button_name(token)};

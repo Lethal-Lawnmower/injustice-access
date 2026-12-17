@@ -163,7 +163,7 @@ const std::vector<TextGroup>& text_groups() {
         {G::Alert, "ui_s_Inventory", {"inventoryPopup.popUp.FrameTop.Pos.title.text", "inventoryPopup.popUp.navigationGroup.Pos.optionLeft", "inventoryPopup.popUp.navigationGroup.Pos.optionLeftButton",
             "inventoryPopup.popUp.navigationGroup.Pos.optionRight", "inventoryPopup.popUp.navigationGroup.Pos.optionRightButton"}, 0, true},
         {G::Screen, "ui_s_Inventory", {"gearGrid.warningMessage.msg.Text", "gearGrid.AwarenessText.Container.Text", "gearGrid.itemCountVis.itemCount.Text"}},
-        {G::Detail, "ui_s_Inventory", {"gearGrid.priceVis.price.descText", "gearGrid.priceVis.price.priceColor.priceText"}},
+        {G::Detail, "ui_s_Inventory", {"gearGrid.priceVis.price.descText", "gearGrid.priceVis.price.priceColor.priceText", "gearGrid.walletVis.wallet.color.Text"}},
         {G::Screen, "ui_s_GearCardPopup", {"buttonCallouts.prompt.Text"}},
         {G::Detail, "ui_s_GearCharacterSelect", {"charSelectVis.priceVis.price.descText", "charSelectVis.priceVis.price.priceColor.priceText"}},
         {G::Screen, "ui_s_GearFilter", {"gearFilter.filterHeaderText.Text", "gearFilter.headerDescText.Text"}},
@@ -222,8 +222,10 @@ const std::vector<TextGroup>& text_groups() {
         // Multiverse, the rest of an event and a portal.
         {G::Detail, "ui_s_Towers", {"eventDetails.eventLine#.event.Text", "eventDetails.eventLine#.rewardCount.Text", "rewardBox.chestReward#.chestText.Text",
             "rewardBox.chestReward#.scoreText.Text", "rewardBox.chestReward#.scoreTextCenter.Text", "bonusBox.eventLine#.event.Text", "bonusBox.eventLine#.nameText.Text", "bonusBox.eventLine#.rewardCount.Text"}},
-        {G::Detail, "ui_s_Towers", {"goalVis.goalText.Text", "goalVis.goalPercent.goalPercentText.Text", "goalVis.goal#.goalText.towerRewardHeader.Text", "goalVis.goal#.goalText.towerReward.Text",
-            "goalVis.goal#.goalText.towerGoalText.Text", "goalVis.goal#.goalText.legendaryReward.event.Text", "goalVis.goal#.goalText.legendaryReward.nameText.Text", "goalVis.goal#.goalText.legendaryReward.rewardCount.Text", "goalVis.goal#.icon.goalCompletion.goalCounter.Text", "guildBanner.FocusElement.missionText.Text",
+        {G::Detail, "ui_s_Towers", {"goalVis.goalText.Text", "goalVis.goalPercent.goalPercentText.Text",
+            // Y opens the list: each objective and how far it is, then the reward rows (see beyond_count for which part a row shows).
+            "goalVis.goal#.goalText.towerGoalText.Text", "goalVis.goal#.icon.goalCompletion.goalCounter.Text", "goalVis.goal#.goalText.towerRewardHeader.Text", "goalVis.goal#.goalText.towerReward.Text",
+            "goalVis.goal#.goalText.legendaryReward.event.Text", "goalVis.goal#.goalText.legendaryReward.nameText.Text", "goalVis.goal#.goalText.legendaryReward.rewardCount.Text", "guildBanner.FocusElement.missionText.Text",
             "guildBanner.FocusElement.stageText.Text"}},
 
         // What the buttons do, after everything else about an item. button_line.cpp has the same list and the rules.
