@@ -10,6 +10,8 @@
    User, same day, for timers during a fight: "that would get cluttered real fast. So probably have one at halftime, 10 seconds left, 5 seconds left, and then a 3, 2, 1 countdown."
    (Today the round timer is only said on request, with the fight status; `timerVis.timer.text` in the fight HUD.)
 3. Not read: the special objectives (bonus rewards) of a tower, opened with Y in the list of towers of a multiverse, before choosing the event.
+4. Damage of single hits, asked for by the tester ("could we maybe get an option in practice mode for example to have damage of single hits read? would be good for projectiles for example. especially as your damage changes with gear you where").
+   User: "Let's have this an option." Today the mod says combo hits and damage (setting "Combo hits and damage"); a lone hit is not said on its own.
 
 ## Selling gear, 2026-12-14 (asked for by the user and a second tester; not released, not heard in the game)
 
