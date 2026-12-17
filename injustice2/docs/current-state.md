@@ -3,6 +3,12 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## Reports from the second tester, passed on 2026-12-16 (not started)
+
+1. Mother boxes: the number of items said when a box opens is right most of the time, but for gold boxes and better it sometimes says 6 when there were 5. Never wrong below 6.
+2. Multiverse timers, both regular and guild events, are read counting down every second. Wanted: not that.
+3. Not read: the special objectives (bonus rewards) of a tower, opened with Y in the list of towers of a multiverse, before choosing the event.
+
 ## Selling gear, 2026-12-14 (asked for by the user and a second tester; not released, not heard in the game)
 
 User, passing on the second tester's words: "is there any chance of making the screens in Injustice where you sell gear more accessible? Right now it's not really explained how to do it."
