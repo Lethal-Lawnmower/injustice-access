@@ -7,6 +7,8 @@
 
 1. Mother boxes: the number of items said when a box opens is right most of the time, but for gold boxes and better it sometimes says 6 when there were 5. Never wrong below 6.
 2. Multiverse timers, both regular and guild events, are read counting down every second. Wanted: not that.
+   User, same day, for timers during a fight: "that would get cluttered real fast. So probably have one at halftime, 10 seconds left, 5 seconds left, and then a 3, 2, 1 countdown."
+   (Today the round timer is only said on request, with the fight status; `timerVis.timer.text` in the fight HUD.)
 3. Not read: the special objectives (bonus rewards) of a tower, opened with Y in the list of towers of a multiverse, before choosing the event.
 
 ## Selling gear, 2026-12-14 (asked for by the user and a second tester; not released, not heard in the game)
