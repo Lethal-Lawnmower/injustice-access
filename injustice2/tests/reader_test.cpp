@@ -440,7 +440,7 @@ int main() {
         g.label(details + ".rewardBox.chestReward0.chestType.checkMark", "On");
         event(0, 0, L"FIRST", L"ONCE", "3");
         event(0, 1, L"SECOND", L"FIRST MUST BE COMPLETED", "2");
-        expect("tower events: name first, rows by frame number", {L"! FIRST, ONCE, LEVEL 5, BRONZE, 140,000 pts, complete, 1 of 3", L"! SECOND, FIRST MUST BE COMPLETED, BRONZE, 140,000 pts, complete, 2 of 3"});
+        expect("tower events: name first, rows by frame number", {L"! FIRST, REQUIREMENTS, ONCE, LEVEL 5, BRONZE, 140,000 pts, complete, 1 of 3", L"! SECOND, REQUIREMENTS, FIRST MUST BE COMPLETED, BRONZE, 140,000 pts, complete, 2 of 3"});
     }
     {   // as logged when the first mother box was opened, 2026-12-12
         Game g;
@@ -1437,6 +1437,23 @@ int main() {
         g.call("HUDBase.top.timerVis.gotoAndStop", "Off");
         g.wait(1000);
         expect("round timer: practice has none", {});
+    }
+    {
+        // Attack level in practice (2026-12-19); as logged 2026-12-13: the contact, then the cell's text in the same tick.
+        Game g;
+        g.open(1, "ui_i_PracticeHUD");
+        const std::string cell = "BaseScreen.Elements.DamageBase.Damage.Cell";
+        g.reader.contact(0, 0.03f, false, g.now);
+        g.text(cell + "0.HitText.text", L"MID");
+        g.reader.contact(1, 0.0f, true, g.now);
+        g.text(cell + "1.HitText.text", L"LOW");
+        g.wait(3000);
+        g.reader.contact(1, 0.02f, false, g.now);
+        g.text(cell + "0.HitText.text", L"MID");  // the ring came round: same cell, same level
+        g.text(cell + "2.HitText.text", L"");
+        g.label("BaseScreen.Elements.DamageBase", "Off");
+        g.text(cell + "3.HitText.text", L"HIGH");
+        expect("practice: attack levels", {L"Opponent's MID", L"LOW, blocked", L"MID"});
     }
     {
         // Damage of single hits (asked for 2026-12-16, off by default); figures as logged: 0.0661 of a life bar.

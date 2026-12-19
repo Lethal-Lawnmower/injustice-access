@@ -52,6 +52,20 @@ void Reader::practice_text(const Movie& m, const std::string& path, uint32_t now
     if (starts_with(path, kElements + (me() ? "frameDataRight." : "frameDataLeft."))) practice_.frames_due = now;
 }
 
+// The practice display shows the level of every attack that connects: HIGH, MID, LOW, OVERHEAD, THROW (ui_i_PracticeHUD, a ring of ten cells).
+// Logged in a tutorial (2026-12-13, 53 writes): each one in the same tick as a contact, whose kind matches it. The contact says who was hit and if it was blocked.
+void Reader::practice_hit(const Movie& m, const std::string& path, const std::wstring& value, uint32_t now) {
+    if (m.name != "ui_i_PracticeHUD" || !has_fragment(path, "DamageBase.Damage.Cell#.HitText.text") || !has_word(value) || demo_) return;
+    const auto display = m.labels.find(kElements + "DamageBase");
+    if (display != m.labels.end() && is_hidden_label(display->second)) return;
+    std::wstring line = value;
+    if (last_contact_.time && now - last_contact_.time < 100) {
+        if (last_contact_.victim == me()) line = L"Opponent's " + line;
+        if (last_contact_.blocked) line += L", blocked";
+    }
+    say(line, false);
+}
+
 void Reader::tick_practice(const Movie& m, uint32_t now) {
     if (m.name == "ui_i_Recorder" && practice_.recorder_due && now - practice_.recorder_due >= kRecorderMs) {
         practice_.recorder_due = 0;

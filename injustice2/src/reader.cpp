@@ -46,6 +46,8 @@ bool beyond_count(const std::map<std::string, std::string>& labels, const std::s
     if (name == "towerreward") return l != "reward";
     if (name == "towerrewardheader") return l != "header" && l != "rarity4reward";
     if (name == "legendaryreward") return l != "rarity4reward";
+    // Multiverse event: the headings REQUIREMENTS, PERFORMANCE REWARDS, COMPLETION REWARDS go with empty lists (frames checked with label_check).
+    if (name == "eventheader") return l == "1" || l == "12" || l == "req0" || l == "nodetails" || l == "bonus0" || l == "reward0";
     const size_t digits = name.find_last_not_of("0123456789") + 1;
     if (digits == name.size()) return false;
     const std::string list = name.substr(0, digits);
@@ -186,6 +188,12 @@ void Reader::movie_closed(uintptr_t id) {
 // or because the clip has not left its "Off" frame yet.
 bool Reader::is_shown(const Movie& m, const std::string& path, const std::string& within) const {
     if (m.name == "ui_i_movelist" && !move_field_shown(m.labels, path)) return false;
+    if (m.name == "ui_s_Guilds" && path.find("infoModule.module.") != std::string::npos) {  // its frames switch the two panels by alpha, which no hook sees
+        const auto panel = m.labels.find("baseScreen.infoModulePage.infoModule.module");
+        const bool message = panel != m.labels.end() && panel->second == "message";
+        if (path.find("infoModule.module.messagePanel") != std::string::npos && !message) return false;
+        if (path.find("infoModule.module.infoPanel") != std::string::npos && message) return false;
+    }
     if (m.name == "ui_s_Brightness" && has_fragment(path, "brightness.Cell_4.sliderAnim.sliderHead")) return false;  // "DEFAULT" is a button; the game writes "0" to its unused slider
     for (std::string clip = path; !clip.empty(); clip = clip == "_root" ? "" : parent(clip).empty() ? "_root" : parent(clip)) {
         if (m.invisible.count(clip) || beyond_count(m.labels, clip)) return false;
@@ -375,6 +383,9 @@ std::vector<std::wstring> Reader::companions_of(const Movie& m, const std::strin
     if (before && m.name == "ui_s_Towers" && has_fragment(item, "groupSelect.menuNav.menuVis.menuLines.lineItem#")) shown_text("baseScreen.portalDetails.titleModule.titleText.Text");
     if (before && m.name == "ui_s_TowersProgression" && has_fragment(item, "ladderCells.Cell_#") && texts_under(m, item).empty()) {
         shown_text("baseScreen.infoVis.info.iconBox.oppName.Text");
+        // Written in the same tick as the name (a "1" before it when the ladder opens); the panel's stats stay hidden, the level shows (logged 2026-12-12).
+        const std::string level = "baseScreen.infoVis.info.iconBox.characterModule.charLevel.centerLevelText.levelValue";
+        if (const auto value = m.texts.find(level); value != m.texts.end() && has_word(value->second.value) && is_shown(m, level)) out.push_back(L"level " + value->second.value);
         shown_text("baseScreen.infoVis.info.iconBox.oppNum.Text.Text");
         return out;
     }
@@ -512,6 +523,7 @@ void Reader::text_set(uintptr_t id, const std::string& name, const std::string& 
     // "@[Down][Away]" in some fighters' move highlights: the sign is not part of the move.
     const std::wstring value = clean_text(raw.compare(0, 2, L"@[") == 0 ? raw.substr(1) : raw);
     if (starts_with(m.name, "ui_i_HUD_")) fight_text(m, path, value, now);  // also when nothing changed: two combos can be equal
+    practice_hit(m, path, value, now);  // the same: ten cells in a ring, a cell can get the same level again
     if (text.order && text.value == value) return;
     const bool existed = text.order != 0;
     text = {value, existed ? text.order : ++order_};
@@ -599,6 +611,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
                 if (starts_with(clip, focused + ".")) pending_ = {true, false, id, now, now, {focused}, {}};
     }
     if (changed && is_shown_label(label) && !page_of(m.name).empty() && clip == page_of(m.name)) { m.opened = now; m.hints.clear(); }
+    if (changed && m.name == "ui_s_Guilds" && clip == "baseScreen.infoModulePage" && is_shown_label(label)) m.hints.clear();  // "[A] JOIN" means something new on the guild's page
     // A box closed over the fighters: the cursor is on the fighter again, so say and repeat that one.
     if (changed && m.name == "ui_ps_CharGrid" && label == "buildoff" && (leaf(clip) == "optionBox" || leaf(clip) == "CAPSelect") && parent(clip).find("module") != std::string::npos)
         mark_groups(m, parent(clip) + ".charNameVis", true, now);
@@ -750,6 +763,17 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                     if (m.hint == text.value) continue;
                     m.hint = text.value;
                 }
+                // The event's AI difficulty is a meter, "level1" to "level5" (logged); the text is only its heading.
+                if (m.name == "ui_s_Towers" && ends_with(path, "AIDifficultyMeter.AIDifficultyText.Text")) {
+                    const auto meter = m.labels.find(parent(parent(path)) + ".AIMeter");
+                    std::wstring line_text = text.value;
+                    if (meter != m.labels.end() && starts_with(meter->second, "level") && meter->second.size() == 6 && is_digit(meter->second[5]))
+                        line_text += L" " + std::wstring(1, static_cast<wchar_t>(meter->second[5])) + L" of 5";
+                    all.push_back(line_text);
+                    if (m.spoken[path] != line_text) fresh.push_back(line_text);
+                    m.spoken[path] = line_text;
+                    continue;
+                }
                 // Results: "WINS" and "4 x 10,000 pts" are one line; equal figures of other lines must not get lost.
                 if (m.name == "ui_s_EventResults" && (ends_with(path, ".statText.Text") || ends_with(path, ".LevelText.Text"))) {
                     const std::string row = parent(parent(path));
@@ -814,7 +838,7 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
                 if (!cursor && now - item_spoken_ < kRepeatMs && std::find(item_parts_.begin(), item_parts_.end(), text.value) != item_parts_.end()) { before = text.value; continue; }  // the item said so already
                 if (m.name == "ui_c_MsgBox" && !typing_ && differs_only_in_numbers(before, text.value)) { before = text.value; continue; }
                 // Times left count down every second: a guild challenge, a Multiverse event, a locked tower. Said with their item, then only F3 reads them.
-                const bool countdown = ends_with(path, ".challengeTimeRemaining") || ends_with(path, "portalDetails.titleModule.timerText.Text") || ends_with(path, "lockStates.timerState.timerText.Text");
+                const bool countdown = ends_with(path, ".challengeTimeRemaining") || ends_with(path, "guildInfo.timeRemaining.timeRemaining.Text") || ends_with(path, "portalDetails.titleModule.timerText.Text") || ends_with(path, "lockStates.timerState.timerText.Text");
                 if (countdown && !before.empty() && fresh.empty()) { before = text.value; continue; }
                 before = text.value;
                 if (match_option && path.find("switchModule_P") != std::string::npos) {
@@ -1339,7 +1363,9 @@ std::wstring Reader::fight_status() const {
 // (the game passes 100 then) are not said.
 constexpr uint32_t kComboGapMs = 1400;
 void Reader::contact(int victim, float damage, bool blocked, uint32_t now) {
-    if (victim < 0 || victim > 1 || blocked) return;
+    if (victim < 0 || victim > 1) return;
+    last_contact_ = {victim, blocked, now ? now : 1};
+    if (blocked) return;
     LoneHit& hit = lone_hit_[victim];
     if (hit.hits && now - hit.last < kComboGapMs) ++hit.hits;
     else hit = {now, now, 1, damage};

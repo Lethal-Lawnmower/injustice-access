@@ -161,6 +161,7 @@ private:
     // practice.cpp
     void practice_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
     std::wstring other_settings(Movie& m, const std::string& changed);
+    void practice_hit(const Movie& movie, const std::string& path, const std::wstring& value, uint32_t now);
     void practice_text(const Movie& movie, const std::string& path, uint32_t now);
     void tick_practice(const Movie& movie, uint32_t now);
     std::wstring frame_data(const Movie& movie) const;
@@ -199,6 +200,7 @@ private:
     uint32_t box_closed_ = 0;
     uint32_t order_ = 0, item_spoken_ = 0, item_hint_ = 0;  // item_hint_: the item_spoken_ whose button was said
     bool button_hints_ = true;
+    struct LastContact { int victim = -1; bool blocked = false; uint32_t time = 0; } last_contact_;  // the attack level in practice comes in the same tick
     bool boss_event_ = false;  // the multiverse event last shown is a boss battle
     bool timer_calls_ = true;  // round timer: half time, 10, 5, 3, 2, 1
     bool single_hits_ = false;  // the damage of a hit that is not part of a combo

@@ -30,6 +30,14 @@ Done in this pass (reader tests with sanitizers pass; replay of all logs shows o
   That button k bets k bars is inferred and not said. The test now uses the logged order.
 - **Benchmark pictures** `[FPS_high]` and the like were said raw ("FPS_high"); now "high", "medium", "low", "unknown".
 - **Fight timer** limited, see the correction above.
+- **After 0.1.10, user 2026-12-19: "Go ahead, fix those."** (practice attack levels, guild info page, Multiverse difficulty and headings). Built, not released, not heard in the game:
+  - Practice: each attack level from the practice display is said: "MID", "LOW, blocked", "Opponent's OVERHEAD" (the contact of the same tick says who was hit); not when
+    `DamageBase` is Off. Replay of the tutorial log (no contacts in replays): 50 levels said. Unit test with contacts.
+  - Guild page (A on a guild): name, motto, ID, members, level needed, trophies and recent trophies, as one interrupting line; its button line is said again ("[A] JOIN").
+    The join request panel (label `Message`) only when shown (not logged). Replay: "<guild>, GUILD ID ..., MEMBERS: 49, LVL REQ: 15, TOTAL TROPHIES: 72, RECENT TROPHIES: ...".
+  - Multiverse event: "AI DIFFICULTY 2 of 5" from the meter's label; headings REQUIREMENTS, PERFORMANCE REWARDS, COMPLETION REWARDS before their lists (hidden with empty lists);
+    the ladder says the opponent's level ("GORILLA GRODD, level 6, OPPONENT 1, 1 of 5").
+  - Left out: the EventResults headings `matchHeader`/`extrasHeader` (a group speaks field by field, so they would come before all rows, not before their own; no log of that screen).
 
 Found, not done yet (ranked; details in engine-findings.md where marked):
 1. Practice: attack level of each hit (`ui_i_PracticeHUD` `Damage.Cell#.HitText`: HIGH, MID, LOW, OVERHEAD, THROW), written with each contact, never said.

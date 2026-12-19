@@ -148,6 +148,13 @@ const std::vector<TextGroup>& text_groups() {
             "editBanner.titleText.Text", "joinGuildPage.infoBox.infoText.Text"}},
         {G::Screen, "ui_s_Guilds", {"trophies.topBanner.guildTrophies", "trophies.topBanner.trophyCount", "trophies.topBanner.nextStageText"}},
         {G::Detail, "ui_s_Guilds", {"challengeBox#.challengeTitle", "challengeBox#.challengeDescription", "challengeBox#.numberAchieved", "challengeBox#.challengeTimeRemaining"}},
+        // A on a guild: its page, from the attached movie ui_k_GuildInfoModule (texts written, then infoModulePage BuildOn; logged 2026-12-13).
+        {G::Alert, "ui_s_Guilds", {"infoPanel.guildInfo.guildName.Text", "infoPanel.guildInfo.guildMotto.Text", "infoPanel.guildInfo.guildID.Text",
+            "infoPanel.guildInfo.guildMemberCount.Text", "infoPanel.guildInfo.guildLevelRequirement.Text", "infoPanel.guildInfo.timeRemaining.timeRemaining.Text",
+            "infoPanel.guildInfo.createdBy.Text", "infoPanel.guildInfo.createdByTag.Text", "infoPanel.guildInfo.createdByMotto.Text", "infoPanel.guildTrophies.trophiesTitle.Text",
+            "infoPanel.guildTrophies.recentTitle", "infoPanel.guildTrophies.cell#.trophy.titleText", "infoPanel.guildTrophies.cell#.trophy.levelText",
+            "infoPanel.guildTrophies.cell#.trophy.rewardText"}, 0, true},
+        {G::Alert, "ui_s_Guilds", {"messagePanel.titleText", "messagePanel.promptText", "messagePanel.messageText"}, 0, true},  // the join request (label "Message"; not logged)
         {G::Detail, "ui_s_Guilds", {"playerInfoPage.module.activityText", "playerInfoPage.module.dailyText", "playerInfoPage.module.weeklyText", "playerInfoPage.module.lifetimeText"}},
         {G::Screen, "ui_s_Guilds", {"EditGuildHeader.guildName", "EditGuildHeader.rankHeaderText", "EditGuildHeader.rankText", "EditGuildHeader.guildPointsHeader", "EditGuildHeader.pointsText"}},
         {G::Screen, "ui_s_GuildPortalInvite", {"baseScreen.Title.text", "baseScreen.buttonText.text"}},
@@ -220,8 +227,9 @@ const std::vector<TextGroup>& text_groups() {
         {G::Screen, "ui_i_TestYourLuck", {"modifierList#.modeHeader.Text", "modifierList#.modifier#.modName.text", "modifierList#.modifier#.modDesc.text"}},
 
         // Multiverse, the rest of an event and a portal.
-        {G::Detail, "ui_s_Towers", {"eventDetails.eventLine#.event.Text", "eventDetails.eventLine#.rewardCount.Text", "rewardBox.chestReward#.chestText.Text",
-            "rewardBox.chestReward#.scoreText.Text", "rewardBox.chestReward#.scoreTextCenter.Text", "bonusBox.eventLine#.event.Text", "bonusBox.eventLine#.nameText.Text", "bonusBox.eventLine#.rewardCount.Text"}},
+        {G::Detail, "ui_s_Towers", {"eventDetails.eventHeader.header.Text", "eventDetails.eventLine#.event.Text", "eventDetails.eventLine#.rewardCount.Text",
+            "rewardBox.eventHeader.header.Text", "rewardBox.chestReward#.chestText.Text", "rewardBox.chestReward#.scoreText.Text", "rewardBox.chestReward#.scoreTextCenter.Text",
+            "bonusBox.eventHeader.header.Text", "bonusBox.eventLine#.event.Text", "bonusBox.eventLine#.nameText.Text", "bonusBox.eventLine#.rewardCount.Text"}},
         {G::Detail, "ui_s_Towers", {"goalVis.goalText.Text", "goalVis.goalPercent.goalPercentText.Text",
             // Y opens the list: each objective and how far it is, then the reward rows (see beyond_count for which part a row shows).
             "goalVis.goal#.goalText.towerGoalText.Text", "goalVis.goal#.icon.goalCompletion.goalCounter.Text", "goalVis.goal#.goalText.towerRewardHeader.Text", "goalVis.goal#.goalText.towerReward.Text",
