@@ -262,6 +262,7 @@ Next: the user's choice of moments, then check which fight events the mod can re
 - User, 2026-12-14, after trying the tutorial: "Looks great. Push it, update it." Given for the tutorial texts and the right stick as 0.1.8. Same places. Later releases need a new yes.
 - User, 2026-12-14: "Yeah, go ahead." to the question whether to release the guild countdown fix now as 0.1.9 or wait. Same places. Later releases need a new yes.
 - User, 2026-12-19: "Just push the update, and yes, my game is closed." Given for 0.1.10 (the reports of 2026-12-16 and the second deep pass), built from `main` without the vibration cues. Same places. Later releases need a new yes. (Earlier that day the user had asked "Is it okay if we push this as an update?" and then "wait, hold on" before anything was published.)
+- User, 2026-12-19: "Go ahead, are we ready for a new release?" Given for 0.1.11 (practice attack levels, guild page, Multiverse difficulty and headings, opponent level, move highlights on every pause), from `main` without the vibration cues. Same places. Later releases need a new yes.
 
 ## Release 0.1.0, 2026-12-13
 
