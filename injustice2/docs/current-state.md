@@ -37,6 +37,10 @@ Done in this pass (reader tests with sanitizers pass; replay of all logs shows o
     The join request panel (label `Message`) only when shown (not logged). Replay: "<guild>, GUILD ID ..., MEMBERS: 49, LVL REQ: 15, TOTAL TROPHIES: 72, RECENT TROPHIES: ...".
   - Multiverse event: "AI DIFFICULTY 2 of 5" from the meter's label; headings REQUIREMENTS, PERFORMANCE REWARDS, COMPLETION REWARDS before their lists (hidden with empty lists);
     the ladder says the opponent's level ("GORILLA GRODD, level 6, OPPONENT 1, 1 of 5").
+  - **Heard in the game (user's log of 2026-12-19, second session; user: "I think we're good"):** "AI DIFFICULTY 1 of 5", Y cuts in with the objectives, practice levels
+    ("HIGH", "MID", "LOW" with each hit), "Damage of single hits" switched on in the settings and said ("Hit, 2.7 percent"). Not tried: the guild page, a boss battle, a clash.
+  - Found in that log, fixed: the pause menu's move highlights were read only the first time; later pauses said only the fighter's name ("BATMAN"), because a reopened
+    frame re-read only the first field of the group. `ui_i_movelist` now re-reads all fields, like the Multiverse event. Replay: the same fix shows in the log of 2026-12-13-d.
   - Left out: the EventResults headings `matchHeader`/`extrasHeader` (a group speaks field by field, so they would come before all rows, not before their own; no log of that screen).
 
 Found, not done yet (ranked; details in engine-findings.md where marked):

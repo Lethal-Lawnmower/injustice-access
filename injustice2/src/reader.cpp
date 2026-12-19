@@ -678,7 +678,9 @@ void Reader::mark_groups(Movie& m, const std::string& path, bool whole_clip, uin
             Due& due = m.due[i];
             if (!due.since) due.since = now;
             due.last = now;
-            if (!whole_clip || (m.name != "ui_s_Towers" && m.name != "ui_i_Tutorial")) break;  // an event or an instruction needs all its fields again, the reward ticker in a fight does not
+            // an event, an instruction or the pause menu's move highlights need all their fields again, the reward ticker in a fight does not
+            // (log 2026-12-19: the second pause said only "BATMAN", the moves were written again unchanged)
+            if (!whole_clip || (m.name != "ui_s_Towers" && m.name != "ui_i_Tutorial" && m.name != "ui_i_movelist")) break;
         }
     }
 }
