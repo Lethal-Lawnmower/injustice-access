@@ -15,6 +15,13 @@
 - **Fixed from this log:** the pre-order banner (`ui_s_Upsell`) said "UpsS_B CONTINUE UpsB_A PRE-ORDER NOW"; its button tokens `UpsS_`/`UpsB_` (small, big) now read "B CONTINUE A PRE-ORDER NOW".
   Reader tests with sanitizers pass.
 
+## Release 0.1.10, 2026-12-19
+
+`injustice2-v0.1.10` on GitHub and in the beta channel, built from `main` (no vibration cues): selling gear, Y objectives, clash bets, timer calls only where time matters,
+single hits (off), set bonus counts, Mother Box count, quiet Multiverse timers, pre-order banner, benchmark pictures. Downloads match the built files and the catalog's checksums;
+the manager packages hold no remover. Heard in the game before release: objectives (before the interrupt change), Mother Box count, quiet Multiverse list. The user's game has the
+`haptics` build of the same source (installed 2026-12-19); updating through the manager would replace it with 0.1.10 without vibrations.
+
 ## Second deep pass, 2026-12-19 (user: "do another deep pass"; 6 subagents, reports kept outside the repo)
 
 Done in this pass (reader tests with sanitizers pass; replay of all logs shows only these changes):
