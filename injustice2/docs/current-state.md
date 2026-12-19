@@ -15,6 +15,12 @@
 - **Fixed from this log:** the pre-order banner (`ui_s_Upsell`) said "UpsS_B CONTINUE UpsB_A PRE-ORDER NOW"; its button tokens `UpsS_`/`UpsB_` (small, big) now read "B CONTINUE A PRE-ORDER NOW".
   Reader tests with sanitizers pass.
 
+## Release 0.1.11, 2026-12-19
+
+`injustice2-v0.1.11` on GitHub and in the beta channel, from `main` (no vibration cues): practice attack levels, guild page, Multiverse AI difficulty and headings, opponent
+level on the ladder, move highlights on every pause. Downloads match the built files and the catalog's checksums; no remover in the manager packages. Heard before release:
+difficulty, practice levels, the highlights bug (fixed after). Not heard: the guild page. The user's game has the `haptics` build of the same source.
+
 ## Release 0.1.10, 2026-12-19
 
 `injustice2-v0.1.10` on GitHub and in the beta channel, built from `main` (no vibration cues): selling gear, Y objectives, clash bets, timer calls only where time matters,
