@@ -9,6 +9,8 @@
   Y again plays "Collapse" and is silent. Four times, no repeat or cut.
 - **Mother Box count:** one box opened with 3 items, read "1 of 3" to "3 of 3", right. A five-item box is still not seen.
 - **Multiverse timer:** on the event list nothing was said from `timerText`; no countdown.
+- **User, 2026-12-19: "When you press Y, it should automatically stop what it's reading and read the results, the rewards."** The list waited behind the event's
+  description. Now the objectives opened with Y interrupt (within 3 s of `Expand`); reader test updated. Not heard yet.
 - **Not tried:** selling in the inventory, a fight (round timer, single hits).
 - **Fixed from this log:** the pre-order banner (`ui_s_Upsell`) said "UpsS_B CONTINUE UpsB_A PRE-ORDER NOW"; its button tokens `UpsS_`/`UpsB_` (small, big) now read "B CONTINUE A PRE-ORDER NOW".
   Reader tests with sanitizers pass.

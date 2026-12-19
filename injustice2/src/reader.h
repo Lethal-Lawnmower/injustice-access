@@ -96,6 +96,7 @@ private:
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
         int side = 0;                                // super meter and power display: whose it is
         PowerDisplay power;
+        uint32_t objectives_opened = 0;              // when Y opened the objectives of a multiverse
         int timer_start = -1, timer_last = -1;       // fight HUD: the round timer's first and last value
         std::set<int> timer_said;                    // the calls of this round said already
     };

@@ -1027,7 +1027,7 @@ int main() {
         expect("objectives: closed, only the count", {L"OBJECTIVES, 2/3"});
         g.label(goals.substr(0, goals.size() - 1), "Expand");
         g.wait(1000);
-        expect("objectives: Y opens them", {L"OBJECTIVES, 2/3, COMPLETE FIRST EVENT, complete, 1/1, COMPLETE SECOND EVENT, complete, 1/1, COMPLETE THIRD EVENT, not complete, 0/1, REWARD: ACCESS TO THE MULTIVERSE!"});
+        expect("objectives: Y opens them and cuts off what was said", {L"! OBJECTIVES, 2/3, COMPLETE FIRST EVENT, complete, 1/1, COMPLETE SECOND EVENT, complete, 1/1, COMPLETE THIRD EVENT, not complete, 0/1, REWARD: ACCESS TO THE MULTIVERSE!"});
         g.label(goals.substr(0, goals.size() - 1), "Collapse");
         g.reader.read_screen();
         expect("objectives: closed again, F3 leaves the rows out", {L"! OBJECTIVES, 2/3"});

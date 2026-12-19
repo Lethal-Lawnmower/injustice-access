@@ -578,7 +578,7 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     if (m.name == "ui_i_UniversalUnlock" && clip == "unlockPopUpKrypt" && ends_with(label, "buildon")) mark_groups(m, clip, true, now);
     // "You cannot mark equipped gear for sale": written once, then played with "Trigger" at every try.
     if (m.name == "ui_s_Inventory" && leaf(clip) == "warningMessage" && label == "trigger") mark_groups(m, clip, true, now);
-    if (changed && m.name == "ui_s_Towers" && leaf(clip) == "goalVis" && (label == "expand" || label == "expanded")) mark_groups(m, clip, true, now);  // Y: the objectives  // the same reward can come twice
+    if (changed && m.name == "ui_s_Towers" && leaf(clip) == "goalVis" && (label == "expand" || label == "expanded")) { mark_groups(m, clip, true, now); m.objectives_opened = now; }  // Y: the objectives  // the same reward can come twice
     if (changed && m.name == "ui_c_MsgBox" && clip == "msgBoxAnim") {  // a box without an answer leads somewhere else
         box_closed_ = 0;
         for (const char* option : {"optionLeft", "optionCenter", "optionRight"})
@@ -895,7 +895,10 @@ void Reader::tick_groups(uintptr_t id, Movie& m, uint32_t now) {
             const std::wstring gear = panel_gear(m, select ? std::string("playerSelectPos.playerSelectGrid.P") + player + "module.CAPSelect" : std::string("pauseMods.CAPSelectP") + player);
             if (!gear.empty()) line += L", " + gear;
         }
-        say(line, (cursor && !(online_ && other)) || group.kind == TextGroup::Alert);
+        // Y on a multiverse opens its objectives: the player asked for them, so they cut off the event's description (user, 2026-12-19).
+        bool asked = false;
+        if (m.objectives_opened && starts_with(group.fields[0], "goalVis.") && now - m.objectives_opened < 3000) { asked = true; m.objectives_opened = 0; }
+        say(line, (cursor && !(online_ && other)) || group.kind == TextGroup::Alert || asked);
     }
     for (const std::string& clip : recheck) mark_groups(m, clip, true, now);
 }
