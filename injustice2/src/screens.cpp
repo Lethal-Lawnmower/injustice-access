@@ -342,6 +342,7 @@ std::wstring button_name(const std::wstring& token) {
         {L"FP", L"X"}, {L"BP", L"Y"}, {L"FK", L"A"}, {L"BK", L"B"},  // the game's own pairs, "[!FP]/[!X]"
         {L"Towards", L"Toward"}, {L"TowardsUp", L"Toward Up"}, {L"TowardsDown", L"Toward Down"}, {L"AwayUp", L"Away Up"}, {L"AwayDown", L"Away Down"},
         {L"TowardsLeft", L"Right"}, {L"TowardsRight", L"Left"}, {L"AwayLeft", L"Left"}, {L"AwayRight", L"Right"},  // the arrows drawn for them: towards, seen from the left side, is right
+        {L"FPS_high", L"high"}, {L"FPS_medium", L"medium"}, {L"FPS_low", L"low"}, {L"FPS_unknown", L"unknown"},  // benchmark pictures (ui_c_buttonLib); logged "Your current benchmark result is [FPS_high]"
         {L"TutStart", L"Start"}, {L"TutR2", L"Right Trigger"}, {L"+", L"plus"}, {L"-", L"minus"}, {L",", L","},
         {L"mousewheel", L"Mouse Wheel"}, {L"MouseLeftLR", L"Left Mouse Button"}, {L"MouseRightLR", L"Right Mouse Button"}};
     if (const auto name = kNames.find(token); name != kNames.end()) return name->second;

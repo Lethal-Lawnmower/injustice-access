@@ -96,6 +96,7 @@ private:
         bool last_bar[2] = {};                       // health display: the first of two life bars is gone
         int side = 0;                                // super meter and power display: whose it is
         PowerDisplay power;
+        bool timer_matters = false;                  // a boss battle or a short limit: the timer calls are made
         uint32_t objectives_opened = 0;              // when Y opened the objectives of a multiverse
         int timer_start = -1, timer_last = -1;       // fight HUD: the round timer's first and last value
         std::set<int> timer_said;                    // the calls of this round said already
@@ -142,7 +143,7 @@ private:
     void power_label(Movie& movie, const std::string& clip, const std::string& label, uint32_t now);
     void tick_fight(Movie& movie, uint32_t now);
     void say_combo(Combo& combo, int side);
-    std::wstring clash_buttons(const Movie& movie) const;
+    std::wstring clash_buttons(const Movie& movie, int* bars = nullptr) const;
     std::wstring fight_status() const;
     int meter_bars(int player) const;
     std::wstring field(const Movie& movie, const char* fragment) const;
@@ -198,6 +199,7 @@ private:
     uint32_t box_closed_ = 0;
     uint32_t order_ = 0, item_spoken_ = 0, item_hint_ = 0;  // item_hint_: the item_spoken_ whose button was said
     bool button_hints_ = true;
+    bool boss_event_ = false;  // the multiverse event last shown is a boss battle
     bool timer_calls_ = true;  // round timer: half time, 10, 5, 3, 2, 1
     bool single_hits_ = false;  // the damage of a hit that is not part of a combo
     struct LoneHit { uint32_t since = 0, last = 0; int hits = 0; float damage = 0; };

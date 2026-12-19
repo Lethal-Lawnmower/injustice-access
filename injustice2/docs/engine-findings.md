@@ -233,3 +233,17 @@ Only the filter page has labels with the real names. No log has a piece of kind 
 - Gear card (0xD67F10, 7 callers): writes `setTitle.gearSetName.Text` empty, plays `setTitle` Disabled/Enabled/ShowSetName and `setBonuses.setBonus#` Hidden/Incomplete, then writes the set name, `gearSetList.*`, `setBonus#.completionText.Text` ("[n/m]") and `.detailText.Text`. The name shows on screen only on an expanded card.
 - Contact (0x941A00): the second float is the damage as part of one life bar (0.0661, health 1.000 to 0.934); 100.0 marks the hit that ends a bar. The HUD combo damage is that times the fighter's health per bar (949 to 1129, not found in memory). The combo counter starts at the second hit (no "1 HIT" in any log; second hit at most 1300 ms after the first in 177 combos).
 
+
+## Timed fights and clashes (2026-12-19, subagents; static unless said)
+
+- No normal fight runs out of time: 38 timed matches in all logs, at most 166 of 240 seconds used (logged).
+- Boss battles: 396 ladder definitions use `BossBattle_LadderMissionEntry` (LadderDefinitions.mko), which sets 240 seconds and registers `BossBattle_BossWinsTimeCondition`
+  (boss wins on time, inferred from the name). The event's picture `ui_s_Towers ...eventDetails.eventDesc.headerImage` has labels Standard, Modifier, SingleMod, Boss, ChAssist,
+  Sidekick, GroupBattle, Completed (screen_map); only Standard and SingleMod are logged.
+- Timer modifiers (Modifiers.mko, values inferred from partly decoded bytecode): `NoTimer` levels 1-7 set 45, 30, 25, 15, 10, 60, 90 seconds; `RoundTimer10/15/20/30`; `TimerIncrease`/`TimerDecrease`;
+  Time pickups (`PickUpTimeItem`, `TimeLevel1-4`) add time. Local versus ROUND TIME: 10 to 90, 240 or infinite. Whether a modifier writes before or after the HUD's first "240" is unknown.
+- The HUD timer `ui_i_HUD_Health HUDBase.top.timerVis.timer.text` is the only fight timer text; no low-time colour.
+- `ui_c_LoadScreen towerModule` is bound (0xAE7650) but never written in any log, also before Multiverse fights.
+- Clash (logged, 4 clashes in session-e and the crash log): buttons `clashVis.buttons{Left,Right}.button1..4.button.buttonText` written when the HUD opens ("[!1X]", Y, A, B);
+  during the scene `buttons{Left,Right}` play BuildOnN (N = full meter bars: 0.461 gave 1, 0.726 gave 2; a side without bars gets none) and `iconLeft/Right.iconState` Attacker/Defender;
+  then `clashVis` Start, each side's buttons Off when it bets, Reveal, Result. "Wager" is never played.

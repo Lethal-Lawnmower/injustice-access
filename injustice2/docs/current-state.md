@@ -15,6 +15,25 @@
 - **Fixed from this log:** the pre-order banner (`ui_s_Upsell`) said "UpsS_B CONTINUE UpsB_A PRE-ORDER NOW"; its button tokens `UpsS_`/`UpsB_` (small, big) now read "B CONTINUE A PRE-ORDER NOW".
   Reader tests with sanitizers pass.
 
+## Second deep pass, 2026-12-19 (user: "do another deep pass"; 6 subagents, reports kept outside the repo)
+
+Done in this pass (reader tests with sanitizers pass; replay of all logs shows only these changes):
+- **Clash bets were never announced.** The mod waited for `clashVis` "Wager", which the game never plays: all 4 logged clashes go roles and `buttonsLeft/Right` BuildOnN during the
+  scene, then Start, Reveal, Result. Now Start says "Clash, you attack, 1 bar. Bet: X" (N = full bars; only buttons 1 to N shown), or "No bars to bet" when the side got no BuildOn.
+  That button k bets k bars is inferred and not said. The test now uses the logged order.
+- **Benchmark pictures** `[FPS_high]` and the like were said raw ("FPS_high"); now "high", "medium", "low", "unknown".
+- **Fight timer** limited, see the correction above.
+
+Found, not done yet (ranked; details in engine-findings.md where marked):
+1. Practice: attack level of each hit (`ui_i_PracticeHUD` `Damage.Cell#.HitText`: HIGH, MID, LOW, OVERHEAD, THROW), written with each contact, never said.
+2. Single hits in the game's own units: `HUDBase.top.{side}Player.hitDamagePos.module.dmgText.damage{Left|Right}.text` ("62.75"), and the health per bar `healthHP.hp{Left|Right}.text` ("887.25 / 950.00").
+3. Guild info page (A on a guild) silent: texts of the attached movie `ui_k_GuildInfoModule` under `infoModulePage.infoModule.module.infoPanel/messagePanel`. Guild list rows lack the headings OPEN SLOTS, LVL REQ.
+4. Multiverse event: AI difficulty said without value (`AIDifficultyMeter.AIMeter` label level1-5); headings REQUIREMENTS, PERFORMANCE REWARDS, COMPLETION REWARDS; the opponent's level on the ladder; EventResults `matchHeader`/`extrasHeader`.
+5. Inventory position (scroll formula from 0xD66400, not logged); SUMMARY page slot stats (`[STR]%d [ABL]%d [DEF]%d [HRT]%d`); set pieces' `gearSetList`; Vault boxes left (`curChestBalance`); AI battle rows without headings.
+6. Online menu side panel (pending challenges, room matchmaking); Y for the news banners; "CRITICAL" on the last bar; what the meter allows ("SUPERMOVE AVAILABLE"); XP after a fight (`ui_i_EndRound` `messageText`, never said).
+7. The load screen's tower module is never filled in Injustice 2 (its entry in screens.cpp is dead); modifiers are already read on the ladder.
+Logs wanted: a boss battle, a timer modifier, scrolling the inventory, the SUMMARY page, a set piece received, the guild info page.
+
 ## Reports from the second tester, passed on 2026-12-16 (built, not released, not heard in the game)
 
 The user asked for a deep pass with 10 subagents (2026-12-16); their findings are static (movies, program, logs) unless said otherwise. Built into the user's game from `haptics`.
@@ -30,6 +49,10 @@ The user asked for a deep pass with 10 subagents (2026-12-16); their findings ar
    **Correction, 2026-12-19 (user):** "I thought that the countdown timer was only for that one mode that needed the timer." The tester's message asked only about the menu
    timers; the fight call-outs were applied to every timed fight by mistake. To do: limit them to the mode(s) with a countdown that matters (research running), not released until then.
    The user asked to push this as an update on 2026-12-19, then said "wait, hold on" before anything was published; no release yet.
+   **Done 2026-12-19 (research by a subagent, engine-findings.md "Timed fights"):** the calls are only made where the time matters: a Multiverse boss battle (the event's
+   `headerImage` played `Boss`; the boss wins on time), a first value of 90 or less (timer modifiers, short ROUND TIME in versus), or a fight whose time jumps (a modifier cuts it
+   at the start: the new value is the start; time picked up: "Time added, N seconds", the marks come again). Normal fights are silent; the time stays in the Select status.
+   Replay of all logs: the five "Half time, 120 seconds" of normal fights are gone. No log has a boss battle, a timer modifier or a pickup: none of this is seen in the game.
 3. **Objectives of a multiverse (Y).** The list is `portalDetails.titleModule.portalAlign.goalVisPos.goalVis` ("OBJECTIVES", "2/3"): rows `goal#` only show on `Expand`/`Expanded`,
    and nothing read them then. Now Y reads them all: "OBJECTIVES, 2/3, COMPLETE FIRST EVENT, complete, 1/1, ..., REWARD: ACCESS TO THE MULTIVERSE!". Each row shows only the part its label
    (Complete, Incomplete, Header, Reward, Rarity4Reward) shows; Collapse hides them again. The label Y plays is inferred (no log of a Y press); the tester may mean another panel.

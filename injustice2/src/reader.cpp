@@ -169,6 +169,8 @@ void Reader::movie_opened(uintptr_t id, const std::string& opened) {
         quarter_[0] = quarter_[1] = 4;
     } else if (m.name == "ui_ps_CharGrid" || m.name == "ui_ps_ArenaSelect") {
         last_cursor_side_ = 0;
+    } else if (m.name == "ui_s_MainMenu") {
+        boss_event_ = false;
     }
 }
 
@@ -547,6 +549,8 @@ void Reader::label_played(uintptr_t id, const std::string& name, const std::stri
     document_label(m, clip, label, changed, now);
     practice_label(m, clip, label, now);
     level_label(m, clip, label, now);
+    // The event under the cursor in the multiverse: a boss battle is the fight where the timer matters (the boss wins on time).
+    if (m.name == "ui_s_Towers" && ends_with(clip, "eventDetails.eventDesc.headerImage")) boss_event_ = label == "boss";
     if (changed && m.name == "ui_i_EndRound" && label == "buildon" && ends_with(clip, ".compareModule.compareSide")) compare_ = {now ? now : 1, parent(parent(clip))};
     // The cursor's labels replace these on the same clip, so they are kept apart.
     if (label == "locked") m.labels[clip + ".locked"] = label;
@@ -1138,10 +1142,15 @@ void Reader::fight_text(Movie& m, const std::string& path, const std::wstring& v
 // The round timer, as the user chose (2026-12-16): half time, 10 seconds, 5 seconds, then 3, 2, 1, nothing else.
 // Each HUD movie is one match; its first value is the start (240 in versus and towers, 120 in AI battles, 0 and hidden in practice).
 // The timer stops during intros, supers and clashes, so a call is made when a value goes past its mark, once a round.
+// Only in fights where the time matters (user, 2026-12-19: "only for that one mode that needed the timer"): boss battles, where the boss wins on time,
+// and short limits set by a modifier or the versus option (a first value of 90 or less, or a jump). No normal fight in the logs ran out of time
+// (38 timed matches, at most 166 of 240 seconds used).
 void Reader::round_timer(Movie& m, const std::string& path, const std::wstring& value) {
     if (value.empty() || !std::all_of(value.begin(), value.end(), [](wchar_t c) { return c >= L'0' && c <= L'9'; })) return;
     const int now_left = std::stoi(value);
-    if (m.timer_last < 0 || now_left > m.timer_last) {  // a new match or round
+    const bool shown_at_all = now_left > 0;
+    if (m.timer_last < 0 || (now_left > m.timer_last && (now_left == m.timer_start || m.timer_last == 0))) {  // a new match, or a new round
+        if (m.timer_last < 0) m.timer_matters = boss_event_ || (shown_at_all && now_left <= 90);
         m.timer_start = now_left;
         m.timer_last = now_left;
         m.timer_said.clear();
@@ -1149,6 +1158,14 @@ void Reader::round_timer(Movie& m, const std::string& path, const std::wstring& 
     }
     const int before = m.timer_last;
     m.timer_last = now_left;
+    if (now_left > before || before - now_left >= 5) {  // time added (pickups, modifiers) or cut: the limit is part of the fight
+        m.timer_matters = true;
+        if (before - now_left >= 5 && before == m.timer_start) { m.timer_start = now_left; m.timer_said.clear(); return; }  // a modifier set a new limit at the start
+        for (auto it = m.timer_said.begin(); it != m.timer_said.end();) it = *it < now_left ? m.timer_said.erase(it) : std::next(it);  // marks below the new value can come again
+        if (now_left > before && timer_calls_ && !demo_) say(L"Time added, " + std::to_wstring(now_left) + L" seconds", false);
+        return;
+    }
+    if (!m.timer_matters) return;
     const auto shown = m.labels.find(parent(parent(path)));  // "timerVis": "Off" in practice
     if (now_left == before || now_left == 0 || !timer_calls_ || demo_ || in_lesson() || (shown != m.labels.end() && is_hidden_label(shown->second))) return;
     const int half = m.timer_start > 21 ? m.timer_start / 2 : -1;
@@ -1172,7 +1189,9 @@ void Reader::fight_label(Movie& m, const std::string& clip, const std::string& l
     if (demo_) return;
     if (m.name == "ui_i_HUD_General" && clip == "clashVis") {
         clash_open_ = label == "start" || label == "wager" || label == "reveal" || label == "result";
-        if (clash_open_ && label != "start") { clash_stage_ = label; clash_due_ = now; }
+        // Logged order (4 clashes): roles and buttons, then Start, Reveal, Result; "Wager" was never played. So Start asks for the bet.
+        const std::string stage = label == "start" ? "wager" : label;
+        if (clash_open_ && !(stage == "wager" && clash_stage_ == "wager" && clash_due_)) { clash_stage_ = stage; clash_due_ = now; }
         return;
     }
     for (int side = 0; side < 2; ++side) {
@@ -1225,11 +1244,20 @@ std::wstring Reader::field(const Movie& m, const char* fragment) const {
     return {};
 }
 
-std::wstring Reader::clash_buttons(const Movie& m) const {
+// The buttons the player may bet with. "buttonsLeft" plays BuildOnN with N = the fighter's full bars and shows buttons 1 to N (logged: meter 0.46 gave
+// BuildOn1, 0.73 BuildOn2); without bars it gets no buttons. Returns the buttons; bars gets the count.
+std::wstring Reader::clash_buttons(const Movie& m, int* bars) const {
+    const std::string side = options_.player == 2 ? "clashVis.buttonsRight" : "clashVis.buttonsLeft";
+    int shown = 0;  // a side without bars gets no BuildOn at all (logged twice); after a bet it plays Off
+    if (const auto label = m.labels.find(side); label != m.labels.end())
+        shown = starts_with(label->second, "buildon") && label->second.size() > 7 && std::isdigit(static_cast<unsigned char>(label->second[7])) ? label->second[7] - '0' : 0;
+    if (bars) *bars = shown;
     std::vector<std::wstring> buttons;
-    for (const auto& [path, text] : m.texts)
-        if (has_fragment(path, options_.player == 2 ? "clashVis.buttonsRight.button#.button.buttonText" : "clashVis.buttonsLeft.button#.button.buttonText") && has_word(text.value))
-            buttons.push_back(text.value);
+    for (int i = 1; i <= 4; ++i) {
+        if (i > shown) break;
+        const auto text = m.texts.find(side + ".button" + std::to_string(i) + ".button.buttonText");
+        if (text != m.texts.end() && has_word(text->second.value)) buttons.push_back(text->second.value);
+    }
     return joined(buttons);
 }
 
@@ -1265,7 +1293,10 @@ void Reader::tick_fight(Movie& m, uint32_t now) {
         const auto role = m.labels.find(own);
         std::wstring line = L"Clash";
         if (role != m.labels.end()) line += role->second == "attacker" ? L", you attack" : role->second == "defender" ? L", you defend" : L"";
-        if (const std::wstring buttons = clash_buttons(m); !buttons.empty()) line += L". Bet: " + buttons;
+        int bars = -1;
+        const std::wstring buttons = clash_buttons(m, &bars);
+        if (bars == 0) line += L". No bars to bet";
+        else if (!buttons.empty()) line += L", " + std::to_wstring(bars) + (bars == 1 ? L" bar" : L" bars") + L". Bet: " + buttons;
         say(line, true);
     } else if (clash_stage_ == "reveal") {
         const char* const sides[2] = {"clashVis.revealLeft.countText", "clashVis.revealRight.countText"};

@@ -220,13 +220,13 @@ int main() {
         g.label("rightNotification", "BuildOn");
         g.wait(400);
         expect("opponent's message", {L"Opponent: FIRST HIT"});
-        g.label("clashVis", "Start");
+        // as logged 2026-12-13: buttons written at the start, roles and BuildOnN during the scene, then Start; no "Wager"
+        for (int i = 1; i <= 4; ++i) g.text("clashVis.buttonsLeft.button" + std::to_string(i) + ".button.buttonText", i == 1 ? L"[!1X]" : i == 2 ? L"[!1Y]" : i == 3 ? L"[!1A]" : L"[!1B]");
+        g.label("clashVis.buttonsLeft", "BuildOn2");
         g.label("clashVis.iconLeft.iconState", "Defender");
-        g.text("clashVis.buttonsLeft.button0.button.buttonText", L"[X]");
-        g.text("clashVis.buttonsLeft.button1.button.buttonText", L"[Y]");
-        g.label("clashVis", "Wager");
+        g.label("clashVis", "Start");
         g.wait(300);
-        expect("clash", {L"! Clash, you defend. Bet: X, Y"});
+        expect("clash", {L"! Clash, you defend, 2 bars. Bet: X, Y"});
         g.text("clashVis.revealLeft.countText", L"2");
         g.text("clashVis.revealRight.countText", L"1");
         g.label("clashVis", "Reveal");
@@ -1395,27 +1395,44 @@ int main() {
         expect("pause: the gear of both fighters", {L"You: BATMAN" + rest, L"Opponent: SUPERMAN" + rest});
     }
     {
-        // Round timer, as the user chose 2026-12-16; values and labels as logged (240 at the start, one value a second).
+        // Round timer, as the user chose 2026-12-16, only where the time matters (2026-12-19); values and labels as logged (240 at the start, one value a second).
         Game g;
-        g.open(1, "ui_i_HUD_Health");
         const std::string timer = "HUDBase.top.timerVis.timer.text";
         const auto count = [&](int from, int to) { for (int left = from; left >= to; --left) { g.text(timer, std::to_wstring(left).c_str()); g.text(timer, std::to_wstring(left).c_str()); g.wait(30); } };
+        g.open(1, "ui_i_HUD_Health");
         g.text(timer, L"240");
         g.call("HUDBase.top.timerVis.gotoAndStop", "On");
         count(239, 0);
-        expect("round timer: half time, 10, 5, 3, 2, 1", {L"Half time, 120 seconds", L"10 seconds", L"5 seconds", L"3", L"2", L"1"});
-        g.text(timer, L"120");
-        count(119, 58);
-        expect("round timer: a new round starts again, at its own half", {L"Half time, 60 seconds"});
-        count(57, 12);
+        expect("round timer: a normal fight is silent", {});
+        g.open(5, "ui_s_Towers");
+        g.label("baseScreen.towerSelect.eventDetailsLocation.eventDetails.eventDesc.headerImage", "Boss");
+        g.open(2, "ui_i_HUD_Health");
+        g.text(timer, L"240");
+        count(239, 0);
+        expect("round timer: a boss battle, half time, 10, 5, 3, 2, 1", {L"Half time, 120 seconds", L"10 seconds", L"5 seconds", L"3", L"2", L"1"});
+        g.text(timer, L"240");
+        count(239, 118);
+        expect("round timer: the boss's next round", {L"Half time, 120 seconds"});
+        g.use(5, "ui_s_Towers");
+        g.label("baseScreen.towerSelect.eventDetailsLocation.eventDetails.eventDesc.headerImage", "Standard");
+        g.open(3, "ui_i_HUD_Health");
+        g.text(timer, L"240");
+        g.text(timer, L"45");  // a modifier sets its limit after the first value
+        count(44, 12);
+        expect("round timer: a short limit set at the start", {L"Half time, 22 seconds"});
         g.text(timer, L"9");
         g.wait(30);
         expect("round timer: a stop that jumps past 10 still says it", {L"10 seconds"});
+        g.text(timer, L"20");
+        g.wait(30);
+        expect("round timer: time picked up", {L"Time added, 20 seconds"});
+        count(19, 4);
+        expect("round timer: the marks come again", {L"10 seconds", L"5 seconds"});
         g.reader.set_timer_calls(false);
-        count(8, 0);
+        count(3, 0);
         expect("round timer: setting off", {});
         g.reader.set_timer_calls(true);
-        g.open(2, "ui_i_HUD_Health");
+        g.open(4, "ui_i_HUD_Health");
         g.text(timer, L"0");
         g.call("HUDBase.top.timerVis.gotoAndStop", "Off");
         g.wait(1000);
@@ -1540,7 +1557,7 @@ int main() {
         }
         expect("inventory: a warning at every try", {L"You cannot mark equipped gear for sale.", L"You cannot mark equipped gear for sale."});
     }
-    for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}, {L"UpsS_B", L"B"}, {L"UpsB_A", L"A"}}) {
+    for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}, {L"UpsS_B", L"B"}, {L"UpsB_A", L"A"}, {L"FPS_high", L"high"}}) {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});
     }
