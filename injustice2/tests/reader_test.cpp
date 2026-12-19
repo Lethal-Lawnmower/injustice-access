@@ -1540,7 +1540,7 @@ int main() {
         }
         expect("inventory: a warning at every try", {L"You cannot mark equipped gear for sale.", L"You cannot mark equipped gear for sale."});
     }
-    for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}}) {
+    for (const auto& [token, name] : std::vector<std::pair<std::wstring, std::wstring>>{{L"vk0D_INT", L"Enter"}, {L"vk41_FRA", L"A"}, {L"vk70_INT", L"F1"}, {L"!1Confirm", L"Confirm"}, {L"Qsmall", L""}, {L"PS4_L2", L"L2"}, {L"UpsS_B", L"B"}, {L"UpsB_A", L"A"}}) {
         said = {button_name(token)};
         expect(("button " + narrow(token)).c_str(), {name});
     }

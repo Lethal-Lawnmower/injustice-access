@@ -346,6 +346,8 @@ std::wstring button_name(const std::wstring& token) {
         {L"mousewheel", L"Mouse Wheel"}, {L"MouseLeftLR", L"Left Mouse Button"}, {L"MouseRightLR", L"Right Mouse Button"}};
     if (const auto name = kNames.find(token); name != kNames.end()) return name->second;
     if (token.compare(0, 6, L"Qsmall") == 0 || token.compare(0, 6, L"Qlarge") == 0 || token.compare(0, 7, L"Qadjust") == 0) return {};  // only space
+    // The pre-order banner (ui_s_Upsell) draws its buttons small and big: "[UpsS_B] CONTINUE [UpsB_A] PRE-ORDER NOW" (log 2026-12-19).
+    if (token.size() > 5 && (token.compare(0, 5, L"UpsS_") == 0 || token.compare(0, 5, L"UpsB_") == 0)) return button_name(token.substr(5));
     if (token.size() > 1 && token[0] == L'!') {  // "!1Confirm": the action, for player 1
         const std::wstring action = token.substr(token.size() > 2 && std::iswdigit(token[1]) ? 2 : 1);
         return button_name(action);

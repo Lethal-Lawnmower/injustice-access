@@ -3,6 +3,16 @@
 2026-12-12. **A build loads in the game and, by its log, speaks the menus, fighter and arena select, whole fights, results, gear pages and leaderboards, and the first tower fights.** Story, lobby and the rest of the towers have not been tried.
 
 
+## The user's session of 2026-12-19 (build from `haptics` with the reports of 2026-12-16; log kept as `private/session-20261219.log`)
+
+- **Objectives (Y), heard working:** each Y plays `goalVis` "Expand" and the list is read ("OBJECTIVES, 2/3, COMPLETE FIRST TUTORIAL EVENT, complete, 1/1, ...");
+  Y again plays "Collapse" and is silent. Four times, no repeat or cut.
+- **Mother Box count:** one box opened with 3 items, read "1 of 3" to "3 of 3", right. A five-item box is still not seen.
+- **Multiverse timer:** on the event list nothing was said from `timerText`; no countdown.
+- **Not tried:** selling in the inventory, a fight (round timer, single hits).
+- **Fixed from this log:** the pre-order banner (`ui_s_Upsell`) said "UpsS_B CONTINUE UpsB_A PRE-ORDER NOW"; its button tokens `UpsS_`/`UpsB_` (small, big) now read "B CONTINUE A PRE-ORDER NOW".
+  Reader tests with sanitizers pass.
+
 ## Reports from the second tester, passed on 2026-12-16 (built, not released, not heard in the game)
 
 The user asked for a deep pass with 10 subagents (2026-12-16); their findings are static (movies, program, logs) unless said otherwise. Built into the user's game from `haptics`.
@@ -15,6 +25,9 @@ The user asked for a deep pass with 10 subagents (2026-12-16); their findings ar
    Fight timer, user's design: "one at halftime, 10 seconds left, 5 seconds left, and then a 3, 2, 1 countdown". The HUD timer (`ui_i_HUD_Health` `HUDBase.top.timerVis.timer.text`) starts at 240 (versus,
    towers, online), 120 (AI battles), 0 and hidden in practice; each match is a new HUD movie. Now: "Half time, 120 seconds" (half of the first value), "10 seconds", "5 seconds", "3", "2", "1",
    once a round, not interrupting, also when a stop skips a value; setting "Round timer" (Fight, on). Replay: the only change in all logs is "Half time, 120 seconds" in long fights.
+   **Correction, 2026-12-19 (user):** "I thought that the countdown timer was only for that one mode that needed the timer." The tester's message asked only about the menu
+   timers; the fight call-outs were applied to every timed fight by mistake. To do: limit them to the mode(s) with a countdown that matters (research running), not released until then.
+   The user asked to push this as an update on 2026-12-19, then said "wait, hold on" before anything was published; no release yet.
 3. **Objectives of a multiverse (Y).** The list is `portalDetails.titleModule.portalAlign.goalVisPos.goalVis` ("OBJECTIVES", "2/3"): rows `goal#` only show on `Expand`/`Expanded`,
    and nothing read them then. Now Y reads them all: "OBJECTIVES, 2/3, COMPLETE FIRST EVENT, complete, 1/1, ..., REWARD: ACCESS TO THE MULTIVERSE!". Each row shows only the part its label
    (Complete, Incomplete, Header, Reward, Rarity4Reward) shows; Collapse hides them again. The label Y plays is inferred (no log of a Y press); the tester may mean another panel.
